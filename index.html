@@ -97,13 +97,8 @@
             <!-- 탭에 따라 동적 렌더링 -->
         </main>
 
-        <!-- 제작자 표기 -->
-        <footer class="text-center pb-4 pt-1">
-            <p class="text-[10px] font-bold tracking-wider text-slate-400">Made by LEE JEONG ROK</p>
-        </footer>
-
-        <!-- 하단 5개 네비게이션 바 -->
-        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-2 z-30">
+        <!-- 하단 5개 네비게이션 바 & 고정 제작자 표기 -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 pt-1.5 pb-1.5 z-30 shadow-[0_-4px_12px_-4px_rgba(15,23,42,0.06)]">
             <div class="grid grid-cols-5 gap-0.5">
                 <button onclick="switchTab('preview')" id="nav-preview" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-amber-600 bg-amber-50 font-bold transition">
                     <i data-lucide="layers" class="w-4 h-4 mb-0.5"></i>
@@ -125,6 +120,9 @@
                     <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
                     <span class="text-[10px] tracking-tighter whitespace-nowrap">5.학습달력</span>
                 </button>
+            </div>
+            <div class="mt-1 pt-1 border-t border-slate-100 text-center">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-extrabold tracking-widest text-slate-600">Made by LEE JEONG ROK</span>
             </div>
         </nav>
 
@@ -1700,26 +1698,26 @@
                             5번 완료 ${completedCoreCount}/10
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-500 mb-3">문장 카드를 누르면 소리가 나며 자동으로 따라한 횟수가 올라갑니다.</p>
+                    <p class="text-[11px] text-slate-500 mb-2.5">문장 카드를 누르면 소리가 나며 자동으로 따라한 횟수가 올라갑니다.</p>
 
-                    <div class="space-y-2.5">
+                    <div class="space-y-2">
                         ${dayData.cores.map(cr => {
                             const count = state.coreSpeakCounts[cr.id] || 0;
                             const isDone = count >= 5;
                             return `
-                                <div class="p-3 rounded-2xl border transition ${isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-100'}">
+                                <div class="p-2.5 rounded-2xl border transition ${isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-100'}">
                                     <div onclick="triggerCorePractice('${cr.id}', '${cr.en.replace(/'/g, "\\'")}')" class="cursor-pointer">
-                                        <div class="flex items-center justify-between gap-2 mb-1">
-                                            <div class="flex items-center gap-1.5 min-w-0">
-                                                <span class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 font-en text-[10px] font-extrabold flex-shrink-0">${cr.id}</span>
-                                                <span class="font-en text-sm font-black text-slate-900 truncate">${cr.en}</span>
+                                        <div class="flex items-start justify-between gap-2 mb-1">
+                                            <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 min-w-0 leading-tight">
+                                                <span class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 font-en text-[10px] font-extrabold flex-shrink-0 self-center">${cr.id}</span>
+                                                <span class="font-en text-sm font-black text-slate-900 leading-tight">${cr.en}</span>
+                                                <span class="text-xs font-extrabold text-amber-800 leading-tight">${cr.ko}</span>
                                             </div>
-                                            <span class="w-7 h-7 rounded-full bg-white text-amber-600 shadow-2xs flex items-center justify-center flex-shrink-0">
+                                            <span class="w-6 h-6 rounded-full bg-white text-amber-600 shadow-2xs flex items-center justify-center flex-shrink-0">
                                                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                                             </span>
                                         </div>
-                                        <div class="text-xs font-extrabold text-amber-800 mb-1">${cr.ko}</div>
-                                        <p class="text-[11px] text-slate-600 leading-relaxed bg-white/80 p-2 rounded-xl border border-amber-100/70 mb-2">${cr.desc}</p>
+                                        <p class="text-[11px] text-slate-600 leading-snug bg-white/80 px-2.5 py-1.5 rounded-xl border border-amber-100/70 mb-1.5">${cr.desc}</p>
                                     </div>
 
                                     <!-- 5번 따라하기 트래커 -->
@@ -1728,7 +1726,7 @@
                                         <div class="flex items-center gap-1 flex-shrink-0">
                                             ${[1, 2, 3, 4, 5].map(n => `
                                                 <button onclick="event.stopPropagation(); triggerCorePractice('${cr.id}', '${cr.en.replace(/'/g, "\\'")}', ${n})"
-                                                    class="w-6 h-6 rounded-full text-[10px] font-black transition flex items-center justify-center flex-shrink-0 ${
+                                                    class="w-5 h-5 rounded-full text-[10px] font-black transition flex items-center justify-center flex-shrink-0 ${
                                                         count >= n
                                                             ? 'bg-amber-500 text-white shadow-2xs'
                                                             : 'bg-white text-slate-400 border border-slate-200 hover:border-amber-400'
