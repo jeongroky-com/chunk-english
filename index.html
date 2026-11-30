@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#f59e0b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="청크영어회화">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link id="dynamic-manifest" rel="manifest">
+    <link id="apple-touch-icon" rel="apple-touch-icon">
+    <link id="favicon-icon" rel="icon" type="image/png">
+    <title>청크 영어회화 - 3초 문장 훈련 앱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .font-en {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+        .mic-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            animation: pulse-ring 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+            z-index: -1;
+        }
+        .chunk-card-shadow {
+            box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-white shadow-xl flex flex-col relative pb-24">
+        
+        <!-- 상단 헤더 -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-3 pt-3 pb-2">
+            <div class="flex items-center justify-between gap-1.5 mb-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-black text-base shadow-sm flex-shrink-0">
+                        C
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm font-black tracking-tight text-slate-900 whitespace-nowrap">청크 영어회화</h1>
+                        <p class="text-[10px] text-slate-500 font-medium whitespace-nowrap truncate">시작 · 중심 · 꾸밈 3초 문장훈련</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0">
+                    <button onclick="triggerAppInstall()" class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold transition whitespace-nowrap flex-shrink-0" title="바탕화면에 앱 설치하기">
+                        <i data-lucide="download" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                        <span>앱설치</span>
+                    </button>
+                    <button onclick="openReportModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] text-[11px] font-extrabold transition shadow-2xs whitespace-nowrap flex-shrink-0" title="선생님께 카톡으로 오늘 학습 일지 보내기">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current flex-shrink-0"></i>
+                        <span>카톡공유</span>
+                    </button>
+                    <button onclick="openMethodModal()" class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition whitespace-nowrap flex-shrink-0">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                        <span>학습법</span>
+                    </button>
+                    <div class="flex items-center gap-1 bg-slate-100 px-2 py-1.5 rounded-xl text-[11px] font-bold text-slate-700 whitespace-nowrap flex-shrink-0" title="누적 스피킹 문장 수">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-500 fill-orange-500 flex-shrink-0"></i>
+                        <span id="streak-count">0</span><span>문장</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DAY 01 ~ DAY 20 선택 가로 스크롤 바 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 cursor-grab active:cursor-grabbing" id="day-selector">
+                <!-- JS로 렌더링 -->
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main id="main-content" class="flex-1 px-4 pt-3 pb-6 space-y-4">
+            <!-- 탭에 따라 동적 렌더링 -->
+        </main>
+
+        <!-- 제작자 표기 -->
+        <footer class="text-center pb-4 pt-1">
+            <p class="text-[10px] font-bold tracking-wider text-slate-400">Made by LEE JEONG ROK</p>
+        </footer>
+
+        <!-- 하단 5개 네비게이션 바 -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-2 z-30">
+            <div class="grid grid-cols-5 gap-0.5">
+                <button onclick="switchTab('preview')" id="nav-preview" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-amber-600 bg-amber-50 font-bold transition">
+                    <i data-lucide="layers" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] tracking-tighter whitespace-nowrap">1.청크미리보기</span>
+                </button>
+                <button onclick="switchTab('builder')" id="nav-builder" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-700 font-medium transition">
+                    <i data-lucide="puzzle" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] tracking-tighter whitespace-nowrap">2.청크조립기</span>
+                </button>
+                <button onclick="switchTab('speaking')" id="nav-speaking" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-700 font-medium transition">
+                    <i data-lucide="mic" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] tracking-tighter whitespace-nowrap">3.스피킹훈련</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-700 font-medium transition">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] tracking-tighter whitespace-nowrap">4.실전테스트</span>
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-700 font-medium transition">
+                    <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] tracking-tighter whitespace-nowrap">5.학습달력</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 청크 학습 원리 안내 모달 -->
+        <div id="method-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative">
+                <button onclick="closeMethodModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <span class="inline-block px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">오영일 저자의 청크 학습 원리</span>
+                <h2 class="text-lg font-black text-slate-900 mb-3">3초 만에 문장을 만드는 3단계 공식</h2>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                    단어를 하나씩 외워 문법에 맞춰 나열하면 입이 떨어지지 않습니다. 원어민처럼 <b>의미 덩어리(Chunk)</b>를 3단계로 결합해 보세요.
+                </p>
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-pink-50 border border-pink-100">
+                        <span class="px-2 py-1 rounded-lg bg-pink-500 text-white text-[11px] font-extrabold whitespace-nowrap">1. 시작부</span>
+                        <div class="text-xs"><b class="font-en text-pink-900">I want to / Let's / Did you</b><br><span class="text-slate-500">문장의 시제·의문·의도를 결정</span></div>
+                    </div>
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-amber-50 border border-amber-100">
+                        <span class="px-2 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap">2. 중심부</span>
+                        <div class="text-xs"><b class="font-en text-amber-900">study English / have dinner</b><br><span class="text-slate-500">핵심 동작 덩어리 (하루 10개)</span></div>
+                    </div>
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-sky-50 border border-sky-100">
+                        <span class="px-2 py-1 rounded-lg bg-sky-500 text-white text-[11px] font-extrabold whitespace-nowrap">3. 꾸밈부</span>
+                        <div class="text-xs"><b class="font-en text-sky-900">today / at home / with friends</b><br><span class="text-slate-500">시간·장소·방법을 붙여 길게 말하기</span></div>
+                    </div>
+                </div>
+                <button onclick="closeMethodModal()" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition">
+                    오늘의 청크 훈련 시작하기
+                </button>
+            </div>
+        </div>
+
+        <!-- 앱 설치(바탕화면 바로가기 & 오프라인 사용) 안내 모달 -->
+        <div id="install-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl relative">
+                <button onclick="closeInstallModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="flex items-center gap-3 mb-3">
+                    <img id="install-modal-icon-preview" alt="청크영어회화 앱 아이콘" class="w-12 h-12 rounded-2xl shadow-md border border-amber-200">
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold mb-0.5">오프라인 설치형 앱 (PWA)</span>
+                        <h2 class="text-base font-black text-slate-900">바탕화면에 앱 아이콘 설치하기</h2>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                    한 번 설치해 두면 바탕화면 아이콘으로 바로 실행되며, <b>비행기 모드나 인터넷이 안 되는 곳에서도</b> 20일 전체 스피킹 훈련과 달력 기록이 작동합니다.
+                </p>
+
+                <button id="native-install-btn" onclick="executeNativeInstall()" class="hidden w-full py-3 mb-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>지금 바로 바탕화면에 앱 설치하기</span>
+                </button>
+
+                <div class="space-y-2 text-xs mb-4">
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-extrabold text-slate-900 mb-1">🍎 아이폰 / 아이패드 (Safari)</div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            1. <b>Safari</b> 브라우저로 링크를 엽니다. (카톡 내 브라우저라면 우측 하단 <b>⋮ → 다른 브라우저로 열기</b>)<br>
+                            2. 하단 가운데 <b>공유 아이콘(⬆️)</b>을 누릅니다.<br>
+                            3. 아래로 내려 <b>[홈 화면에 추가]</b>를 누르면 완료!
+                        </p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-extrabold text-slate-900 mb-1">🤖 갤럭시 / 안드로이드 (Chrome) & 💻 PC</div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            1. 브라우저 우측 상단 <b>점 3개(⋮)</b> 메뉴를 누릅니다.<br>
+                            2. <b>[홈 화면에 추가]</b> 또는 <b>[앱 설치]</b>를 누르면 바탕화면에 전용 아이콘이 생성됩니다.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="copyAppLinkForShare()" class="flex-1 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs transition">
+                        🔗 설치 링크 복사하기
+                    </button>
+                    <button onclick="closeInstallModal()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs hover:bg-slate-800 transition">
+                        확인
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 카톡 공유 & 기기 간 데이터 이동 모달 -->
+        <div id="report-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                <button onclick="closeReportModal()" class="absolute top-4 right-4 p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEE500] text-[#191919] text-xs font-extrabold">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i> 카톡 학습 일지
+                    </span>
+                </div>
+                <h2 class="text-base font-black text-slate-900 mb-1">오늘 학습 결과 공유 & 데이터 백업</h2>
+                <p class="text-[11px] text-slate-500 mb-3">오늘 공부한 내용을 선생님께 카톡으로 보내거나, 다른 폰으로 내 학습 기록을 그대로 옮길 수 있습니다.</p>
+
+                <div class="mb-2.5">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">학습자 이름</label>
+                    <input type="text" id="student-name-input" oninput="updateStudentName(this.value)" placeholder="이름 입력 (예: 홍길동)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="mb-3">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">선생님께 보낼 카톡 메시지 미리보기</label>
+                    <textarea id="kakao-report-text" rows="8" readonly class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 font-medium leading-relaxed focus:outline-none"></textarea>
+                </div>
+
+                <button onclick="shareToKakaoOrCopy()" class="w-full py-3 rounded-2xl bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-black text-sm flex items-center justify-center gap-2 shadow-sm transition mb-4">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>카톡 전송하기 / 리포트 복사</span>
+                </button>
+
+                <!-- 기기 간 데이터 이동(내보내기 / 불러오기) -->
+                <div class="pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-500"></i> 다른 폰/PC로 학습 기록 옮기기
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mb-2">현재까지 완료한 DAY, 반복 횟수, 달력 시간, 점수를 코드로 저장해 다른 기기에 붙여넣을 수 있습니다.</p>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <button onclick="exportProgressCode()" class="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] flex items-center justify-center gap-1 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> 기록 코드 복사
+                        </button>
+                        <button onclick="toggleImportArea()" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-[11px] flex items-center justify-center gap-1 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> 기록 코드 불러오기
+                        </button>
+                    </div>
+                    <div id="import-code-area" class="hidden space-y-1.5 mt-2">
+                        <textarea id="import-code-input" rows="2" placeholder="다른 기기에서 복사한 학습 기록 코드를 여기에 붙여넣으세요..." class="w-full p-2 rounded-xl border border-slate-300 text-[10px] font-mono focus:outline-none focus:border-indigo-500"></textarea>
+                        <button onclick="importProgressCode()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition">
+                            이 기기에 학습 기록 적용하기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 토스트 알림 -->
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+            알림 메시지
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 교재 Day 01 ~ Day 20 핵심 청크 데이터베이스
+        // ==========================================
+        const CHUNK_CURRICULUM = [
+            {
+                day: 1, title: "50문장 마스터",
+                todayExpr: { en: "I brush my teeth in the morning.", ko: "난 아침에 이를 닦아." },
+                starters: [
+                    { en: "I", ko: "나 ~해" },
+                    { en: "Let's", ko: "~하자" },
+                    { en: "I will", ko: "~할 거야" },
+                    { en: "I can", ko: "~할 수 있어" },
+                    { en: "Don't", ko: "~하지 마" }
+                ],
+                cores: [
+                    { id: "001", en: "brush my teeth", base: "brush one's teeth", ko: "이를 닦다", desc: "one's 자리에 주어에 맞는 소유격(my, your, our)을 넣어 말합니다. Don't 뒤에는 brush your teeth로 바뀝니다." },
+                    { id: "002", en: "clean the room", base: "clean the room", ko: "방 청소하다", desc: "특정한 내 방이나 거실을 청소할 때 정관사 the를 붙여 clean the room 덩어리로 말합니다." },
+                    { id: "003", en: "do the laundry", base: "do the laundry", ko: "빨래하다", desc: "세탁물을 돌리고 빨래하는 집안일은 wash가 아니라 동사 do를 써서 do the laundry로 표현합니다." },
+                    { id: "004", en: "drink water", base: "drink water", ko: "물 마시다", desc: "water는 셀 수 없는 명사이므로 앞에 a나 the를 붙이지 않고 바로 drink water로 연결합니다." },
+                    { id: "005", en: "eat fruits", base: "eat fruits", ko: "과일을 먹다", desc: "여러 종류의 과일을 먹을 때는 복수형 fruits를 써서 eat fruits로 자연스럽게 표현합니다." },
+                    { id: "006", en: "get up", base: "get up", ko: "일어나다", desc: "wake up이 잠에서 눈을 뜨는 것이라면, get up은 이불을 걷고 잠자리에서 몸을 일으키는 동작입니다." },
+                    { id: "007", en: "have breakfast", base: "have breakfast", ko: "아침을 먹다", desc: "식사 이름(breakfast, lunch, dinner) 앞에는 관사(a/the)를 쓰지 않고 have breakfast로 말합니다." },
+                    { id: "008", en: "study English", base: "study English", ko: "영어 공부하다", desc: "언어 이름(English)은 항상 첫 글자를 대문자로 쓰며, 앞에 관사 없이 study English로 붙입니다." },
+                    { id: "009", en: "take a shower", base: "take a shower", ko: "샤워하다", desc: "샤워하다라는 표현은 동사 take와 관사 a를 함께 묶어 take a shower 한 덩어리로 기억하세요." },
+                    { id: "010", en: "wash my face", base: "wash one's face", ko: "세수하다", desc: "신체 부위(face) 앞에는 소유격(my/your/our)을 넣어 wash my face처럼 구체적으로 표현합니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "all day", ko: "하루 종일" },
+                    { en: "at home", ko: "집에서" },
+                    { en: "every day", ko: "매일" },
+                    { en: "in the morning", ko: "아침에" }
+                ],
+                drills: [
+                    { ko: "난 아침에 이 닦아.", en: "I brush my teeth in the morning.", s: "I", c: "brush my teeth", m: "in the morning" },
+                    { ko: "난 매일 방 청소해.", en: "I clean the room every day.", s: "I", c: "clean the room", m: "every day" },
+                    { ko: "집에서 빨래하지 마.", en: "Don't do the laundry at home.", s: "Don't", c: "do the laundry", m: "at home" },
+                    { ko: "난 아침에 물 마셔.", en: "I drink water in the morning.", s: "I", c: "drink water", m: "in the morning" },
+                    { ko: "난 매일 과일을 먹을 수 있어.", en: "I can eat fruits every day.", s: "I can", c: "eat fruits", m: "every day" },
+                    { ko: "우리 오늘 아침 먹자.", en: "Let's have breakfast today.", s: "Let's", c: "have breakfast", m: "today" },
+                    { ko: "난 하루 종일 영어 공부할 거야.", en: "I will study English all day.", s: "I will", c: "study English", m: "all day" },
+                    { ko: "난 매일 샤워해.", en: "I take a shower every day.", s: "I", c: "take a shower", m: "every day" }
+                ]
+            },
+            {
+                day: 2, title: "100문장 마스터",
+                todayExpr: { en: "I don't want to go to bed now.", ko: "지금은 자고 싶지 않아." },
+                starters: [
+                    { en: "Please", ko: "~해 주세요" },
+                    { en: "I won't", ko: "~ 안 할 거야" },
+                    { en: "I have to", ko: "~해야 해" },
+                    { en: "I want to", ko: "~하고 싶어" },
+                    { en: "I don't want to", ko: "~하고 싶지 않아" }
+                ],
+                cores: [
+                    { id: "011", en: "drink milk", base: "drink milk", ko: "우유를 마시다", desc: "우유(milk)는 액체류 불가산 명사로 관사 없이 바로 drink milk로 연결해 사용합니다." },
+                    { id: "012", en: "eat bread", base: "eat bread", ko: "빵을 먹다", desc: "영어에서 빵(bread)은 덩어리 개념이라 복수형(-s)이나 관사 a 없이 eat bread로 말합니다." },
+                    { id: "013", en: "give blood", base: "give blood", ko: "헌혈하다", desc: "피를 나누어 준다는 의미로 donate 대신 일상 회화에서는 give blood를 아주 자주 씁니다." },
+                    { id: "014", en: "go to bed", base: "go to bed", ko: "자러 가다, 자다", desc: "밤에 잠자리에 들어 본격적으로 자러 갈 때 쓰는 핵심 표현입니다. (낮잠은 go to sleep)" },
+                    { id: "015", en: "join the army", base: "join the army", ko: "입대하다", desc: "군대(the army) 조직에 구성원으로 들어간다는 뜻으로 동사 join과 함께 씁니다." },
+                    { id: "016", en: "live here", base: "live here", ko: "여기서 살다", desc: "here 자체에 '여기에'라는 장소 의미가 포함되어 있어 전치사 in 없이 바로 live here로 씁니다." },
+                    { id: "017", en: "make a donation", base: "make a donation", ko: "기부하다", desc: "기부 행위를 할 때 make a donation 덩어리로 쓰면 훨씬 자연스러운 원어민 표현이 됩니다." },
+                    { id: "018", en: "move out", base: "move out", ko: "이사 가다", desc: "살던 집에서 짐을 빼서 다른 곳으로 이사 나갈 때 쓰는 구동사입니다. (반대: move in)" },
+                    { id: "019", en: "see a dentist", base: "see a dentist", ko: "치과 진찰을 받다", desc: "병원에 진찰받으러 갈 때는 go to hospital보다 see a dentist/doctor를 훨씬 많이 씁니다." },
+                    { id: "020", en: "tell the truth", base: "tell the truth", ko: "진실을 말하다", desc: "거짓말하지 않고 사실을 말할 때 정관사 the를 꼭 붙여 tell the truth로 말합니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "by myself", ko: "혼자, 직접" },
+                    { en: "anymore", ko: "더 이상" },
+                    { en: "during the week", ko: "주중에" }
+                ],
+                drills: [
+                    { ko: "난 더 이상 우유 안 마실 거야.", en: "I won't drink milk anymore.", s: "I won't", c: "drink milk", m: "anymore" },
+                    { ko: "오늘은 빵 먹고 싶어.", en: "I want to eat bread today.", s: "I want to", c: "eat bread", m: "today" },
+                    { ko: "지금은 자고 싶지 않아.", en: "I don't want to go to bed now.", s: "I don't want to", c: "go to bed", m: "now" },
+                    { ko: "나 오늘 입대해야 해.", en: "I have to join the army today.", s: "I have to", c: "join the army", m: "today" },
+                    { ko: "나 혼자 여기서 살아야 해.", en: "I have to live here by myself.", s: "I have to", c: "live here", m: "by myself" },
+                    { ko: "주중에 이사 가고 싶어.", en: "I want to move out during the week.", s: "I want to", c: "move out", m: "during the week" },
+                    { ko: "오늘 치과 진찰 받고 싶어.", en: "I want to see a dentist today.", s: "I want to", c: "see a dentist", m: "today" },
+                    { ko: "이제 솔직하게 말하세요.", en: "Please tell the truth now.", s: "Please", c: "tell the truth", m: "now" }
+                ]
+            },
+            {
+                day: 3, title: "150문장 마스터",
+                todayExpr: { en: "Can I surf the internet for a while?", ko: "잠깐 인터넷 서핑 해도 돼?" },
+                starters: [
+                    { en: "I don't", ko: "~ 안 해" },
+                    { en: "I used to", ko: "전에는 ~했었는데" },
+                    { en: "It's time to", ko: "~할 시간이야" },
+                    { en: "Can I", ko: "나 ~해도 돼?" },
+                    { en: "Can you", ko: "너 ~할 수 있어?" }
+                ],
+                cores: [
+                    { id: "021", en: "drink juice", base: "drink juice", ko: "주스를 마시다", desc: "주스 역시 액체류이므로 관사 없이 drink juice로 바로 연결해서 말합니다." },
+                    { id: "022", en: "eat meat", base: "eat meat", ko: "고기를 먹다", desc: "고기류 전체를 통칭할 때는 셀 수 없는 명사로 취급하여 eat meat로 표현합니다." },
+                    { id: "023", en: "iron a shirt", base: "iron a shirt", ko: "셔츠를 다리다", desc: "iron은 명사로 '다리미', 동사로 '다리미질하다'라는 뜻으로 셔츠 한 벌을 다릴 때 씁니다." },
+                    { id: "024", en: "live alone", base: "live alone", ko: "혼자 살다", desc: "다른 가족이나 룸메이트 없이 홀로 자취하며 살 때 live alone을 사용합니다." },
+                    { id: "025", en: "put on socks", base: "put on socks", ko: "양말을 신다", desc: "옷·신발·양말을 몸에 착용하는 동작은 put on을 쓰며, 양말은 한 켤레(짝)이므로 socks로 씁니다." },
+                    { id: "026", en: "surf the internet", base: "surf the internet", ko: "인터넷 서핑을 하다", desc: "정보의 바다에서 파도타기(surf)하듯 웹사이트를 둘러볼 때 쓰는 원어민 필수 표현입니다." },
+                    { id: "027", en: "take a bus", base: "take a bus", ko: "버스를 타다", desc: "대중교통을 이용할 때는 ride보다 동사 take를 써서 take a bus로 표현하는 것이 자연스럽습니다." },
+                    { id: "028", en: "show your hobbies", base: "show one's hobbies", ko: "취미를 보여 주다", desc: "상대방이나 내 취미들을 보여줄 때 소유격과 함께 show my/your hobbies로 활용합니다." },
+                    { id: "029", en: "use a hair dryer", base: "use a hair dryer", ko: "헤어드라이기를 쓰다", desc: "일상 가전제품을 사용할 때 동사 use와 함께 use a hair dryer 덩어리로 말합니다." },
+                    { id: "030", en: "wash my hands", base: "wash one's hands", ko: "손을 씻다", desc: "양손을 씻는 경우가 대부분이므로 복수형 hands에 소유격을 붙여 wash my hands로 씁니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "here", ko: "여기" },
+                    { en: "today", ko: "오늘" },
+                    { en: "at home", ko: "집에서" },
+                    { en: "for a while", ko: "잠깐, 한동안" }
+                ],
+                drills: [
+                    { ko: "나 오늘 고기 먹어도 돼?", en: "Can I eat meat today?", s: "Can I", c: "eat meat", m: "today" },
+                    { ko: "난 집에서 셔츠 안 다려.", en: "I don't iron a shirt at home.", s: "I don't", c: "iron a shirt", m: "at home" },
+                    { ko: "이제 혼자 살 때야.", en: "It's time to live alone now.", s: "It's time to", c: "live alone", m: "now" },
+                    { ko: "잠깐 인터넷 서핑 해도 돼?", en: "Can I surf the internet for a while?", s: "Can I", c: "surf the internet", m: "for a while" },
+                    { ko: "전에는 여기서 버스를 탔었는데.", en: "I used to take a bus here.", s: "I used to", c: "take a bus", m: "here" },
+                    { ko: "지금 네 취미를 보여 줄 수 있어?", en: "Can you show your hobbies now?", s: "Can you", c: "show your hobbies", m: "now" },
+                    { ko: "나 잠깐 헤어드라이기 써도 돼?", en: "Can I use a hair dryer for a while?", s: "Can I", c: "use a hair dryer", m: "for a while" },
+                    { ko: "이제 우리 손 씻을 시간이야.", en: "It's time to wash our hands now.", s: "It's time to", c: "wash our hands", m: "now" }
+                ]
+            },
+            {
+                day: 4, title: "200문장 마스터",
+                todayExpr: { en: "Do I have to keep a diary every day?", ko: "매일 일기 써야 해?" },
+                starters: [
+                    { en: "Will you", ko: "너 ~할 거야?" },
+                    { en: "Do I have to", ko: "내가 ~해야 해?" },
+                    { en: "Why don't you", ko: "~하지 그래?" },
+                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
+                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
+                ],
+                cores: [
+                    { id: "031", en: "close the window", base: "close the window", ko: "창문을 닫다", desc: "열려 있는 창문을 닫을 때 close the window를 쓰며, 반대로 열 때는 open the window입니다." },
+                    { id: "032", en: "cook dinner", base: "cook dinner", ko: "저녁을 요리하다", desc: "직접 재료를 손질해 저녁 식사를 만들 때 cook dinner라고 하며 관사는 붙이지 않습니다." },
+                    { id: "033", en: "eat fried eggs", base: "eat fried eggs", ko: "계란 프라이를 먹다", desc: "기름에 부친 계란 프라이는 fried eggs로 표현하며 보통 복수형으로 자주 말합니다." },
+                    { id: "034", en: "get home late", base: "get home late", ko: "(집에) 늦게 들어가다", desc: "get home은 '집에 도착하다'라는 뜻의 부사 home이 결합해 전치사 to 없이 바로 씁니다." },
+                    { id: "035", en: "go out", base: "go out", ko: "(밖에) 나가다", desc: "집이나 실내에 있다가 바람을 쐬거나 약속 때문에 외출할 때 쓰는 아주 유용한 구동사입니다." },
+                    { id: "036", en: "keep a diary", base: "keep a diary", ko: "일기를 쓰다", desc: "write a diary보다 매일 꾸준히 기록을 유지한다는 뉘앙스의 keep a diary를 원어민이 선호합니다." },
+                    { id: "037", en: "listen to the radio", base: "listen to the radio", ko: "라디오를 듣다", desc: "귀를 기울여 들을 때는 전치사 to를 꼭 붙여서 listen to the radio 한 덩어리로 외웁니다." },
+                    { id: "038", en: "go bowling", base: "go bowling", ko: "볼링을 치다", desc: "스포츠·레저 활동을 하러 갈 때는 'go + -ing' 형태로 go bowling, go fishing처럼 씁니다." },
+                    { id: "039", en: "set the alarm clock", base: "set the alarm clock", ko: "알람을 맞추다", desc: "시계나 스마트폰의 알람 시간을 설정할 때 동사 set을 사용해 set the alarm clock이라 합니다." },
+                    { id: "040", en: "wash the dishes", base: "wash the dishes", ko: "설거지하다", desc: "식사 후 여러 개의 그릇을 닦는 것이므로 복수형 dishes를 써서 wash the dishes로 말합니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "tonight", ko: "오늘 밤" },
+                    { en: "at home", ko: "집에서" },
+                    { en: "every day", ko: "매일" }
+                ],
+                drills: [
+                    { ko: "얼마나 자주 집에서 저녁 요리해?", en: "How often do you cook dinner at home?", s: "How often do you", c: "cook dinner", m: "at home" },
+                    { ko: "너 지금 계란 프라이 먹고 싶어?", en: "Do you want to eat fried eggs now?", s: "Do you want to", c: "eat fried eggs", m: "now" },
+                    { ko: "오늘 밤에 밖에 나갈 거야?", en: "Will you go out tonight?", s: "Will you", c: "go out", m: "tonight" },
+                    { ko: "매일 일기 써야 해?", en: "Do I have to keep a diary every day?", s: "Do I have to", c: "keep a diary", m: "every day" },
+                    { ko: "오늘 밤에 라디오 들을 거야?", en: "Will you listen to the radio tonight?", s: "Will you", c: "listen to the radio", m: "tonight" },
+                    { ko: "너 오늘 볼링 치고 싶어?", en: "Do you want to go bowling today?", s: "Do you want to", c: "go bowling", m: "today" },
+                    { ko: "지금 알람 맞추지 그래?", en: "Why don't you set the alarm clock now?", s: "Why don't you", c: "set the alarm clock", m: "now" },
+                    { ko: "얼마나 자주 집에서 설거지해?", en: "How often do you wash the dishes at home?", s: "How often do you", c: "wash the dishes", m: "at home" }
+                ]
+            },
+            {
+                day: 5, title: "250문장 마스터",
+                todayExpr: { en: "Did you shop online today?", ko: "오늘 온라인 쇼핑 했어?" },
+                starters: [
+                    { en: "Did you", ko: "너 ~했어?" },
+                    { en: "I didn't", ko: "나 ~ 안 했어" },
+                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
+                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
+                    { en: "I", ko: "나 ~(과거형) 했어" }
+                ],
+                cores: [
+                    { id: "041", en: "bring an umbrella", base: "bring an umbrella", ko: "우산을 가져오다", desc: "umbrella는 모음(u) 발음으로 시작하므로 부정관사 a 대신 an을 붙여 bring an umbrella로 씁니다." },
+                    { id: "042", en: "chew gum", base: "chew gum", ko: "껌을 씹다", desc: "껌을 질겅질겅 씹을 때는 동사 chew를 사용하며 관사 없이 chew gum으로 말합니다." },
+                    { id: "043", en: "cut my nails", base: "cut one's nails", ko: "손톱을 깎다", desc: "열 손가락의 손톱을 깎는 것이므로 복수형 nails 앞에 소유격을 넣어 cut my/your nails로 씁니다." },
+                    { id: "044", en: "download the app", base: "download the app", ko: "앱을 다운 받다", desc: "스마트폰 애플리케이션(application)을 줄여 app이라 하며, 특정 앱을 내려받을 때 씁니다." },
+                    { id: "045", en: "eat fresh vegetables", base: "eat fresh vegetables", ko: "신선한 채소를 먹다", desc: "채소 종류는 보통 복수형 vegetables로 쓰며, 앞에 형용사 fresh를 붙여 풍부하게 표현합니다." },
+                    { id: "046", en: "read webtoons", base: "read webtoons", ko: "웹툰을 보다", desc: "만화나 웹툰은 글과 그림을 읽는 개념이므로 watch나 see가 아닌 동사 read를 씁니다." },
+                    { id: "047", en: "separate the garbage", base: "separate the garbage", ko: "쓰레기 분리수거를 하다", desc: "separate는 '분리하다'라는 동사로, 재활용 쓰레기를 나누어 버릴 때 쓰는 생활 필수 표현입니다." },
+                    { id: "048", en: "shop online", base: "shop online", ko: "온라인 쇼핑을 하다", desc: "shop 자체가 '쇼핑하다'라는 동사로 쓰이며, online은 부사이므로 전치사 없이 바로 연결합니다." },
+                    { id: "049", en: "study Japanese", base: "study Japanese", ko: "일본어를 공부하다", desc: "국가 및 언어 이름인 Japanese는 항상 첫 글자를 대문자로 표기합니다." },
+                    { id: "050", en: "wash cups", base: "wash cups", ko: "컵을 닦다", desc: "여러 개의 컵을 씻을 때 복수형 cups를 붙여 wash cups로 간단하게 말할 수 있습니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "at home", ko: "집에서" },
+                    { en: "yesterday", ko: "어제" },
+                    { en: "this morning", ko: "오늘 아침" },
+                    { en: "over and over", ko: "반복해서, 계속해서" }
+                ],
+                drills: [
+                    { ko: "너 오늘 우산 가져왔어?", en: "Did you bring an umbrella today?", s: "Did you", c: "bring an umbrella", m: "today" },
+                    { ko: "나 오늘 껌 안 씹었어.", en: "I didn't chew gum today.", s: "I didn't", c: "chew gum", m: "today" },
+                    { ko: "내가 어제 손톱 깎으라고 말했잖아.", en: "I told you to cut your nails yesterday.", s: "I told you to", c: "cut your nails", m: "yesterday" },
+                    { ko: "계속해서 앱을 다운 받을 수가 없었어.", en: "I couldn't download the app over and over.", s: "I couldn't", c: "download the app", m: "over and over" },
+                    { ko: "어제 웹툰 안 봤어.", en: "I didn't read webtoons yesterday.", s: "I didn't", c: "read webtoons", m: "yesterday" },
+                    { ko: "오늘 아침에 분리수거 했어?", en: "Did you separate the garbage this morning?", s: "Did you", c: "separate the garbage", m: "this morning" },
+                    { ko: "나 집에서 일본어 공부했어.", en: "I studied Japanese at home.", s: "I", c: "studied Japanese", m: "at home" },
+                    { ko: "오늘 온라인 쇼핑 했어?", en: "Did you shop online today?", s: "Did you", c: "shop online", m: "today" }
+                ]
+            },
+            {
+                day: 6, title: "300문장 마스터",
+                todayExpr: { en: "Let's eat out tonight.", ko: "우리 오늘 밤에 외식하자." },
+                starters: [
+                    { en: "I", ko: "나 ~해" },
+                    { en: "Let's", ko: "~하자" },
+                    { en: "I will", ko: "~할 거야" },
+                    { en: "I can", ko: "~할 수 있어" },
+                    { en: "Don't", ko: "~하지 마" }
+                ],
+                cores: [
+                    { id: "051", en: "buy a lottery ticket", base: "buy a lottery ticket", ko: "복권을 사다", desc: "복권 한 장을 살 때 a lottery ticket을 쓰며, 복권을 구매하다라는 일상 표현입니다." },
+                    { id: "052", en: "clean the bathroom", base: "clean the bathroom", ko: "화장실을 청소하다", desc: "집 안의 욕실·화장실을 청소할 때 clean the bathroom이라고 표현합니다." },
+                    { id: "053", en: "drink soda", base: "drink soda", ko: "탄산음료를 마시다", desc: "콜라나 사이다 같은 탄산음료 전체를 미국 영어에서는 주로 soda라고 부릅니다." },
+                    { id: "054", en: "eat out", base: "eat out", ko: "외식하다", desc: "집에서 밥을 해 먹지 않고 밖(out)에 나가서 식당에서 사 먹을 때 쓰는 가장 대표적인 표현입니다." },
+                    { id: "055", en: "live in an apartment", base: "live in an apartment", ko: "아파트에 살다", desc: "apartment는 모음 a로 시작하므로 관사 an과 전치사 in을 묶어 live in an apartment로 말합니다." },
+                    { id: "056", en: "go to the buffet", base: "go to the buffet", ko: "뷔페에 가다", desc: "철자 끝의 t는 묵음으로 발음하지 않고 [버페이]처럼 부드럽게 발음합니다." },
+                    { id: "057", en: "have a late night snack", base: "have a late night snack", ko: "야식을 먹다", desc: "밤늦게 먹는 간단한 식사나 간식을 late night snack이라 하며 동사 have와 잘 어울립니다." },
+                    { id: "058", en: "order food", base: "order food", ko: "음식을 주문하다", desc: "식당에서 메뉴를 시키거나 배달 음식을 주문할 때 모두 order food로 간결하게 말합니다." },
+                    { id: "059", en: "play pool", base: "play pool", ko: "포켓볼을 치다", desc: "구멍이 6개 뚫린 당구(포켓볼)를 칠 때는 관사 없이 play pool이라고 표현합니다." },
+                    { id: "060", en: "wash my car", base: "wash one's car", ko: "세차하다", desc: "내 차를 닦을 때는 wash my car, 상대방 차를 세차하지 말라고 할 때는 wash your car로 바꿉니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "tonight", ko: "오늘 밤" },
+                    { en: "every day", ko: "매일" },
+                    { en: "if you want", ko: "네가 원한다면" },
+                    { en: "this weekend", ko: "이번 주말" }
+                ],
+                drills: [
+                    { ko: "매일 복권 사지 마.", en: "Don't buy a lottery ticket every day.", s: "Don't", c: "buy a lottery ticket", m: "every day" },
+                    { ko: "네가 원한다면 내가 화장실 청소할게.", en: "I will clean the bathroom if you want.", s: "I will", c: "clean the bathroom", m: "if you want" },
+                    { ko: "우리 오늘 밤에 외식하자.", en: "Let's eat out tonight.", s: "Let's", c: "eat out", m: "tonight" },
+                    { ko: "우리 이번 주말에 뷔페 가자.", en: "Let's go to the buffet this weekend.", s: "Let's", c: "go to the buffet", m: "this weekend" },
+                    { ko: "오늘 밤에 야식 먹지 마.", en: "Don't have a late night snack tonight.", s: "Don't", c: "have a late night snack", m: "tonight" },
+                    { ko: "네가 원한다면 내가 음식 주문할게.", en: "I will order food if you want.", s: "I will", c: "order food", m: "if you want" },
+                    { ko: "지금 포켓볼 치자.", en: "Let's play pool now.", s: "Let's", c: "play pool", m: "now" },
+                    { ko: "난 매일 세차할 수 있어.", en: "I can wash my car every day.", s: "I can", c: "wash my car", m: "every day" }
+                ]
+            },
+            {
+                day: 7, title: "350문장 마스터",
+                todayExpr: { en: "I want to go on a date with you.", ko: "너랑 데이트하고 싶어." },
+                starters: [
+                    { en: "Please", ko: "~해 주세요" },
+                    { en: "I won't", ko: "~ 안 할 거야" },
+                    { en: "I have to", ko: "~해야 해" },
+                    { en: "I want to", ko: "~하고 싶어" },
+                    { en: "I don't want to", ko: "~하고 싶지 않아" }
+                ],
+                cores: [
+                    { id: "061", en: "buy a movie ticket", base: "buy a movie ticket", ko: "영화표를 사다", desc: "극장에서 영화 티켓 한 장을 예매하거나 구매할 때 buy a movie ticket으로 말합니다." },
+                    { id: "062", en: "eat popcorn", base: "eat popcorn", ko: "팝콘을 먹다", desc: "popcorn은 셀 수 없는 명사로 취급하므로 관사 없이 eat popcorn으로 바로 연결합니다." },
+                    { id: "063", en: "fall in love", base: "fall in love", ko: "사랑에 빠지다", desc: "감정이나 사랑에 푹 빠져드는 순간을 동사 fall(떨어지다)을 써서 fall in love로 표현합니다." },
+                    { id: "064", en: "go on a date", base: "go on a date", ko: "데이트하다", desc: "연인과 데이트하러 나갈 때 전치사 on과 관사 a를 꼭 넣어서 go on a date로 기억하세요." },
+                    { id: "065", en: "keep in shape", base: "keep in shape", ko: "몸매를 유지하다", desc: "운동과 식단으로 좋은 체형(shape)을 계속 유지한다는 원어민 회화 단골 숙어입니다." },
+                    { id: "066", en: "put on perfume", base: "put on perfume", ko: "향수를 뿌리다", desc: "향수를 몸에 입힌다는 느낌으로 spray 대신 put on perfume을 아주 자연스럽게 씁니다." },
+                    { id: "067", en: "see a movie", base: "see a movie", ko: "영화를 보다", desc: "극장에 가서 영화를 감상할 때는 watch보다 see a movie를 훨씬 자주 사용합니다." },
+                    { id: "068", en: "send a text message", base: "send a text message", ko: "문자를 보내다", desc: "휴대폰으로 문자 메시지를 전송할 때 send a text message(줄여서 text)라고 합니다." },
+                    { id: "069", en: "show off", base: "show off", ko: "자랑하다", desc: "남들 앞에서 자기 물건이나 능력을 뽐내고 자랑할 때 쓰는 2단어 구동사입니다." },
+                    { id: "070", en: "talk on the phone", base: "talk on the phone", ko: "(전화) 통화하다", desc: "전화기를 통해 대화할 때는 전치사 on을 사용해 talk on the phone 덩어리로 말합니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "with you", ko: "너와" },
+                    { en: "every day", ko: "매일" },
+                    { en: "sometimes", ko: "가끔" }
+                ],
+                drills: [
+                    { ko: "나 오늘 영화표 사야 해.", en: "I have to buy a movie ticket today.", s: "I have to", c: "buy a movie ticket", m: "today" },
+                    { ko: "나 지금 팝콘 안 먹을 거야.", en: "I won't eat popcorn now.", s: "I won't", c: "eat popcorn", m: "now" },
+                    { ko: "너랑 데이트하고 싶어.", en: "I want to go on a date with you.", s: "I want to", c: "go on a date", m: "with you" },
+                    { ko: "너랑 영화 보고 싶어.", en: "I want to see a movie with you.", s: "I want to", c: "see a movie", m: "with you" },
+                    { ko: "가끔 문자 보내세요.", en: "Please send a text message sometimes.", s: "Please", c: "send a text message", m: "sometimes" },
+                    { ko: "오늘은 향수 뿌리고 싶지 않아.", en: "I don't want to put on perfume today.", s: "I don't want to", c: "put on perfume", m: "today" },
+                    { ko: "나 오늘 자랑하고 싶어.", en: "I want to show off today.", s: "I want to", c: "show off", m: "today" },
+                    { ko: "지금은 통화하고 싶지 않아.", en: "I don't want to talk on the phone now.", s: "I don't want to", c: "talk on the phone", m: "now" }
+                ]
+            },
+            {
+                day: 8, title: "400문장 마스터",
+                todayExpr: { en: "I don't do volunteer work these days.", ko: "요즘은 자원 봉사 안 해." },
+                starters: [
+                    { en: "I don't", ko: "~ 안 해" },
+                    { en: "I used to", ko: "전에는 ~했었는데" },
+                    { en: "It's time to", ko: "~할 시간이야" },
+                    { en: "Can I", ko: "나 ~해도 돼?" },
+                    { en: "Can you", ko: "너 ~할 수 있어?" }
+                ],
+                cores: [
+                    { id: "071", en: "change my hairstyle", base: "change one's hairstyle", ko: "헤어스타일을 바꾸다", desc: "머리 모양에 변화를 줄 때 소유격과 함께 change my/your hairstyle로 말합니다." },
+                    { id: "072", en: "do volunteer work", base: "do volunteer work", ko: "자원 봉사 하다", desc: "volunteer work는 셀 수 없는 명사로 관사 a 없이 do volunteer work로 연결합니다." },
+                    { id: "073", en: "eat like a horse", base: "eat like a horse", ko: "엄청나게 많이 먹다", desc: "한국어로는 '돼지처럼 먹다'라고 하지만 영어권에서는 '말(horse)처럼 먹다'라고 비유합니다." },
+                    { id: "074", en: "get a haircut", base: "get a haircut", ko: "머리를 자르다", desc: "내가 직접 가위로 자르는 게 아니라 미용실에서 커트를 받을 때 get a haircut을 씁니다." },
+                    { id: "075", en: "go to church", base: "go to church", ko: "교회에 가다", desc: "예배를 보러 본래 목적으로 교회에 갈 때는 church 앞에 관사 the를 붙이지 않습니다." },
+                    { id: "076", en: "make pocket money", base: "make pocket money", ko: "용돈을 벌다", desc: "주머니에 넣을 소소한 용돈을 알바 등으로 벌 때 make pocket money라고 표현합니다." },
+                    { id: "077", en: "meet my friends", base: "meet one's friends", ko: "친구들을 만나다", desc: "여러 친구들을 만날 때는 복수형 friends 앞에 소유격(my/your)을 붙여 말합니다." },
+                    { id: "078", en: "pray for you", base: "pray for someone", ko: "기도하다", desc: "누군가를 위해 기도할 때는 전치사 for와 목적격(you, him, her, them, me)을 함께 씁니다." },
+                    { id: "079", en: "study the Bible", base: "study the Bible", ko: "성경을 공부하다", desc: "성경책(the Bible)은 유일한 경전이므로 정관사 the와 대문자 B를 함께 씁니다." },
+                    { id: "080", en: "watch American TV series", base: "watch American TV series", ko: "미드를 보다", desc: "미국 드라마 시리즈를 영어에서는 American TV series(또는 shows)라고 부릅니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "these days", ko: "요즘" },
+                    { en: "for a while", ko: "잠깐, 한동안" },
+                    { en: "in downtown", ko: "시내에" }
+                ],
+                drills: [
+                    { ko: "나 오늘 헤어스타일 바꿔도 돼?", en: "Can I change my hairstyle today?", s: "Can I", c: "change my hairstyle", m: "today" },
+                    { ko: "요즘은 자원 봉사 안 해.", en: "I don't do volunteer work these days.", s: "I don't", c: "do volunteer work", m: "these days" },
+                    { ko: "전에는 시내에서 머리 잘랐었는데.", en: "I used to get a haircut in downtown.", s: "I used to", c: "get a haircut", m: "in downtown" },
+                    { ko: "요즘은 교회 안 다녀.", en: "I don't go to church these days.", s: "I don't", c: "go to church", m: "these days" },
+                    { ko: "이제 용돈 벌 때야.", en: "It's time to make pocket money now.", s: "It's time to", c: "make pocket money", m: "now" },
+                    { ko: "잠깐 친구들 좀 만나도 돼?", en: "Can I meet my friends for a while?", s: "Can I", c: "meet my friends", m: "for a while" },
+                    { ko: "너 오늘 성경 공부할 수 있어?", en: "Can you study the Bible today?", s: "Can you", c: "study the Bible", m: "today" },
+                    { ko: "이제 미드 볼 시간이야.", en: "It's time to watch American TV series now.", s: "It's time to", c: "watch American TV series", m: "now" }
+                ]
+            },
+            {
+                day: 9, title: "450문장 마스터",
+                todayExpr: { en: "Do I have to see a doctor tomorrow?", ko: "나 내일 진찰 받아야 해?" },
+                starters: [
+                    { en: "Will you", ko: "너 ~할 거야?" },
+                    { en: "Do I have to", ko: "내가 ~해야 해?" },
+                    { en: "Why don't you", ko: "~하지 그래?" },
+                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
+                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
+                ],
+                cores: [
+                    { id: "081", en: "bring your laptop", base: "bring one's laptop", ko: "노트북을 가져오다", desc: "무릎 위에 올려놓고 쓰는 휴대용 노트북 컴퓨터는 영어로 laptop이라 부릅니다." },
+                    { id: "082", en: "change your cell phone", base: "change one's cell phone", ko: "핸드폰을 바꾸다", desc: "새 휴대폰으로 기기를 교체할 때 소유격과 함께 change my/your cell phone으로 말합니다." },
+                    { id: "083", en: "eat instant noodles", base: "eat instant noodles", ko: "라면을 먹다", desc: "즉석 면 요리인 라면은 영어권에서 instant noodles(또는 ramen)라고 표현합니다." },
+                    { id: "084", en: "go shopping", base: "go shopping", ko: "쇼핑하다", desc: "물건을 사러 쇼핑하러 갈 때 'go + -ing' 덩어리인 go shopping을 사용합니다." },
+                    { id: "085", en: "play the piano", base: "play the piano", ko: "피아노를 치다", desc: "악기를 연주할 때는 악기 이름 앞에 정관사 the를 꼭 붙여서 play the piano로 말합니다." },
+                    { id: "086", en: "read a novel", base: "read a novel", ko: "소설을 읽다", desc: "소설책 한 권을 읽을 때 부정관사 a를 넣어 read a novel이라고 표현합니다." },
+                    { id: "087", en: "see a doctor", base: "see a doctor", ko: "진찰을 받다", desc: "몸이 아파서 병원 의사 선생님께 진료를 받을 때 쓰는 가장 자연스러운 표현입니다." },
+                    { id: "088", en: "send flowers", base: "send flowers", ko: "꽃을 보내다", desc: "꽃다발처럼 여러 송이의 꽃을 선물로 보낼 때 복수형 flowers를 써서 send flowers라 합니다." },
+                    { id: "089", en: "study Chinese", base: "study Chinese", ko: "중국어를 공부하다", desc: "언어 이름인 Chinese는 첫 글자를 대문자로 쓰고 관사 없이 바로 동사 뒤에 붙입니다." },
+                    { id: "090", en: "wash your hair", base: "wash one's hair", ko: "머리를 감다", desc: "머리카락 전체를 덩어리로 보므로 복수형(hairs)이 아닌 단수형 hair로 wash my/your hair라 합니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "at home", ko: "집에서" },
+                    { en: "tomorrow", ko: "내일" },
+                    { en: "with friends", ko: "친구들과" }
+                ],
+                drills: [
+                    { ko: "너 오늘 노트북 가져올 거야?", en: "Will you bring your laptop today?", s: "Will you", c: "bring your laptop", m: "today" },
+                    { ko: "오늘 핸드폰 바꾸지 그래?", en: "Why don't you change your cell phone today?", s: "Why don't you", c: "change your cell phone", m: "today" },
+                    { ko: "너 지금 라면 먹고 싶어?", en: "Do you want to eat instant noodles now?", s: "Do you want to", c: "eat instant noodles", m: "now" },
+                    { ko: "친구들이랑 얼마나 자주 쇼핑해?", en: "How often do you go shopping with friends?", s: "How often do you", c: "go shopping", m: "with friends" },
+                    { ko: "너 집에서 피아노 칠 거야?", en: "Will you play the piano at home?", s: "Will you", c: "play the piano", m: "at home" },
+                    { ko: "나 내일 진찰 받아야 해?", en: "Do I have to see a doctor tomorrow?", s: "Do I have to", c: "see a doctor", m: "tomorrow" },
+                    { ko: "오늘 중국어 공부하고 싶어?", en: "Do you want to study Chinese today?", s: "Do you want to", c: "study Chinese", m: "today" },
+                    { ko: "얼마나 자주 집에서 머리 감아?", en: "How often do you wash your hair at home?", s: "How often do you", c: "wash your hair", m: "at home" }
+                ]
+            },
+            {
+                day: 10, title: "500문장 마스터",
+                todayExpr: { en: "Did you hear the news yesterday?", ko: "너 어제 소식 들었어?" },
+                starters: [
+                    { en: "Did you", ko: "너 ~했어?" },
+                    { en: "I didn't", ko: "나 ~ 안 했어" },
+                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
+                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
+                    { en: "I", ko: "나 ~(과거형) 했어" }
+                ],
+                cores: [
+                    { id: "091", en: "buy a car", base: "buy a car", ko: "차를 사다", desc: "자동차 한 대를 구매할 때 관사 a를 넣어 buy a car(과거형 bought a car)로 말합니다." },
+                    { id: "092", en: "eat pizza", base: "eat pizza", ko: "피자를 먹다", desc: "피자를 조각이나 식사 메뉴로 먹을 때는 보통 관사 없이 eat pizza로 표현합니다." },
+                    { id: "093", en: "hear the news", base: "hear the news", ko: "소식을 듣다", desc: "news는 끝에 s가 붙지만 단수 취급하는 명사이며, 그 소식을 들었다고 할 때 hear the news를 씁니다." },
+                    { id: "094", en: "join a club", base: "join a club", ko: "클럽[동호회]에 가입하다", desc: "학교 동아리나 취미 동호회에 가입할 때 전치사 in 없이 바로 join a club으로 연결합니다." },
+                    { id: "095", en: "keep a pet dog", base: "keep a pet dog", ko: "강아지를 키우다", desc: "집에서 반려견을 기를 때는 pet을 넣어 keep(또는 have) a pet dog이라고 표현합니다." },
+                    { id: "096", en: "learn to drive", base: "learn to drive", ko: "운전을 배우다", desc: "'~하는 법을 배우다'라고 할 때 learn 뒤에 to부정사를 붙여 learn to drive로 말합니다." },
+                    { id: "097", en: "make a deposit", base: "make a deposit", ko: "예금하다", desc: "은행 계좌에 돈을 입금하거나 예금할 때 make a deposit이라는 금융 필수 청크를 씁니다." },
+                    { id: "098", en: "read music", base: "read music", ko: "악보를 읽다", desc: "음악(music) 악보를 보고 연주할 수 있을 때 read music이라는 관용적인 표현을 씁니다." },
+                    { id: "099", en: "run a marathon", base: "run a marathon", ko: "마라톤을 뛰다", desc: "마라톤 대회에 참가해 달릴 때 관사 a를 붙여 run a marathon이라고 표현합니다." },
+                    { id: "100", en: "teach children", base: "teach children", ko: "아이들을 가르치다", desc: "여러 명의 어린이들을 가르칠 때는 child의 불규칙 복수형인 children을 사용합니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "all day", ko: "하루 종일" },
+                    { en: "yesterday", ko: "어제" },
+                    { en: "last weekend", ko: "지난 주말" },
+                    { en: "this morning", ko: "오늘 아침" }
+                ],
+                drills: [
+                    { ko: "나 지난 주말에 차 안 샀어.", en: "I didn't buy a car last weekend.", s: "I didn't", c: "buy a car", m: "last weekend" },
+                    { ko: "나 오늘 피자 먹었어.", en: "I ate pizza today.", s: "I", c: "ate pizza", m: "today" },
+                    { ko: "너 어제 소식 들었어?", en: "Did you hear the news yesterday?", s: "Did you", c: "hear the news", m: "yesterday" },
+                    { ko: "난 어제 클럽에 가입할 수 없었어.", en: "I couldn't join a club yesterday.", s: "I couldn't", c: "join a club", m: "yesterday" },
+                    { ko: "나 하루 종일 운전 배웠어.", en: "I learned to drive all day.", s: "I", c: "learned to drive", m: "all day" },
+                    { ko: "내가 어제 예금하라고 말했잖아.", en: "I told you to make a deposit yesterday.", s: "I told you to", c: "make a deposit", m: "yesterday" },
+                    { ko: "너 오늘 아침에 악보 읽었어?", en: "Did you read music this morning?", s: "Did you", c: "read music", m: "this morning" },
+                    { ko: "너 지난 주말에 마라톤 뛰었어?", en: "Did you run a marathon last weekend?", s: "Did you", c: "run a marathon", m: "last weekend" }
+                ]
+            },
+            {
+                day: 11, title: "550문장 마스터",
+                todayExpr: { en: "Don't eat spicy food today.", ko: "오늘 매운 음식 먹지 마." },
+                starters: [
+                    { en: "I", ko: "나 ~해" },
+                    { en: "Let's", ko: "~하자" },
+                    { en: "I will", ko: "~할 거야" },
+                    { en: "I can", ko: "~할 수 있어" },
+                    { en: "Don't", ko: "~하지 마" }
+                ],
+                cores: [
+                    { id: "101", en: "call a doctor", base: "call a doctor", ko: "의사를 부르다", desc: "위급하거나 진료가 필요해 의사를 호출할 때 call a doctor라고 말합니다." },
+                    { id: "102", en: "eat spicy food", base: "eat spicy food", ko: "매운 음식을 먹다", desc: "양념 맛이 강하고 매운 음식을 통칭할 때 spicy food라고 표현합니다." },
+                    { id: "103", en: "have surgery", base: "have surgery", ko: "수술을 받다", desc: "병원에서 외과 수술을 받을 때 동사 have(또는 get)와 함께 have surgery로 말합니다." },
+                    { id: "104", en: "go hiking", base: "go hiking", ko: "등산을 가다", desc: "산에 올라 하이킹이나 등산을 할 때 go hiking 한 덩어리로 표현합니다." },
+                    { id: "105", en: "learn to swim", base: "learn to swim", ko: "수영을 배우다", desc: "수영하는 법을 배울 때 learn 뒤에 to swim을 연결해 말합니다." },
+                    { id: "106", en: "pay utility bills", base: "pay utility bills", ko: "공과금을 납부하다", desc: "전기세·수도세·가스비 같은 공공요금 고지서를 낼 때 pay utility bills라고 합니다." },
+                    { id: "107", en: "read the subtitles", base: "read the subtitles", ko: "자막을 읽다", desc: "영화나 영상 화면 아래 나오는 자막은 보통 복수형 subtitles로 씁니다." },
+                    { id: "108", en: "use hairspray", base: "use hairspray", ko: "헤어스프레이를 쓰다", desc: "머리를 고정하는 스프레이는 한 단어로 붙여 hairspray라고 표기합니다." },
+                    { id: "109", en: "wait for a friend", base: "wait for a friend", ko: "친구를 기다리다", desc: "누군가를 기다릴 때는 전치사 for를 반드시 함께 써서 wait for a friend로 말합니다." },
+                    { id: "110", en: "write a review", base: "write a review", ko: "리뷰를 쓰다", desc: "상품 구매 후기나 영화 평론을 작성할 때 write a review라고 표현합니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "every day", ko: "매일" },
+                    { en: "if you want", ko: "네가 원한다면" },
+                    { en: "over and over", ko: "반복해서, 계속해서" },
+                    { en: "in the morning", ko: "아침에" }
+                ],
+                drills: [
+                    { ko: "네가 원한다면 의사 부를게.", en: "I will call a doctor if you want.", s: "I will", c: "call a doctor", m: "if you want" },
+                    { ko: "오늘 매운 음식 먹지 마.", en: "Don't eat spicy food today.", s: "Don't", c: "eat spicy food", m: "today" },
+                    { ko: "난 아침에 등산 가.", en: "I go hiking in the morning.", s: "I", c: "go hiking", m: "in the morning" },
+                    { ko: "우리 오늘 수술 받자.", en: "Let's have surgery today.", s: "Let's", c: "have surgery", m: "today" },
+                    { ko: "나 매일 수영 배워.", en: "I learn to swim every day.", s: "I", c: "learn to swim", m: "every day" },
+                    { ko: "난 오늘 공과금 낼 거야.", en: "I will pay utility bills today.", s: "I will", c: "pay utility bills", m: "today" },
+                    { ko: "아침에 헤어스프레이 쓰지 마.", en: "Don't use hairspray in the morning.", s: "Don't", c: "use hairspray", m: "in the morning" },
+                    { ko: "반복해서 리뷰 쓰지 마.", en: "Don't write a review over and over.", s: "Don't", c: "write a review", m: "over and over" }
+                ]
+            },
+            {
+                day: 12, title: "600문장 마스터",
+                todayExpr: { en: "I want to go out with you now.", ko: "이제 너랑 사귀고 싶어." },
+                starters: [
+                    { en: "Please", ko: "~해 주세요" },
+                    { en: "I won't", ko: "~ 안 할 거야" },
+                    { en: "I have to", ko: "~해야 해" },
+                    { en: "I want to", ko: "~하고 싶어" },
+                    { en: "I don't want to", ko: "~하고 싶지 않아" }
+                ],
+                cores: [
+                    { id: "111", en: "attend the wedding", base: "attend the wedding", ko: "결혼식에 참석하다", desc: "attend는 타동사이므로 전치사 to/at 없이 바로 attend the wedding으로 연결합니다." },
+                    { id: "112", en: "change my phone number", base: "change one's phone number", ko: "전화번호를 바꾸다", desc: "휴대폰 번호를 변경할 때 소유격과 함께 change my/your phone number로 씁니다." },
+                    { id: "113", en: "eat like a bird", base: "eat like a bird", ko: "적게 먹다", desc: "새(bird)가 모이를 조금씩 쪼아 먹는 모습에서 유래한 '소식하다, 적게 먹다'라는 표현입니다." },
+                    { id: "114", en: "get married", base: "get married", ko: "결혼하다", desc: "결혼이라는 상태에 이른다는 뜻으로 get married 한 덩어리로 매우 자주 씁니다." },
+                    { id: "115", en: "go out with you", base: "go out with someone", ko: "~와 사귀다", desc: "단순히 외출하는 것을 넘어 연인으로 교제하고 사귈 때 go out with someone을 씁니다." },
+                    { id: "116", en: "wear a mask", base: "wear a mask", ko: "마스크를 쓰다", desc: "마스크를 착용하고 있는 상태나 습관을 말할 때 동사 wear를 사용해 wear a mask라 합니다." },
+                    { id: "117", en: "park my car", base: "park one's car", ko: "(차를) 주차하다", desc: "park는 명사로 '공원', 동사로 '주차하다'라는 뜻입니다. 소유격과 함께 써보세요." },
+                    { id: "118", en: "read a magazine", base: "read a magazine", ko: "잡지를 읽다", desc: "잡지 한 권을 읽을 때 관사 a를 붙여 read a magazine으로 말합니다." },
+                    { id: "119", en: "remove makeup", base: "remove makeup", ko: "화장을 지우다", desc: "얼굴에 한 메이크업을 클렌징해 지울 때 동사 remove를 써서 remove makeup이라 합니다." },
+                    { id: "120", en: "stay home", base: "stay home", ko: "집에 있다", desc: "외출하지 않고 집에 머무를 때 전치사 at 없이 바로 stay home으로 간결하게 씁니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "with you", ko: "너와" },
+                    { en: "this weekend", ko: "이번 주말" },
+                    { en: "from now on", ko: "이제부터, 지금부터" }
+                ],
+                drills: [
+                    { ko: "나 이번 주말에 결혼식에 참석해야 해.", en: "I have to attend the wedding this weekend.", s: "I have to", c: "attend the wedding", m: "this weekend" },
+                    { ko: "나 이제부터 전화번호 안 바꿀 거야.", en: "I won't change my phone number from now on.", s: "I won't", c: "change my phone number", m: "from now on" },
+                    { ko: "나 오늘 적게 먹고 싶지 않아.", en: "I don't want to eat like a bird today.", s: "I don't want to", c: "eat like a bird", m: "today" },
+                    { ko: "이제 너랑 사귀고 싶어.", en: "I want to go out with you now.", s: "I want to", c: "go out with you", m: "now" },
+                    { ko: "지금 주차하세요.", en: "Please park your car now.", s: "Please", c: "park your car", m: "now" },
+                    { ko: "지금은 잡지 읽고 싶지 않아.", en: "I don't want to read a magazine now.", s: "I don't want to", c: "read a magazine", m: "now" },
+                    { ko: "지금 화장 안 지울 거야.", en: "I won't remove makeup now.", s: "I won't", c: "remove makeup", m: "now" },
+                    { ko: "오늘 집에 있으세요.", en: "Please stay home today.", s: "Please", c: "stay home", m: "today" }
+                ]
+            },
+            {
+                day: 13, title: "650문장 마스터",
+                todayExpr: { en: "I don't work out at home.", ko: "난 집에서 운동 안 해." },
+                starters: [
+                    { en: "I don't", ko: "~ 안 해" },
+                    { en: "I used to", ko: "전에는 ~했었는데" },
+                    { en: "It's time to", ko: "~할 시간이야" },
+                    { en: "Can I", ko: "나 ~해도 돼?" },
+                    { en: "Can you", ko: "너 ~할 수 있어?" }
+                ],
+                cores: [
+                    { id: "121", en: "draw a picture", base: "draw a picture", ko: "그림을 그리다", desc: "연필이나 붓으로 그림 한 점을 그릴 때 draw a picture라고 표현합니다." },
+                    { id: "122", en: "go fishing", base: "go fishing", ko: "낚시를 가다", desc: "낚시하러 갈 때 'go + -ing' 패턴을 활용해 go fishing으로 말합니다." },
+                    { id: "123", en: "listen to music", base: "listen to music", ko: "음악을 듣다", desc: "music 앞에는 관사를 붙이지 않으며, 전치사 to를 꼭 함께 써서 listen to music이라 합니다." },
+                    { id: "124", en: "make food", base: "make food", ko: "음식을 만들다", desc: "음식을 조리해 만들 때 관사 없이 간단히 make food라고 표현할 수 있습니다." },
+                    { id: "125", en: "play the guitar", base: "play the guitar", ko: "기타를 치다", desc: "악기 연주 표현이므로 guitar 앞에 정관사 the를 넣어 play the guitar로 씁니다." },
+                    { id: "126", en: "read a book", base: "read a book", ko: "책을 읽다", desc: "책 한 권을 독서할 때 관사 a를 포함해 read a book 한 덩어리로 익혀두세요." },
+                    { id: "127", en: "ride a motorbike", base: "ride a motorbike", ko: "오토바이를 타다", desc: "자전거(bike)나 오토바이(motorbike)처럼 올라타서 운전하는 탈것은 동사 ride를 씁니다." },
+                    { id: "128", en: "see a baseball game", base: "see a baseball game", ko: "야구 경기를 보다", desc: "경기장에 가서 야구 시합을 관람할 때 see a baseball game이라고 말합니다." },
+                    { id: "129", en: "watch TV", base: "watch TV", ko: "텔레비전을 보다", desc: "TV 화면을 지켜보는 것이므로 동사 watch를 쓰며 관사 없이 watch TV로 말합니다." },
+                    { id: "130", en: "work out", base: "work out", ko: "운동하다", desc: "헬스장이나 집에서 체력을 기르기 위해 운동할 때 원어민들은 exercise보다 work out을 즐겨 씁니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "at home", ko: "집에서" },
+                    { en: "for a while", ko: "잠깐, 한동안" },
+                    { en: "at the park", ko: "공원에서" }
+                ],
+                drills: [
+                    { ko: "전에는 공원에서 그림 그렸었는데.", en: "I used to draw a picture at the park.", s: "I used to", c: "draw a picture", m: "at the park" },
+                    { ko: "너 오늘 낚시 갈 수 있어?", en: "Can you go fishing today?", s: "Can you", c: "go fishing", m: "today" },
+                    { ko: "이제 음식 만들 시간이야.", en: "It's time to make food now.", s: "It's time to", c: "make food", m: "now" },
+                    { ko: "전에는 공원에서 기타 쳤었는데.", en: "I used to play the guitar at the park.", s: "I used to", c: "play the guitar", m: "at the park" },
+                    { ko: "이제 책 읽을 시간이야.", en: "It's time to read a book now.", s: "It's time to", c: "read a book", m: "now" },
+                    { ko: "너 오늘 야구 경기 볼 수 있어?", en: "Can you see a baseball game today?", s: "Can you", c: "see a baseball game", m: "today" },
+                    { ko: "나 잠깐 텔레비전 봐도 돼?", en: "Can I watch TV for a while?", s: "Can I", c: "watch TV", m: "for a while" },
+                    { ko: "난 집에서 운동 안 해.", en: "I don't work out at home.", s: "I don't", c: "work out", m: "at home" }
+                ]
+            },
+            {
+                day: 14, title: "700문장 마스터",
+                todayExpr: { en: "Will you have a blind date this weekend?", ko: "너 이번 주말에 소개팅할 거야?" },
+                starters: [
+                    { en: "Will you", ko: "너 ~할 거야?" },
+                    { en: "Do I have to", ko: "내가 ~해야 해?" },
+                    { en: "Why don't you", ko: "~하지 그래?" },
+                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
+                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
+                ],
+                cores: [
+                    { id: "131", en: "ask her for a date", base: "ask someone for a date", ko: "~에게 데이트 신청하다", desc: "누군가에게 데이트를 요청할 때 'ask + 사람 + for a date' 어순으로 말합니다." },
+                    { id: "132", en: "buy lunch", base: "buy lunch", ko: "점심을 사다", desc: "식사 이름 lunch 앞에는 관사를 쓰지 않으므로 buy lunch로 바로 연결합니다." },
+                    { id: "133", en: "cut the bangs", base: "cut the bangs", ko: "앞머리를 자르다", desc: "이마를 덮는 앞머리는 영어에서 항상 복수형 bangs로 표현합니다." },
+                    { id: "134", en: "eat spaghetti", base: "eat spaghetti", ko: "스파게티를 먹다", desc: "스파게티 면 요리는 불가산 명사로 취급해 관사 없이 eat spaghetti로 말합니다." },
+                    { id: "135", en: "go to the movies", base: "go to the movies", ko: "극장에 가다", desc: "영화를 보러 영화관에 갈 때 관용적으로 복수형 movies를 써서 go to the movies라 합니다." },
+                    { id: "136", en: "have a blind date", base: "have a blind date", ko: "소개팅하다", desc: "서로 얼굴을 모르는 상태에서 주선으로 만나는 소개팅은 blind date라고 합니다." },
+                    { id: "137", en: "keep your promise", base: "keep one's promise", ko: "약속을 지키다", desc: "약속을 어기지 않고 지킬 때 동사 keep과 소유격을 써서 keep my/your promise라 합니다." },
+                    { id: "138", en: "put on makeup", base: "put on makeup", ko: "화장하다", desc: "얼굴에 화장을 하는 동작은 put on makeup 한 덩어리로 말합니다." },
+                    { id: "139", en: "see a play", base: "see a play", ko: "연극을 보다", desc: "play는 '놀다' 외에 명사로 '연극'이라는 뜻이 있어 극장에서 연극을 볼 때 see a play라 합니다." },
+                    { id: "140", en: "walk arm in arm", base: "walk arm in arm", ko: "팔짱을 끼고 걷다", desc: "서로 팔과 팔(arm in arm)을 맞대고 다정하게 걸을 때 쓰는 그림 같은 표현입니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "outside", ko: "밖에" },
+                    { en: "tomorrow", ko: "내일" },
+                    { en: "with friends", ko: "친구들과" },
+                    { en: "this weekend", ko: "이번 주말" }
+                ],
+                drills: [
+                    { ko: "내일 그녀에게 데이트 신청하지 그래?", en: "Why don't you ask her for a date tomorrow?", s: "Why don't you", c: "ask her for a date", m: "tomorrow" },
+                    { ko: "내가 오늘 점심 사야 해?", en: "Do I have to buy lunch today?", s: "Do I have to", c: "buy lunch", m: "today" },
+                    { ko: "너 이번 주말에 앞머리 자를 거야?", en: "Will you cut the bangs this weekend?", s: "Will you", c: "cut the bangs", m: "this weekend" },
+                    { ko: "너 밖에서 스파게티 먹고 싶어?", en: "Do you want to eat spaghetti outside?", s: "Do you want to", c: "eat spaghetti", m: "outside" },
+                    { ko: "친구들과 얼마나 자주 극장에 가?", en: "How often do you go to the movies with friends?", s: "How often do you", c: "go to the movies", m: "with friends" },
+                    { ko: "너 이번 주말에 소개팅할 거야?", en: "Will you have a blind date this weekend?", s: "Will you", c: "have a blind date", m: "this weekend" },
+                    { ko: "얼마나 자주 친구들이랑 연극 봐?", en: "How often do you see a play with friends?", s: "How often do you", c: "see a play", m: "with friends" },
+                    { ko: "오늘 팔짱 끼고 걷는 게 어때?", en: "Why don't you walk arm in arm today?", s: "Why don't you", c: "walk arm in arm", m: "today" }
+                ]
+            },
+            {
+                day: 15, title: "750문장 마스터",
+                todayExpr: { en: "Did you go for a drive yesterday?", ko: "너 어제 드라이브 갔어?" },
+                starters: [
+                    { en: "Did you", ko: "너 ~했어?" },
+                    { en: "I didn't", ko: "나 ~ 안 했어" },
+                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
+                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
+                    { en: "I", ko: "나 ~(과거형) 했어" }
+                ],
+                cores: [
+                    { id: "141", en: "get along with him", base: "get along with someone", ko: "~와 잘 지내다", desc: "친구·동료·연인과 트러블 없이 원만하게 잘 지낼 때 get along with를 씁니다." },
+                    { id: "142", en: "go for a drive", base: "go for a drive", ko: "드라이브 가다", desc: "기분 전환 삼아 차를 몰고 드라이브하러 갈 때 go for a drive 한 덩어리로 말합니다." },
+                    { id: "143", en: "hold his hand", base: "hold one's hand", ko: "~의 손을 잡다", desc: "상대방의 손을 꼭 잡을 때 소유격과 함께 hold her/his/your hand로 표현합니다." },
+                    { id: "144", en: "learn to cook", base: "learn to cook", ko: "요리를 배우다", desc: "요리하는 법을 배울 때 learn 뒤에 to cook을 붙여 말합니다." },
+                    { id: "145", en: "get a boyfriend", base: "get a boyfriend", ko: "남자친구를 만들다", desc: "애인이 생겼다고 할 때 make 대신 동사 get을 써서 get a boyfriend/girlfriend라 합니다." },
+                    { id: "146", en: "pay together", base: "pay together", ko: "(돈을) 같이 내다", desc: "밥값이나 비용을 각자 나누어 함께 계산할 때 pay together라고 말합니다." },
+                    { id: "147", en: "play the field", base: "play the field", ko: "여러 명 가볍게 만나다", desc: "한 사람에게 정착하지 않고 여러 이성을 가볍게 만날 때 쓰는 흥미로운 관용 표현입니다." },
+                    { id: "148", en: "propose to him", base: "propose to someone", ko: "~에게 고백하다", desc: "청혼하거나 마음을 고백할 때 전치사 to를 꼭 함께 써서 propose to someone이라 합니다." },
+                    { id: "149", en: "stay young", base: "stay young", ko: "젊게 지내다", desc: "마음이나 외모가 늙지 않고 젊은 상태를 계속 유지할 때 stay young을 씁니다." },
+                    { id: "150", en: "take her home", base: "take someone home", ko: "~를 집에 데려다 주다", desc: "상대방을 집까지 바래다줄 때 'take + 사람 + home' 어순으로 말합니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "yesterday", ko: "어제" },
+                    { en: "last night", ko: "어젯밤" },
+                    { en: "for a while", ko: "잠깐, 한동안" },
+                    { en: "over and over", ko: "반복해서, 계속해서" }
+                ],
+                drills: [
+                    { ko: "한동안 그 남자와 잘 지낼 수 없었어.", en: "I couldn't get along with him for a while.", s: "I couldn't", c: "get along with him", m: "for a while" },
+                    { ko: "너 어제 드라이브 갔어?", en: "Did you go for a drive yesterday?", s: "Did you", c: "go for a drive", m: "yesterday" },
+                    { ko: "어젯밤 그 남자 손을 잡을 수가 없었어.", en: "I couldn't hold his hand last night.", s: "I couldn't", c: "hold his hand", m: "last night" },
+                    { ko: "나 잠깐 요리 배웠어.", en: "I learned to cook for a while.", s: "I", c: "learned to cook", m: "for a while" },
+                    { ko: "어제 내가 돈 같이 내라고 말했잖아.", en: "I told you to pay together yesterday.", s: "I told you to", c: "pay together", m: "yesterday" },
+                    { ko: "한동안 여러 명 가볍게 만났어.", en: "I played the field for a while.", s: "I", c: "played the field", m: "for a while" },
+                    { ko: "오늘 그에게 고백할 수 없었어.", en: "I couldn't propose to him today.", s: "I couldn't", c: "propose to him", m: "today" },
+                    { ko: "어젯밤에 그녀를 집에 데려다 주지 않았어.", en: "I didn't take her home last night.", s: "I didn't", c: "take her home", m: "last night" }
+                ]
+            },
+            {
+                day: 16, title: "800문장 마스터",
+                todayExpr: { en: "Let's memorize English words every day.", ko: "우리 매일 영단어 외우자." },
+                starters: [
+                    { en: "I", ko: "나 ~해" },
+                    { en: "Let's", ko: "~하자" },
+                    { en: "I will", ko: "~할 거야" },
+                    { en: "I can", ko: "~할 수 있어" },
+                    { en: "Don't", ko: "~하지 마" }
+                ],
+                cores: [
+                    { id: "151", en: "ask a question", base: "ask a question", ko: "질문하다", desc: "질문 하나를 던질 때 관사 a를 붙여 ask a question으로 말합니다." },
+                    { id: "152", en: "clap hands", base: "clap hands", ko: "박수를 치다", desc: "두 손을 마주쳐 박수 칠 때 복수형 hands를 써서 clap hands라고 합니다." },
+                    { id: "153", en: "find the word", base: "find the word", ko: "단어를 찾다", desc: "사전이나 본문에서 찾고 있던 그 단어를 발견할 때 find the word를 씁니다." },
+                    { id: "154", en: "know exactly", base: "know exactly", ko: "정확히 알다", desc: "대충 아는 것이 아니라 정확하게 알고 있을 때 부사 exactly를 뒤에 붙입니다." },
+                    { id: "155", en: "live in a dormitory", base: "live in a dormitory", ko: "기숙사에 살다", desc: "학교나 회사 기숙사(dormitory, 줄여서 dorm)에 거주할 때 쓰는 표현입니다." },
+                    { id: "156", en: "memorize English words", base: "memorize English words", ko: "영단어를 외우다", desc: "단순히 보는 것이 아니라 머릿속에 암기할 때 동사 memorize를 사용합니다." },
+                    { id: "157", en: "play the old soldier", base: "play the old soldier", ko: "꾀병을 부리다", desc: "노련한 고참 병사처럼 요령을 피우고 아픈 척 꾀병 부린다는 재미있는 영어 숙어입니다." },
+                    { id: "158", en: "prepare for an exam", base: "prepare for an exam", ko: "시험 준비를 하다", desc: "시험을 대비해 준비할 때 전치사 for를 넣어 prepare for an exam이라 합니다." },
+                    { id: "159", en: "study hard", base: "study hard", ko: "열심히 공부하다", desc: "hard는 '열심히'라는 부사 역할도 하므로 hardly가 아닌 study hard로 말합니다." },
+                    { id: "160", en: "take a test", base: "take a test", ko: "시험을 보다", desc: "학생이 시험을 치를 때는 see가 아니라 동사 take를 써서 take a test(또는 exam)라 합니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "in class", ko: "수업 시간에" },
+                    { en: "every day", ko: "매일" },
+                    { en: "from now on", ko: "이제부터, 지금부터" }
+                ],
+                drills: [
+                    { ko: "난 매일 질문할 수 있어.", en: "I can ask a question every day.", s: "I can", c: "ask a question", m: "every day" },
+                    { ko: "수업 시간에 박수 치지 마.", en: "Don't clap hands in class.", s: "Don't", c: "clap hands", m: "in class" },
+                    { ko: "이제 단어를 찾을 수 있어.", en: "I can find the word now.", s: "I can", c: "find the word", m: "now" },
+                    { ko: "나 이제부터 기숙사에서 살 거야.", en: "I will live in a dormitory from now on.", s: "I will", c: "live in a dormitory", m: "from now on" },
+                    { ko: "우리 매일 영단어 외우자.", en: "Let's memorize English words every day.", s: "Let's", c: "memorize English words", m: "every day" },
+                    { ko: "이제부터 꾀병 부리지 마.", en: "Don't play the old soldier from now on.", s: "Don't", c: "play the old soldier", m: "from now on" },
+                    { ko: "나 매일 열심히 공부할 거야.", en: "I will study hard every day.", s: "I will", c: "study hard", m: "every day" },
+                    { ko: "나 오늘 시험 볼 거야.", en: "I will take a test today.", s: "I will", c: "take a test", m: "today" }
+                ]
+            },
+            {
+                day: 17, title: "850문장 마스터",
+                todayExpr: { en: "Please turn off the cell phone in class.", ko: "수업 시간에는 핸드폰을 끄세요." },
+                starters: [
+                    { en: "Please", ko: "~해 주세요" },
+                    { en: "I won't", ko: "~ 안 할 거야" },
+                    { en: "I have to", ko: "~해야 해" },
+                    { en: "I want to", ko: "~하고 싶어" },
+                    { en: "I don't want to", ko: "~하고 싶지 않아" }
+                ],
+                cores: [
+                    { id: "161", en: "attend graduate school", base: "attend graduate school", ko: "대학원을 다니다", desc: "대학교 졸업 후 진학하는 대학원은 graduate school이라 하며 전치사 없이 attend 뒤에 씁니다." },
+                    { id: "162", en: "enjoy reading", base: "enjoy reading", ko: "독서를 즐기다", desc: "동사 enjoy 뒤에는 항상 동명사(-ing)가 오므로 enjoy reading 한 덩어리로 익혀두세요." },
+                    { id: "163", en: "face the music", base: "face the music", ko: "벌을 받다", desc: "무대 위 긴장되는 음악에 직면하듯, 자신이 한 일에 대한 책임을 지고 혼나거나 벌을 받는다는 관용구입니다." },
+                    { id: "164", en: "find the answer", base: "find the answer", ko: "해답을 찾다", desc: "문제의 정답이나 해결책을 찾아낼 때 find the answer라고 표현합니다." },
+                    { id: "165", en: "look smart", base: "look smart", ko: "똑똑하게 보이다", desc: "'~하게 보이다'라는 감각동사 look 뒤에 형용사 smart를 붙여 말합니다." },
+                    { id: "166", en: "study music", base: "study music", ko: "음악을 공부하다", desc: "전공이나 취미로 음악 이론·실기를 공부할 때 관사 없이 study music으로 씁니다." },
+                    { id: "167", en: "take notes", base: "take notes", ko: "메모하다", desc: "수업이나 회의 내용을 필기할 때 복수형 notes를 써서 take notes 한 덩어리로 말합니다." },
+                    { id: "168", en: "teach English", base: "teach English", ko: "영어를 가르치다", desc: "학생들에게 영어를 가르칠 때 teach English라고 간결하게 표현합니다." },
+                    { id: "169", en: "turn off the cell phone", base: "turn off the cell phone", ko: "핸드폰을 끄다", desc: "전자기기 전원을 끌 때는 turn off를 사용합니다. (반대: 전원을 켜다는 turn on)" },
+                    { id: "170", en: "write a paper", base: "write a paper", ko: "논문을 쓰다", desc: "paper는 '종이' 외에 셀 수 있는 명사로 쓰이면 '리포트, 학술 논문'이라는 뜻이 됩니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "today", ko: "오늘" },
+                    { en: "in class", ko: "수업 시간에" },
+                    { en: "at school", ko: "학교에서" },
+                    { en: "anymore", ko: "더 이상" }
+                ],
+                drills: [
+                    { ko: "나 더 이상 벌 받고 싶지 않아.", en: "I don't want to face the music anymore.", s: "I don't want to", c: "face the music", m: "anymore" },
+                    { ko: "이제 답을 찾아야 해.", en: "I have to find the answer now.", s: "I have to", c: "find the answer", m: "now" },
+                    { ko: "수업 시간에 똑똑하게 보이고 싶어.", en: "I want to look smart in class.", s: "I want to", c: "look smart", m: "in class" },
+                    { ko: "더 이상 음악 공부 안 할 거야.", en: "I won't study music anymore.", s: "I won't", c: "study music", m: "anymore" },
+                    { ko: "지금 필기하세요.", en: "Please take notes now.", s: "Please", c: "take notes", m: "now" },
+                    { ko: "나 학교에서 영어 가르치고 싶어.", en: "I want to teach English at school.", s: "I want to", c: "teach English", m: "at school" },
+                    { ko: "수업 시간에는 핸드폰을 끄세요.", en: "Please turn off the cell phone in class.", s: "Please", c: "turn off the cell phone", m: "in class" },
+                    { ko: "나 오늘 논문 써야 해.", en: "I have to write a paper today.", s: "I have to", c: "write a paper", m: "today" }
+                ]
+            },
+            {
+                day: 18, title: "900문장 마스터",
+                todayExpr: { en: "It's time to go on a diet now.", ko: "이제 다이어트할 때야." },
+                starters: [
+                    { en: "I don't", ko: "~ 안 해" },
+                    { en: "I used to", ko: "전에는 ~했었는데" },
+                    { en: "It's time to", ko: "~할 시간이야" },
+                    { en: "Can I", ko: "나 ~해도 돼?" },
+                    { en: "Can you", ko: "너 ~할 수 있어?" }
+                ],
+                cores: [
+                    { id: "171", en: "drink Coke", base: "drink Coke", ko: "콜라를 마시다", desc: "코카콜라의 고유명사 Coke가 그대로 일반명사처럼 쓰이며 항상 대문자 C로 시작합니다." },
+                    { id: "172", en: "eat Chinese food", base: "eat Chinese food", ko: "중국 음식을 먹다", desc: "나라 이름 형용사(Chinese, Korean)는 항상 첫 글자를 대문자로 써서 food 앞에 붙입니다." },
+                    { id: "173", en: "go on a diet", base: "go on a diet", ko: "다이어트하다", desc: "식이요법과 체중 감량에 돌입할 때 전치사 on과 관사 a를 꼭 넣어 go on a diet라 합니다." },
+                    { id: "174", en: "live with my parents", base: "live with one's parents", ko: "부모님과 함께 살다", desc: "아버지와 어머니 두 분을 말할 때 복수형 parents 앞에 소유격을 붙여 표현합니다." },
+                    { id: "175", en: "lock the door", base: "lock the door", ko: "문을 잠그다", desc: "열쇠나 도어록으로 문을 단단히 잠글 때 lock the door라고 말합니다." },
+                    { id: "176", en: "play mobile games", base: "play mobile games", ko: "모바일 게임을 하다", desc: "스마트폰으로 하는 게임은 복수형 games를 써서 play mobile games로 표현합니다." },
+                    { id: "177", en: "take the subway", base: "take the subway", ko: "지하철을 타다", desc: "교통수단 중 지하철을 이용할 때는 보통 정관사 the를 붙여 take the subway라 합니다." },
+                    { id: "178", en: "turn off the alarm clock", base: "turn off the alarm clock", ko: "알람시계를 끄다", desc: "울리는 알람 시계를 끌 때 turn off the alarm clock 한 덩어리로 말합니다." },
+                    { id: "179", en: "wait for the bus", base: "wait for the bus", ko: "버스를 기다리다", desc: "정류장에서 버스를 기다릴 때 전치사 for를 포함해 wait for the bus라고 씁니다." },
+                    { id: "180", en: "write a comment", base: "write a comment", ko: "댓글을 달다", desc: "SNS나 게시글 아래에 의견(댓글)을 남길 때 write a comment라고 표현합니다." }
+                ],
+                modifiers: [
+                    { en: "now", ko: "지금, 이제" },
+                    { en: "here", ko: "여기" },
+                    { en: "today", ko: "오늘" },
+                    { en: "every day", ko: "매일" },
+                    { en: "for a while", ko: "잠깐, 한동안" }
+                ],
+                drills: [
+                    { ko: "나 지금 콜라 마셔도 돼?", en: "Can I drink Coke now?", s: "Can I", c: "drink Coke", m: "now" },
+                    { ko: "전에는 매일 중국 음식 먹었었는데.", en: "I used to eat Chinese food every day.", s: "I used to", c: "eat Chinese food", m: "every day" },
+                    { ko: "이제 다이어트할 때야.", en: "It's time to go on a diet now.", s: "It's time to", c: "go on a diet", m: "now" },
+                    { ko: "너 잠깐 부모님과 살 수 있어?", en: "Can you live with your parents for a while?", s: "Can you", c: "live with your parents", m: "for a while" },
+                    { ko: "난 모바일 게임 매일 안 해.", en: "I don't play mobile games every day.", s: "I don't", c: "play mobile games", m: "every day" },
+                    { ko: "나 오늘 지하철 타도 돼?", en: "Can I take the subway today?", s: "Can I", c: "take the subway", m: "today" },
+                    { ko: "전에는 매일 버스 기다렸었는데.", en: "I used to wait for the bus every day.", s: "I used to", c: "wait for the bus", m: "every day" },
+                    { ko: "너 지금 댓글 달 수 있어?", en: "Can you write a comment now?", s: "Can you", c: "write a comment", m: "now" }
+                ]
+            },
+            {
+                day: 19, title: "950문장 마스터",
+                todayExpr: { en: "Why don't you ask the teacher after class?", ko: "수업 끝나고 선생님께 물어보는 게 어때?" },
+                starters: [
+                    { en: "Will you", ko: "너 ~할 거야?" },
+                    { en: "Do I have to", ko: "내가 ~해야 해?" },
+                    { en: "Why don't you", ko: "~하지 그래?" },
+                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
+                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
+                ],
+                cores: [
+                    { id: "181", en: "arrive early", base: "arrive early", ko: "일찍 도착하다", desc: "약속 장소나 학교에 제시간보다 일찍 도착할 때 arrive early라고 말합니다." },
+                    { id: "182", en: "ask the teacher", base: "ask the teacher", ko: "선생님께 물어보다", desc: "ask는 '~에게 묻다'라는 뜻이 이미 포함되어 있어 전치사 to 없이 ask the teacher로 씁니다." },
+                    { id: "183", en: "bring my book", base: "bring one's book", ko: "책을 가져오다", desc: "수업에 필요한 내 책을 챙겨 올 때 소유격과 함께 bring my/your book이라 합니다." },
+                    { id: "184", en: "do your homework", base: "do one's homework", ko: "숙제하다", desc: "homework는 셀 수 없는 명사이므로 복수형(-s)이나 관사 a를 절대 붙이지 않습니다." },
+                    { id: "185", en: "hang out with friends", base: "hang out with friends", ko: "친구들과 어울리다", desc: "성인이 되어 친구들과 함께 어울려 놀 때는 play with 대신 hang out with를 써야 자연스럽습니다." },
+                    { id: "186", en: "play computer games", base: "play computer games", ko: "컴퓨터 게임을 하다", desc: "PC 게임을 즐길 때 복수형 games를 써서 play computer games로 말합니다." },
+                    { id: "187", en: "prepare a report", base: "prepare a report", ko: "리포트를 준비하다", desc: "학교 과제물이나 업무 보고서 한 편을 준비할 때 prepare a report라고 합니다." },
+                    { id: "188", en: "skip breakfast", base: "skip breakfast", ko: "아침식사를 거르다", desc: "바빠서 식사나 수업을 건너뛰고 빼먹을 때 동사 skip을 사용해 skip breakfast라 합니다." },
+                    { id: "189", en: "study textbooks", base: "study textbooks", ko: "교과서로 공부하다", desc: "학교 수업용 교과서들은 복수형 textbooks를 써서 study textbooks로 표현합니다." },
+                    { id: "190", en: "take a class", base: "take a class", ko: "수업을 듣다", desc: "강의를 수강하고 수업을 들을 때 listen보다 동사 take를 써서 take a class라 합니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "in class", ko: "수업 시간에" },
+                    { en: "after class", ko: "수업 후" },
+                    { en: "before class", ko: "수업 전" },
+                    { en: "with friends", ko: "친구들과" }
+                ],
+                drills: [
+                    { ko: "나 오늘 일찍 도착해야 해?", en: "Do I have to arrive early today?", s: "Do I have to", c: "arrive early", m: "today" },
+                    { ko: "수업 끝나고 선생님께 물어보는 게 어때?", en: "Why don't you ask the teacher after class?", s: "Why don't you", c: "ask the teacher", m: "after class" },
+                    { ko: "너 오늘 책 가져올 거야?", en: "Will you bring your book today?", s: "Will you", c: "bring your book", m: "today" },
+                    { ko: "수업 전에 숙제하지 그래?", en: "Why don't you do your homework before class?", s: "Why don't you", c: "do your homework", m: "before class" },
+                    { ko: "친구들이랑 컴퓨터 게임 하고 싶어?", en: "Do you want to play computer games with friends?", s: "Do you want to", c: "play computer games", m: "with friends" },
+                    { ko: "얼마나 자주 친구들과 리포트 준비해?", en: "How often do you prepare a report with friends?", s: "How often do you", c: "prepare a report", m: "with friends" },
+                    { ko: "너 오늘 아침 안 먹을 거야?", en: "Will you skip breakfast today?", s: "Will you", c: "skip breakfast", m: "today" },
+                    { ko: "수업 끝나고 교과서 공부해야 해?", en: "Do I have to study textbooks after class?", s: "Do I have to", c: "study textbooks", m: "after class" }
+                ]
+            },
+            {
+                day: 20, title: "1000문장 마스터",
+                todayExpr: { en: "I didn't cut in line yesterday.", ko: "나 어제 새치기 안 했어." },
+                starters: [
+                    { en: "Did you", ko: "너 ~했어?" },
+                    { en: "I didn't", ko: "나 ~ 안 했어" },
+                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
+                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
+                    { en: "I", ko: "나 ~(과거형) 했어" }
+                ],
+                cores: [
+                    { id: "191", en: "cut in line", base: "cut in line", ko: "새치기하다", desc: "사람들이 서 있는 줄(line) 중간을 자르고(cut) 끼어든다는 뜻의 필수 생활 표현입니다." },
+                    { id: "192", en: "drop the class", base: "drop the class", ko: "수강 취소 하다", desc: "신청했던 강의를 도중에 철회하고 떨어뜨릴 때 drop the class라고 말합니다." },
+                    { id: "193", en: "enter a college", base: "enter a college", ko: "대학에 입학하다", desc: "enter는 '~에 들어가다'라는 타동사이므로 전치사 into 없이 enter a college로 씁니다." },
+                    { id: "194", en: "finish the test", base: "finish the test", ko: "시험을 끝내다", desc: "시험 문제를 다 풀고 마무리할 때 finish the test라고 표현합니다." },
+                    { id: "195", en: "learn grammar", base: "learn grammar", ko: "문법을 배우다", desc: "grammar는 불가산 명사이므로 관사 없이 learn grammar로 바로 연결합니다." },
+                    { id: "196", en: "pay my tuition", base: "pay one's tuition", ko: "등록금을 내다", desc: "학교 수업료(등록금)를 납부할 때 소유격과 함께 pay my/your tuition이라 합니다." },
+                    { id: "197", en: "put your hand up", base: "put one's hand up", ko: "손들다", desc: "질문하거나 발표하기 위해 한 손을 위로 들 때 put my/your hand up이라고 씁니다." },
+                    { id: "198", en: "register for classes", base: "register for classes", ko: "수강 신청 하다", desc: "새 학기 과목들을 등록할 때 전치사 for와 복수형 classes를 붙여 register for classes라 합니다." },
+                    { id: "199", en: "skip the class", base: "skip the class", ko: "수업을 빠지다", desc: "수업에 출석하지 않고 빼먹을 때 skip the class 한 덩어리로 말합니다." },
+                    { id: "200", en: "take TOEIC", base: "take TOEIC", ko: "토익 시험을 보다", desc: "어학 시험을 응시할 때도 동사 take를 써서 take TOEIC이라고 표현합니다." }
+                ],
+                modifiers: [
+                    { en: "today", ko: "오늘" },
+                    { en: "yesterday", ko: "어제" },
+                    { en: "last week", ko: "지난주" },
+                    { en: "at school", ko: "학교에서" },
+                    { en: "a few days ago", ko: "며칠 전" }
+                ],
+                drills: [
+                    { ko: "나 어제 새치기 안 했어.", en: "I didn't cut in line yesterday.", s: "I didn't", c: "cut in line", m: "yesterday" },
+                    { ko: "너 오늘 시험 끝났어?", en: "Did you finish the test today?", s: "Did you", c: "finish the test", m: "today" },
+                    { ko: "학교에서 문법을 배웠어.", en: "I learned grammar at school.", s: "I", c: "learned grammar", m: "at school" },
+                    { ko: "난 어제 등록금을 낼 수 없었어.", en: "I couldn't pay my tuition yesterday.", s: "I couldn't", c: "pay my tuition", m: "yesterday" },
+                    { ko: "내가 오늘 너 손들라고 말했잖아.", en: "I told you to put your hand up today.", s: "I told you to", c: "put your hand up", m: "today" },
+                    { ko: "너 오늘 수강 신청 했어?", en: "Did you register for classes today?", s: "Did you", c: "register for classes", m: "today" },
+                    { ko: "나 며칠 전에 수업 빼먹었어.", en: "I skipped the class a few days ago.", s: "I", c: "skipped the class", m: "a few days ago" },
+                    { ko: "내가 며칠 전에 토익 시험 보라고 말했잖아.", en: "I told you to take TOEIC a few days ago.", s: "I told you to", c: "take TOEIC", m: "a few days ago" }
+                ]
+            }
+        ];
+
+        // 책 표지 날개의 확장 시작부 & 꾸밈부
+        const EXTRA_WINGS = {
+            starters: [
+                { en: "I used to", ko: "전에는 ~했었는데" },
+                { en: "It's time to", ko: "~할 시간이야" },
+                { en: "Why don't you", ko: "~하지 그래?" },
+                { en: "How often do you", ko: "얼마나 자주 ~해?" },
+                { en: "I told you to", ko: "내가 ~하라고 했잖아" }
+            ],
+            modifiers: [
+                { en: "from now on", ko: "이제부터" },
+                { en: "over and over", ko: "반복해서" },
+                { en: "by myself", ko: "혼자, 직접" },
+                { en: "if you want", ko: "네가 원한다면" },
+                { en: "this weekend", ko: "이번 주말" }
+            ]
+        };
+
+        // ==========================================
+        // 2. 시제 변환 엔진 (기본 · 과거형 · 완료형 · 미래형)
+        // ==========================================
+        const VERB_FORMS = {
+            "brush": { past: "brushed", pp: "brushed" },
+            "clean": { past: "cleaned", pp: "cleaned" },
+            "do": { past: "did", pp: "done" },
+            "drink": { past: "drank", pp: "drunk" },
+            "eat": { past: "ate", pp: "eaten" },
+            "get": { past: "got", pp: "gotten" },
+            "have": { past: "had", pp: "had" },
+            "study": { past: "studied", pp: "studied" },
+            "take": { past: "took", pp: "taken" },
+            "wash": { past: "washed", pp: "washed" },
+            "give": { past: "gave", pp: "given" },
+            "go": { past: "went", pp: "gone" },
+            "join": { past: "joined", pp: "joined" },
+            "live": { past: "lived", pp: "lived" },
+            "make": { past: "made", pp: "made" },
+            "move": { past: "moved", pp: "moved" },
+            "see": { past: "saw", pp: "seen" },
+            "tell": { past: "told", pp: "told" },
+            "iron": { past: "ironed", pp: "ironed" },
+            "put": { past: "put", pp: "put" },
+            "surf": { past: "surfed", pp: "surfed" },
+            "show": { past: "showed", pp: "shown" },
+            "use": { past: "used", pp: "used" },
+            "close": { past: "closed", pp: "closed" },
+            "cook": { past: "cooked", pp: "cooked" },
+            "keep": { past: "kept", pp: "kept" },
+            "listen": { past: "listened", pp: "listened" },
+            "set": { past: "set", pp: "set" },
+            "bring": { past: "brought", pp: "brought" },
+            "chew": { past: "chewed", pp: "chewed" },
+            "cut": { past: "cut", pp: "cut" },
+            "download": { past: "downloaded", pp: "downloaded" },
+            "read": { past: "read", pp: "read" },
+            "separate": { past: "separated", pp: "separated" },
+            "shop": { past: "shopped", pp: "shopped" },
+            "buy": { past: "bought", pp: "bought" },
+            "order": { past: "ordered", pp: "ordered" },
+            "play": { past: "played", pp: "played" },
+            "fall": { past: "fell", pp: "fallen" },
+            "send": { past: "sent", pp: "sent" },
+            "talk": { past: "talked", pp: "talked" },
+            "change": { past: "changed", pp: "changed" },
+            "meet": { past: "met", pp: "met" },
+            "pray": { past: "prayed", pp: "prayed" },
+            "watch": { past: "watched", pp: "watched" },
+            "hear": { past: "heard", pp: "heard" },
+            "learn": { past: "learned", pp: "learned" },
+            "run": { past: "ran", pp: "run" },
+            "teach": { past: "taught", pp: "taught" },
+            "call": { past: "called", pp: "called" },
+            "pay": { past: "paid", pp: "paid" },
+            "wait": { past: "waited", pp: "waited" },
+            "write": { past: "wrote", pp: "written" },
+            "attend": { past: "attended", pp: "attended" },
+            "wear": { past: "wore", pp: "worn" },
+            "park": { past: "parked", pp: "parked" },
+            "remove": { past: "removed", pp: "removed" },
+            "stay": { past: "stayed", pp: "stayed" },
+            "draw": { past: "drew", pp: "drawn" },
+            "ride": { past: "rode", pp: "ridden" },
+            "work": { past: "worked", pp: "worked" },
+            "ask": { past: "asked", pp: "asked" },
+            "walk": { past: "walked", pp: "walked" },
+            "hold": { past: "held", pp: "held" },
+            "propose": { past: "proposed", pp: "proposed" },
+            "clap": { past: "clapped", pp: "clapped" },
+            "find": { past: "found", pp: "found" },
+            "know": { past: "knew", pp: "known" },
+            "memorize": { past: "memorized", pp: "memorized" },
+            "prepare": { past: "prepared", pp: "prepared" },
+            "enjoy": { past: "enjoyed", pp: "enjoyed" },
+            "face": { past: "faced", pp: "faced" },
+            "look": { past: "looked", pp: "looked" },
+            "turn": { past: "turned", pp: "turned" },
+            "lock": { past: "locked", pp: "locked" },
+            "arrive": { past: "arrived", pp: "arrived" },
+            "hang": { past: "hung", pp: "hung" },
+            "skip": { past: "skipped", pp: "skipped" },
+            "drop": { past: "dropped", pp: "dropped" },
+            "enter": { past: "entered", pp: "entered" },
+            "finish": { past: "finished", pp: "finished" },
+            "register": { past: "registered", pp: "registered" }
+        };
+
+        // 과거형 불규칙 동사를 원형으로 역변환하는 맵
+        const PAST_TO_BASE = {};
+        Object.entries(VERB_FORMS).forEach(([base, forms]) => {
+            PAST_TO_BASE[forms.past] = base;
+        });
+
+        function inflectCorePhrase(coreEn, formType) {
+            const parts = coreEn.trim().split(/\s+/);
+            if (parts.length === 0) return coreEn;
+            const rawFirst = parts[0].toLowerCase();
+            const baseVerb = PAST_TO_BASE[rawFirst] || rawFirst;
+            const entry = VERB_FORMS[baseVerb];
+
+            if (formType === 'base') {
+                parts[0] = baseVerb;
+            } else if (formType === 'past') {
+                parts[0] = entry ? entry.past : (baseVerb.endsWith('e') ? baseVerb + 'd' : baseVerb + 'ed');
+            } else if (formType === 'pp') {
+                parts[0] = entry ? entry.pp : (baseVerb.endsWith('e') ? baseVerb + 'd' : baseVerb + 'ed');
+            }
+            return parts.join(' ');
+        }
+
+        function transformSentenceByTense(starterEn, coreEn, modifierEn, tense) {
+            const modPart = modifierEn ? ` ${modifierEn}` : '';
+            const cleanStarter = starterEn.trim();
+            const baseCore = inflectCorePhrase(coreEn, 'base');
+            const pastCore = inflectCorePhrase(coreEn, 'past');
+            const ppCore = inflectCorePhrase(coreEn, 'pp');
+
+            if (tense === 'base') {
+                const isQuestion = /^(Can I|Can you|Will you|Do I|Do you|How often|Did you)/i.test(cleanStarter);
+                const punct = isQuestion ? '?' : '.';
+                // Day 5, 10, 15, 20의 "I (과거형)" 처리
+                if (cleanStarter === 'I' && coreEn !== baseCore) {
+                    return `${cleanStarter} ${coreEn}${modPart}${punct}`;
+                }
+                return `${cleanStarter} ${baseCore}${modPart}${punct}`;
+            }
+
+            if (tense === 'past') {
+                if (/^Can I/i.test(cleanStarter)) return `Could I ${baseCore}${modPart}?`;
+                if (/^Can you/i.test(cleanStarter)) return `Could you ${baseCore}${modPart}?`;
+                if (/^Will you/i.test(cleanStarter)) return `Did you ${baseCore}${modPart}?`;
+                if (/^Do I have to/i.test(cleanStarter)) return `Did I have to ${baseCore}${modPart}?`;
+                if (/^Why don't you/i.test(cleanStarter)) return `Why didn't you ${baseCore}${modPart}?`;
+                if (/^Do you want to/i.test(cleanStarter)) return `Did you want to ${baseCore}${modPart}?`;
+                if (/^How often do you/i.test(cleanStarter)) return `How often did you ${baseCore}${modPart}?`;
+                if (/^Did you/i.test(cleanStarter)) return `Did you ${baseCore}${modPart}?`;
+                if (/^Let's/i.test(cleanStarter)) return `We ${pastCore}${modPart}.`;
+                if (/^(Don't|Please)/i.test(cleanStarter)) return `I didn't ${baseCore}${modPart}.`;
+                if (/^I will/i.test(cleanStarter)) return `I was going to ${baseCore}${modPart}.`;
+                if (/^I won't/i.test(cleanStarter)) return `I didn't ${baseCore}${modPart}.`;
+                if (/^I can/i.test(cleanStarter)) return `I could ${baseCore}${modPart}.`;
+                if (/^I couldn't/i.test(cleanStarter)) return `I couldn't ${baseCore}${modPart}.`;
+                if (/^I have to/i.test(cleanStarter)) return `I had to ${baseCore}${modPart}.`;
+                if (/^I want to/i.test(cleanStarter)) return `I wanted to ${baseCore}${modPart}.`;
+                if (/^I don't want to/i.test(cleanStarter)) return `I didn't want to ${baseCore}${modPart}.`;
+                if (/^I don't/i.test(cleanStarter)) return `I didn't ${baseCore}${modPart}.`;
+                if (/^I used to/i.test(cleanStarter)) return `I used to ${baseCore}${modPart}.`;
+                if (/^It's time to/i.test(cleanStarter)) return `It was time to ${baseCore}${modPart}.`;
+                if (/^I told you to/i.test(cleanStarter)) return `I had told you to ${baseCore}${modPart}.`;
+                return `I ${pastCore}${modPart}.`;
+            }
+
+            if (tense === 'perfect') {
+                if (/^(Can you|Will you|Why don't you|Do you want to|How often do you|Did you)/i.test(cleanStarter)) {
+                    return `Have you ${ppCore}${modPart}?`;
+                }
+                if (/^(Can I|Do I have to)/i.test(cleanStarter)) {
+                    return `Have I ${ppCore}${modPart}?`;
+                }
+                if (/^Let's/i.test(cleanStarter)) return `We have ${ppCore}${modPart}.`;
+                if (/^(I don't|I didn't|I won't|I couldn't|I don't want to|Don't)/i.test(cleanStarter)) {
+                    return `I haven't ${ppCore}${modPart}.`;
+                }
+                return `I have ${ppCore}${modPart}.`;
+            }
+
+            if (tense === 'future') {
+                if (/^(Can you|Will you|Why don't you|Do you want to|How often do you|Did you)/i.test(cleanStarter)) {
+                    return `Will you ${baseCore}${modPart}?`;
+                }
+                if (/^(Can I|Do I have to)/i.test(cleanStarter)) {
+                    return `Will I ${baseCore}${modPart}?`;
+                }
+                if (/^Let's/i.test(cleanStarter)) return `We will ${baseCore}${modPart}.`;
+                if (/^(I don't|I didn't|I won't|I couldn't|I don't want to|Don't)/i.test(cleanStarter)) {
+                    return `I won't ${baseCore}${modPart}.`;
+                }
+                return `I will ${baseCore}${modPart}.`;
+            }
+
+            return `${cleanStarter} ${coreEn}${modPart}.`;
+        }
+
+        function transformKoreanByTense(koText, tense) {
+            if (tense === 'base') return koText;
+            const prefixMap = {
+                past: '[과거] ',
+                perfect: '[완료·경험] ',
+                future: '[미래] '
+            };
+            return (prefixMap[tense] || '') + koText;
+        }
+
+        // ==========================================
+        // 3. 앱 전역 상태 및 로컬 스토리지 동기화
+        // ==========================================
+        const STORAGE_KEY = 'chunk_english_student_data_v3';
+
+        const state = {
+            currentDay: 1,
+            currentTab: 'preview',
+            tense: 'base', // 'base' | 'past' | 'perfect' | 'future'
+            studentName: '',
+            completedDays: [],
+            totalSpoken: 0,
+            coreSpeakCounts: {},      // { "001": 5, ... }
+            sentenceSpeakCounts: {},  // { "1-0": 5, ... }
+            quizResults: {},          // { 1: { score: 100, attempts: 1, completed: true } }
+            dailyLogs: {},            // { "2026-12-01": { seconds: 120, spoken: 15, days: [1] } }
+            calendarYear: new Date().getFullYear(),
+            calendarMonth: new Date().getMonth(),
+            selectedCalendarDate: null,
+            // 청크 조립기 상태
+            builderStarter: null,
+            builderCore: null,
+            builderModifier: null,
+            // 스피킹 훈련 상태
+            speakingIndex: 0,
+            isListening: false,
+            transcript: '',
+            feedbackStatus: null,
+            showAnswer: false,
+            userAudioUrl: null,
+            isShadowLooping: false,
+            // 퀴즈 상태
+            quizAnswers: {},
+            quizSubmitted: false
+        };
+
+        function getTodayIsoKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function ensureTodayLog() {
+            const key = getTodayIsoKey();
+            if (!state.dailyLogs[key]) {
+                state.dailyLogs[key] = { seconds: 0, spoken: 0, days: [] };
+            }
+            if (!state.dailyLogs[key].days.includes(state.currentDay)) {
+                state.dailyLogs[key].days.push(state.currentDay);
+            }
+            return state.dailyLogs[key];
+        }
+
+        function saveLocalStudyLogs() {
+            try {
+                const payload = {
+                    currentDay: state.currentDay,
+                    studentName: state.studentName,
+                    completedDays: state.completedDays,
+                    totalSpoken: state.totalSpoken,
+                    coreSpeakCounts: state.coreSpeakCounts,
+                    sentenceSpeakCounts: state.sentenceSpeakCounts,
+                    quizResults: state.quizResults,
+                    dailyLogs: state.dailyLogs
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+            const streakEl = document.getElementById('streak-count');
+            if (streakEl) streakEl.textContent = state.totalSpoken;
+        }
+
+        function loadLocalStudyLogs() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.currentDay) state.currentDay = data.currentDay;
+                if (data.studentName) state.studentName = data.studentName;
+                if (Array.isArray(data.completedDays)) state.completedDays = data.completedDays;
+                if (typeof data.totalSpoken === 'number') state.totalSpoken = data.totalSpoken;
+                if (data.coreSpeakCounts) state.coreSpeakCounts = data.coreSpeakCounts;
+                if (data.sentenceSpeakCounts) state.sentenceSpeakCounts = data.sentenceSpeakCounts;
+                if (data.quizResults) state.quizResults = data.quizResults;
+                if (data.dailyLogs) state.dailyLogs = data.dailyLogs;
+            } catch (e) {}
+            const streakEl = document.getElementById('streak-count');
+            if (streakEl) streakEl.textContent = state.totalSpoken;
+        }
+
+        let usageTimerInterval = null;
+        function startAppUsageTimer() {
+            if (usageTimerInterval) clearInterval(usageTimerInterval);
+            usageTimerInterval = setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    const log = ensureTodayLog();
+                    log.seconds += 1;
+                    saveLocalStudyLogs();
+                }
+            }, 1000);
+        }
+
+        function formatDurationKo(totalSec) {
+            if (!totalSec || totalSec <= 0) return '0초';
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            if (mins === 0) return `${secs}초`;
+            if (secs === 0) return `${mins}분`;
+            return `${mins}분 ${secs}초`;
+        }
+
+        function formatShortBadgeTime(totalSec) {
+            if (!totalSec || totalSec <= 0) return '';
+            const mins = Math.floor(totalSec / 60);
+            if (mins < 1) return `${totalSec}초`;
+            return `${mins}분`;
+        }
+
+        // ==========================================
+        // 4. 음성 합성(TTS) 및 50문장 조합 헬퍼
+        // ==========================================
+        const synth = window.speechSynthesis;
+
+        function speakText(text, rate = 0.95, onEndCallback = null) {
+            if (!synth) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+            try {
+                synth.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = rate;
+                const voices = synth.getVoices();
+                const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                             || voices.find(v => v.lang.includes('en'));
+                if (enVoice) utter.voice = enVoice;
+                if (onEndCallback) {
+                    utter.onend = () => onEndCallback();
+                    utter.onerror = () => onEndCallback();
+                }
+                synth.speak(utter);
+            } catch (e) {
+                if (onEndCallback) onEndCallback();
+            }
+        }
+
+        function getCurrentDayData() {
+            return CHUNK_CURRICULUM.find(d => d.day === state.currentDay) || CHUNK_CURRICULUM[0];
+        }
+
+        // 하루 시작부(5) × 중심부(10) = 50문장 생성기
+        function getFiftySentencesForDay(dayData) {
+            const list = [];
+            const drillMap = {};
+            dayData.drills.forEach(d => {
+                drillMap[`${d.s}|${d.c}`] = d;
+            });
+
+            dayData.starters.forEach((st) => {
+                dayData.cores.forEach((cr) => {
+                    let corePhrase = cr.en;
+                    // 주어에 따른 소유격/과거형 자동 보정
+                    if (st.en === 'Let\'s') {
+                        corePhrase = corePhrase.replace(/\b(my|your)\b/g, 'our');
+                    } else if (/^(Don't|Please|Will you|Why don't you|Can you|How often do you)/i.test(st.en)) {
+                        corePhrase = corePhrase.replace(/\b(my|our)\b/g, 'your');
+                    } else if (/^(I|I will|I can|I won't|I have to|I want to|I don't want to|I don't|I used to|Can I|Do I have to)/i.test(st.en)) {
+                        corePhrase = corePhrase.replace(/\b(your|our)\b/g, 'my');
+                    }
+                    // Day 5, 10, 15, 20의 "I (과거형)" 시작부 처리
+                    if (st.en === 'I' && st.ko.includes('과거형')) {
+                        corePhrase = inflectCorePhrase(corePhrase, 'past');
+                    }
+
+                    const matchedDrill = drillMap[`${st.en}|${corePhrase}`] || drillMap[`${st.en}|${cr.en}`];
+                    const modEn = matchedDrill ? matchedDrill.m : '';
+                    const koClean = st.ko.replace(/~/g, '').trim();
+                    const koSentence = matchedDrill ? matchedDrill.ko : `${koClean} ${cr.ko}`;
+
+                    list.push({
+                        starter: st.en,
+                        core: corePhrase,
+                        modifier: modEn,
+                        ko: koSentence
+                    });
+                });
+            });
+            return list;
+        }
+
+        // ==========================================
+        // 5. 네비게이션 · 시제 · 마우스 스크롤 제어
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        function enableMouseHorizontalScroll(el) {
+            if (!el || el.dataset.dragBound) return;
+            el.dataset.dragBound = 'true';
+            let isDown = false;
+            let startX = 0;
+            let scrollLeft = 0;
+            let moved = false;
+
+            el.addEventListener('mousedown', (e) => {
+                isDown = true;
+                moved = false;
+                startX = e.pageX - el.offsetLeft;
+                scrollLeft = el.scrollLeft;
+            });
+            el.addEventListener('mouseleave', () => { isDown = false; });
+            el.addEventListener('mouseup', () => { isDown = false; });
+            el.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const x = e.pageX - el.offsetLeft;
+                const walk = (x - startX) * 1.4;
+                if (Math.abs(walk) > 4) moved = true;
+                el.scrollLeft = scrollLeft - walk;
+            });
+            el.addEventListener('click', (e) => {
+                if (moved) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                }
+            }, true);
+            el.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    el.scrollLeft += e.deltaY;
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        function renderDaySelector() {
+            const container = document.getElementById('day-selector');
+            if (!container) return;
+            container.innerHTML = CHUNK_CURRICULUM.map(item => {
+                const isActive = item.day === state.currentDay;
+                const isDone = state.completedDays.includes(item.day);
+                const dayStr = String(item.day).padStart(2, '0');
+                return `
+                    <button onclick="selectDay(${item.day})" id="day-btn-${item.day}"
+                        class="flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1 whitespace-nowrap ${
+                            isActive
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : isDone
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">
+                        <span>DAY ${dayStr}</span>
+                        ${isDone ? '<span class="text-[10px] text-emerald-500">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+            enableMouseHorizontalScroll(container);
+        }
+
+        function selectDay(dayNum) {
+            stopShadowLoop();
+            state.currentDay = dayNum;
+            const dayData = getCurrentDayData();
+            state.builderStarter = dayData.starters[0];
+            state.builderCore = dayData.cores[0];
+            state.builderModifier = null;
+            state.speakingIndex = 0;
+            state.transcript = '';
+            state.feedbackStatus = null;
+            state.showAnswer = false;
+            state.userAudioUrl = null;
+            state.quizAnswers = {};
+            state.quizSubmitted = false;
+
+            ensureTodayLog();
+            saveLocalStudyLogs();
+            renderDaySelector();
+            renderMainContent();
+
+            const activeBtn = document.getElementById(`day-btn-${dayNum}`);
+            if (activeBtn) {
+                activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
+        function switchTab(tabName) {
+            stopShadowLoop();
+            state.currentTab = tabName;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-amber-600', 'bg-amber-50', 'font-bold');
+                btn.classList.add('text-slate-400', 'font-medium');
+            });
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-400', 'font-medium');
+                activeNav.classList.add('text-amber-600', 'bg-amber-50', 'font-bold');
+            }
+            renderMainContent();
+        }
+
+        function setTense(newTense) {
+            state.tense = newTense;
+            renderMainContent();
+        }
+
+        function renderTenseBar() {
+            const tenses = [
+                { id: 'base', label: '기본(원문)' },
+                { id: 'past', label: '과거형' },
+                { id: 'perfect', label: '완료형' },
+                { id: 'future', label: '미래형' }
+            ];
+            return `
+                <div class="bg-slate-100 p-1 rounded-2xl grid grid-cols-4 gap-1">
+                    ${tenses.map(t => `
+                        <button onclick="setTense('${t.id}')" class="py-1.5 rounded-xl text-[11px] font-extrabold transition whitespace-nowrap ${
+                            state.tense === t.id
+                                ? 'bg-white text-indigo-700 shadow-xs'
+                                : 'text-slate-500 hover:text-slate-800'
+                        }">${t.label}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 6. 탭 1: 청크 미리보기 (원터치 5번 따라하기 + 상세 설명)
+        // ==========================================
+        function triggerCorePractice(coreId, textEn, targetCount = null) {
+            speakText(textEn, 0.92);
+            const current = state.coreSpeakCounts[coreId] || 0;
+            let nextCount = current;
+            if (targetCount !== null) {
+                nextCount = targetCount;
+            } else {
+                nextCount = current < 5 ? current + 1 : 5;
+            }
+            if (nextCount > current) {
+                const diff = nextCount - current;
+                state.coreSpeakCounts[coreId] = nextCount;
+                state.totalSpoken += diff;
+                const log = ensureTodayLog();
+                log.spoken += diff;
+                saveLocalStudyLogs();
+                if (nextCount === 5) {
+                    showToast("🎉 중심부 청크 5번 따라하기 완료!");
+                }
+                renderMainContent();
+            }
+        }
+
+        function renderPreviewTab(dayData) {
+            const dayStr = String(dayData.day).padStart(2, '0');
+            const completedCoreCount = dayData.cores.filter(c => (state.coreSpeakCounts[c.id] || 0) >= 5).length;
+
+            return `
+                <!-- Today's Expression (완전한 원어민 문장) -->
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-4 border border-amber-200/80 chunk-card-shadow">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap">DAY ${dayStr} · ${dayData.title}</span>
+                        <button onclick="speakText('${dayData.todayExpr.en.replace(/'/g, "\\'")}')" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-amber-800 text-[11px] font-extrabold shadow-2xs hover:bg-amber-100 transition whitespace-nowrap flex-shrink-0">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-600"></i> 원어민 발음
+                        </button>
+                    </div>
+                    <div class="text-[11px] font-extrabold text-amber-700 mb-0.5">Today's Expression (시작+중심+꾸밈 완성 문장)</div>
+                    <div onclick="speakText('${dayData.todayExpr.en.replace(/'/g, "\\'")}')" class="cursor-pointer">
+                        <div class="font-en text-lg font-black text-slate-900 leading-snug mb-1">${dayData.todayExpr.en}</div>
+                        <div class="text-xs font-bold text-slate-600">${dayData.todayExpr.ko}</div>
+                    </div>
+                </div>
+
+                <!-- 오늘의 시작부 (5개) -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-black text-pink-700 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-pink-500"></span> 오늘의 시작부 (5개)
+                        </h3>
+                        <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap">터치하면 발음 재생</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${dayData.starters.map(st => `
+                            <button onclick="speakText('${st.en.replace(/'/g, "\\'")}')" class="p-2.5 rounded-2xl bg-pink-50/70 hover:bg-pink-100/80 border border-pink-100 text-left transition flex items-center justify-between gap-1">
+                                <div class="min-w-0">
+                                    <div class="font-en text-xs font-extrabold text-pink-950 truncate">${st.en}</div>
+                                    <div class="text-[11px] text-pink-700 font-medium truncate">${st.ko}</div>
+                                </div>
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-pink-400 flex-shrink-0"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 오늘의 중심부 (10개) + 상세 설명 + 5번 따라하기 -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h3 class="text-xs font-black text-amber-700 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> 오늘의 중심부 (10개)
+                        </h3>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0">
+                            5번 완료 ${completedCoreCount}/10
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">문장 카드를 누르면 소리가 나며 자동으로 따라한 횟수가 올라갑니다.</p>
+
+                    <div class="space-y-2.5">
+                        ${dayData.cores.map(cr => {
+                            const count = state.coreSpeakCounts[cr.id] || 0;
+                            const isDone = count >= 5;
+                            return `
+                                <div class="p-3 rounded-2xl border transition ${isDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/50 border-amber-100'}">
+                                    <div onclick="triggerCorePractice('${cr.id}', '${cr.en.replace(/'/g, "\\'")}')" class="cursor-pointer">
+                                        <div class="flex items-center justify-between gap-2 mb-1">
+                                            <div class="flex items-center gap-1.5 min-w-0">
+                                                <span class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 font-en text-[10px] font-extrabold flex-shrink-0">${cr.id}</span>
+                                                <span class="font-en text-sm font-black text-slate-900 truncate">${cr.en}</span>
+                                            </div>
+                                            <span class="w-7 h-7 rounded-full bg-white text-amber-600 shadow-2xs flex items-center justify-center flex-shrink-0">
+                                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                            </span>
+                                        </div>
+                                        <div class="text-xs font-extrabold text-amber-800 mb-1">${cr.ko}</div>
+                                        <p class="text-[11px] text-slate-600 leading-relaxed bg-white/80 p-2 rounded-xl border border-amber-100/70 mb-2">${cr.desc}</p>
+                                    </div>
+
+                                    <!-- 5번 따라하기 트래커 -->
+                                    <div class="flex items-center justify-between gap-1 pt-1 border-t border-amber-200/50">
+                                        <span class="text-[10px] font-extrabold text-slate-600 whitespace-nowrap flex-shrink-0">🗣️ 5번 따라하기</span>
+                                        <div class="flex items-center gap-1 flex-shrink-0">
+                                            ${[1, 2, 3, 4, 5].map(n => `
+                                                <button onclick="event.stopPropagation(); triggerCorePractice('${cr.id}', '${cr.en.replace(/'/g, "\\'")}', ${n})"
+                                                    class="w-6 h-6 rounded-full text-[10px] font-black transition flex items-center justify-center flex-shrink-0 ${
+                                                        count >= n
+                                                            ? 'bg-amber-500 text-white shadow-2xs'
+                                                            : 'bg-white text-slate-400 border border-slate-200 hover:border-amber-400'
+                                                    }">
+                                                    ${n}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- 오늘의 꾸밈부 (5개) -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-black text-sky-700 flex items-center gap-1.5 whitespace-nowrap">
+                            <span class="w-2 h-2 rounded-full bg-sky-500"></span> 오늘의 꾸밈부 (5개)
+                        </h3>
+                        <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap">시간·장소·방법 확장</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${dayData.modifiers.map(mod => `
+                            <button onclick="speakText('${mod.en.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-100 text-left transition flex items-center gap-1.5">
+                                <span class="font-en text-xs font-extrabold text-sky-950 whitespace-nowrap">${mod.en}</span>
+                                <span class="text-[11px] text-sky-700 whitespace-nowrap">(${mod.ko})</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <button onclick="switchTab('builder')" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow-md hover:bg-slate-800 transition flex items-center justify-center gap-2">
+                    <span>2단계: 청크 3단 조립기로 문장 만들기</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            `;
+        }
+
+        // ==========================================
+        // 7. 탭 2: 청크 조립기 (시작부 + 중심부 + 꾸밈부 + 시제 변환)
+        // ==========================================
+        function setBuilderStarter(en, ko) {
+            state.builderStarter = { en, ko };
+            const text = getBuilderAssembledEn();
+            speakText(text, 0.95);
+            recordGenericSpoken();
+            renderMainContent();
+        }
+
+        function setBuilderCore(id, en, ko) {
+            state.builderCore = { id, en, ko };
+            const text = getBuilderAssembledEn();
+            speakText(text, 0.95);
+            recordGenericSpoken();
+            renderMainContent();
+        }
+
+        function setBuilderModifier(en, ko) {
+            if (state.builderModifier && state.builderModifier.en === en) {
+                state.builderModifier = null;
+            } else {
+                state.builderModifier = { en, ko };
+            }
+            const text = getBuilderAssembledEn();
+            speakText(text, 0.95);
+            recordGenericSpoken();
+            renderMainContent();
+        }
+
+        function recordGenericSpoken() {
+            state.totalSpoken += 1;
+            const log = ensureTodayLog();
+            log.spoken += 1;
+            saveLocalStudyLogs();
+        }
+
+        function getBuilderAssembledEn() {
+            const dayData = getCurrentDayData();
+            const st = state.builderStarter || dayData.starters[0];
+            const cr = state.builderCore || dayData.cores[0];
+            const mod = state.builderModifier ? state.builderModifier.en : '';
+            return transformSentenceByTense(st.en, cr.en, mod, state.tense);
+        }
+
+        function renderBuilderTab(dayData) {
+            const st = state.builderStarter || dayData.starters[0];
+            const cr = state.builderCore || dayData.cores[0];
+            const mod = state.builderModifier;
+            const assembledEn = getBuilderAssembledEn();
+            const baseKo = `${st.ko.replace(/~/g, '').trim()} ${cr.ko}${mod ? ' (' + mod.ko + ')' : ''}`;
+            const assembledKo = transformKoreanByTense(baseKo, state.tense);
+
+            const allStarters = [...dayData.starters, ...EXTRA_WINGS.starters];
+            const allModifiers = [...dayData.modifiers, ...EXTRA_WINGS.modifiers];
+
+            return `
+                ${renderTenseBar()}
+
+                <!-- 조립된 실시간 문장 보드 -->
+                <div onclick="speakText('${assembledEn.replace(/'/g, "\\'")}'); recordGenericSpoken();" class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 shadow-lg cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-amber-400">조립된 3초 문장 (터치 시 발음 & 카운트)</span>
+                        <span class="px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold flex items-center gap-1">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-400"></i> 듣기
+                        </span>
+                    </div>
+                    <div class="font-en text-xl font-black leading-snug mb-1.5 text-white">${assembledEn}</div>
+                    <div class="text-xs font-medium text-slate-300 mb-3">${assembledKo}</div>
+
+                    <!-- 3단 블록 시각화 -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-white/10">
+                        <span class="px-2.5 py-1 rounded-lg bg-pink-500/25 border border-pink-400/40 text-pink-200 font-en text-[11px] font-bold">${st.en}</span>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-200 font-en text-[11px] font-bold">${cr.en}</span>
+                        ${mod ? `
+                            <span class="text-slate-500 text-xs">+</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/40 text-sky-200 font-en text-[11px] font-bold">${mod.en}</span>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- 1. 시작부 선택 (마우스 드래그 가로 스크롤) -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="text-xs font-black text-pink-700 mb-2">1단계 · 시작부 선택 (날개 확장 포함)</div>
+                    <div id="builder-starter-scroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 cursor-grab active:cursor-grabbing">
+                        ${allStarters.map(item => {
+                            const selected = st.en === item.en;
+                            return `
+                                <button onclick="setBuilderStarter('${item.en.replace(/'/g, "\\'")}', '${item.ko.replace(/'/g, "\\'")}')"
+                                    class="flex-shrink-0 px-3 py-2 rounded-2xl border text-left transition ${
+                                        selected ? 'bg-pink-500 text-white border-pink-500 shadow-xs' : 'bg-pink-50/60 text-pink-950 border-pink-100 hover:bg-pink-100'
+                                    }">
+                                    <div class="font-en text-xs font-extrabold whitespace-nowrap">${item.en}</div>
+                                    <div class="text-[10px] ${selected ? 'text-pink-100' : 'text-pink-700'} whitespace-nowrap">${item.ko}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- 2. 중심부 선택 (마우스 드래그 가로 스크롤) -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="text-xs font-black text-amber-700 mb-2">2단계 · 오늘의 중심부 선택</div>
+                    <div id="builder-core-scroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 cursor-grab active:cursor-grabbing">
+                        ${dayData.cores.map(item => {
+                            const selected = cr.id === item.id;
+                            return `
+                                <button onclick="setBuilderCore('${item.id}', '${item.en.replace(/'/g, "\\'")}', '${item.ko.replace(/'/g, "\\'")}')"
+                                    class="flex-shrink-0 px-3 py-2 rounded-2xl border text-left transition ${
+                                        selected ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-amber-50/70 text-amber-950 border-amber-100 hover:bg-amber-100'
+                                    }">
+                                    <div class="font-en text-xs font-extrabold whitespace-nowrap">${item.en}</div>
+                                    <div class="text-[10px] ${selected ? 'text-amber-100' : 'text-amber-800'} whitespace-nowrap">${item.ko}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. 꾸밈부 선택 (선택 사항, 마우스 드래그 가로 스크롤) -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-black text-sky-700">3단계 · 꾸밈부 붙이기 (다시 누르면 해제)</span>
+                    </div>
+                    <div id="builder-mod-scroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 cursor-grab active:cursor-grabbing">
+                        ${allModifiers.map(item => {
+                            const selected = mod && mod.en === item.en;
+                            return `
+                                <button onclick="setBuilderModifier('${item.en.replace(/'/g, "\\'")}', '${item.ko.replace(/'/g, "\\'")}')"
+                                    class="flex-shrink-0 px-3 py-2 rounded-2xl border text-left transition ${
+                                        selected ? 'bg-sky-500 text-white border-sky-500 shadow-xs' : 'bg-sky-50/70 text-sky-950 border-sky-100 hover:bg-sky-100'
+                                    }">
+                                    <div class="font-en text-xs font-extrabold whitespace-nowrap">${item.en}</div>
+                                    <div class="text-[10px] ${selected ? 'text-sky-100' : 'text-sky-700'} whitespace-nowrap">${item.ko}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <button onclick="switchTab('speaking')" class="w-full py-3.5 rounded-2xl bg-amber-500 text-white font-extrabold text-sm shadow-md hover:bg-amber-600 transition flex items-center justify-center gap-2">
+                    <span>3단계: 하루 50문장 스피킹 훈련하기</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            `;
+        }
+
+        // ==========================================
+        // 8. 탭 3: 하루 50문장 스피킹 훈련 + 내 목소리/원어민 비교 반복
+        // ==========================================
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let activeRecognition = null;
+        let shadowLoopActive = false;
+
+        function stopShadowLoop() {
+            shadowLoopActive = false;
+            state.isShadowLooping = false;
+            if (synth) synth.cancel();
+        }
+
+        function incrementSentenceCount(dayNum, idx, targetVal = null) {
+            const key = `${dayNum}-${idx}`;
+            const current = state.sentenceSpeakCounts[key] || 0;
+            const next = targetVal !== null ? targetVal : (current < 5 ? current + 1 : 5);
+            if (next > current) {
+                const diff = next - current;
+                state.sentenceSpeakCounts[key] = next;
+                state.totalSpoken += diff;
+                const log = ensureTodayLog();
+                log.spoken += diff;
+                saveLocalStudyLogs();
+                if (next === 5) {
+                    showToast(`🎉 ${idx + 1}번 문장 5회 말하기 달성!`);
+                }
+            }
+        }
+
+        function speakCurrentDrillAndCount(targetVal = null) {
+            const dayData = getCurrentDayData();
+            const sentences = getFiftySentencesForDay(dayData);
+            const item = sentences[state.speakingIndex] || sentences[0];
+            const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
+            speakText(targetEn, 0.92);
+            incrementSentenceCount(dayData.day, state.speakingIndex, targetVal);
+            renderMainContent();
+        }
+
+        function changeSpeakingSentence(delta) {
+            stopShadowLoop();
+            const dayData = getCurrentDayData();
+            const sentences = getFiftySentencesForDay(dayData);
+            state.speakingIndex = (state.speakingIndex + delta + sentences.length) % sentences.length;
+            state.transcript = '';
+            state.feedbackStatus = null;
+            state.showAnswer = false;
+            state.userAudioUrl = null;
+            renderMainContent();
+        }
+
+        function jumpToSpeakingSentence(idx) {
+            stopShadowLoop();
+            state.speakingIndex = idx;
+            state.transcript = '';
+            state.feedbackStatus = null;
+            state.showAnswer = false;
+            state.userAudioUrl = null;
+            renderMainContent();
+        }
+
+        function revealSpeakingAnswer() {
+            state.showAnswer = true;
+            speakCurrentDrillAndCount();
+        }
+
+        // PC 및 모바일 마이크 상태 점검 + 음성 인식 + 내 목소리 녹음
+        async function toggleSpeechRecognition() {
+            stopShadowLoop();
+            if (state.isListening) {
+                if (activeRecognition) {
+                    try { activeRecognition.stop(); } catch (e) {}
+                }
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    try { mediaRecorder.stop(); } catch (e) {}
+                }
+                state.isListening = false;
+                renderMainContent();
+                return;
+            }
+
+            // 1. 보안 컨텍스트 확인 (HTTPS 또는 localhost)
+            if (!window.isSecureContext && window.location.protocol !== 'file:') {
+                state.feedbackStatus = {
+                    type: 'error',
+                    msg: '⚠️ 보안 연결(HTTPS) 환경에서만 마이크를 사용할 수 있습니다.'
+                };
+                renderMainContent();
+                return;
+            }
+
+            // 2. 마이크 장치 연결 및 권한 점검
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                state.feedbackStatus = {
+                    type: 'error',
+                    msg: '⚠️ 현재 브라우저에서 마이크 장치를 지원하지 않습니다. Chrome 또는 Safari를 이용해 주세요.'
+                };
+                renderMainContent();
+                return;
+            }
+
+            let stream = null;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const tracks = stream.getAudioTracks();
+                if (!tracks || tracks.length === 0) {
+                    throw new Error('NO_TRACK');
+                }
+                if (tracks[0].muted || !tracks[0].enabled) {
+                    state.feedbackStatus = {
+                        type: 'error',
+                        msg: '⚠️ PC/기기 마이크가 음소거(Mute) 상태입니다. 마이크 스위치를 켜주세요.'
+                    };
+                    tracks.forEach(t => t.stop());
+                    renderMainContent();
+                    return;
+                }
+            } catch (err) {
+                let errMsg = '⚠️ 마이크가 꺼져 있거나 접근 권한이 거부되었습니다. 주소창 왼쪽 자물쇠 아이콘에서 마이크를 허용해 주세요.';
+                if (err.name === 'NotFoundError' || err.message === 'NO_TRACK') {
+                    errMsg = '⚠️ 연결된 마이크 장치를 찾을 수 없습니다. PC에 마이크가 꽂혀 있는지 확인해 주세요.';
+                } else if (err.name === 'NotReadableError') {
+                    errMsg = '⚠️ 다른 프로그램(줌, 카톡 등)이 마이크를 사용 중입니다. 종료 후 다시 시도해 주세요.';
+                }
+                state.feedbackStatus = { type: 'error', msg: errMsg };
+                renderMainContent();
+                return;
+            }
+
+            // 3. 내 목소리 녹음 시작 (MediaRecorder)
+            recordedChunks = [];
+            try {
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+                };
+                mediaRecorder.onstop = () => {
+                    if (recordedChunks.length > 0) {
+                        const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                        state.userAudioUrl = URL.createObjectURL(blob);
+                    }
+                    stream.getTracks().forEach(t => t.stop());
+                    renderMainContent();
+                };
+                mediaRecorder.start();
+            } catch (e) {
+                stream.getTracks().forEach(t => t.stop());
+            }
+
+            // 4. 음성 인식 시작 (SpeechRecognition)
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                state.isListening = true;
+                state.feedbackStatus = {
+                    type: 'info',
+                    msg: '🎙️ 녹음 중입니다! 문장을 영어로 말한 뒤 마이크 버튼을 다시 눌러 정지하세요.'
+                };
+                renderMainContent();
+                return;
+            }
+
+            const dayData = getCurrentDayData();
+            const sentences = getFiftySentencesForDay(dayData);
+            const item = sentences[state.speakingIndex] || sentences[0];
+            const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
+
+            activeRecognition = new SpeechRecognition();
+            activeRecognition.lang = 'en-US';
+            activeRecognition.interimResults = false;
+            activeRecognition.maxAlternatives = 1;
+
+            state.isListening = true;
+            state.transcript = '';
+            state.feedbackStatus = null;
+            renderMainContent();
+
+            activeRecognition.onresult = (event) => {
+                const spoken = event.results[0][0].transcript;
+                state.transcript = spoken;
+                evaluateSpeakingResult(spoken, targetEn);
+            };
+
+            activeRecognition.onerror = (event) => {
+                if (event.error === 'no-speech') {
+                    state.feedbackStatus = {
+                        type: 'error',
+                        msg: '⚠️ 목소리가 들리지 않았습니다. 마이크 볼륨이 0인지 확인하고 크게 말해 보세요.'
+                    };
+                } else if (event.error === 'audio-capture') {
+                    state.feedbackStatus = {
+                        type: 'error',
+                        msg: '⚠️ 마이크 입력 장치에 오류가 있습니다. PC 사운드 설정을 확인해 주세요.'
+                    };
+                }
+            };
+
+            activeRecognition.onend = () => {
+                state.isListening = false;
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    try { mediaRecorder.stop(); } catch (e) {}
+                }
+                renderMainContent();
+            };
+
+            try {
+                activeRecognition.start();
+            } catch (e) {
+                state.isListening = false;
+                renderMainContent();
+            }
+        }
+
+        function evaluateSpeakingResult(spoken, targetEn) {
+            const clean = str => str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+            const spokenWords = clean(spoken).split(/\s+/).filter(Boolean);
+            const targetWords = clean(targetEn).split(/\s+/).filter(Boolean);
+
+            let matched = 0;
+            targetWords.forEach(w => {
+                if (spokenWords.includes(w)) matched++;
+            });
+            const ratio = targetWords.length > 0 ? matched / targetWords.length : 0;
+
+            incrementSentenceCount(state.currentDay, state.speakingIndex);
+            state.showAnswer = true;
+
+            if (ratio >= 0.7) {
+                state.feedbackStatus = {
+                    type: 'success',
+                    msg: `👏 훌륭해요! 정확도 ${Math.round(ratio * 100)}% — 원어민 발음도 들어보세요.`
+                };
+                speakText(targetEn, 0.95);
+            } else {
+                state.feedbackStatus = {
+                    type: 'warn',
+                    msg: `💪 잘 시도했어요! (인식: "${spoken}") 원어민 발음을 듣고 다시 말해보세요.`
+                };
+                speakText(targetEn, 0.88);
+            }
+        }
+
+        function playCompareOnce() {
+            stopShadowLoop();
+            const dayData = getCurrentDayData();
+            const sentences = getFiftySentencesForDay(dayData);
+            const item = sentences[state.speakingIndex] || sentences[0];
+            const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
+
+            if (state.userAudioUrl) {
+                const audio = new Audio(state.userAudioUrl);
+                audio.onended = () => {
+                    speakText(targetEn, 0.92);
+                };
+                audio.onerror = () => {
+                    speakText(targetEn, 0.92);
+                };
+                audio.play().catch(() => speakText(targetEn, 0.92));
+            } else {
+                speakText(targetEn, 0.92);
+                showToast("먼저 마이크 버튼을 눌러 내 목소리를 녹음해 보세요!");
+            }
+        }
+
+        function toggleShadowLoop() {
+            if (state.isShadowLooping) {
+                stopShadowLoop();
+                renderMainContent();
+                return;
+            }
+            if (!state.userAudioUrl) {
+                showToast("먼저 마이크 버튼을 눌러 내 목소리를 녹음해 주세요!");
+                return;
+            }
+
+            shadowLoopActive = true;
+            state.isShadowLooping = true;
+            renderMainContent();
+
+            const dayData = getCurrentDayData();
+            const sentences = getFiftySentencesForDay(dayData);
+            const item = sentences[state.speakingIndex] || sentences[0];
+            const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
+
+            const runCycle = () => {
+                if (!shadowLoopActive) return;
+                const audio = new Audio(state.userAudioUrl);
+                audio.onended = () => {
+                    if (!shadowLoopActive) return;
+                    setTimeout(() => {
+                        if (!shadowLoopActive) return;
+                        speakText(targetEn, 0.92, () => {
+                            if (!shadowLoopActive) return;
+                            setTimeout(runCycle, 600);
+                        });
+                    }, 350);
+                };
+                audio.play().catch(() => {
+                    stopShadowLoop();
+                    renderMainContent();
+                });
+            };
+            runCycle();
+        }
+
+        function renderSpeakingTab(dayData) {
+            const sentences = getFiftySentencesForDay(dayData);
+            const idx = state.speakingIndex;
+            const item = sentences[idx] || sentences[0];
+            const key = `${dayData.day}-${idx}`;
+            const count = state.sentenceSpeakCounts[key] || 0;
+            const masteredCount = sentences.filter((_, i) => (state.sentenceSpeakCounts[`${dayData.day}-${i}`] || 0) >= 5).length;
+
+            const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
+            const targetKo = transformKoreanByTense(item.ko, state.tense);
+
+            return `
+                ${renderTenseBar()}
+
+                <!-- 하루 50문장 진행 현황 & 문장 번호 빠른 이동 -->
+                <div class="bg-white rounded-3xl p-3.5 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-black text-slate-800">DAY ${String(dayData.day).padStart(2, '0')} · 하루 50문장 스피킹</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
+                            5번 완료 ${masteredCount} / 50문장
+                        </span>
+                    </div>
+                    <div id="speaking-index-scroll" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1 cursor-grab active:cursor-grabbing">
+                        ${sentences.map((_, i) => {
+                            const c = state.sentenceSpeakCounts[`${dayData.day}-${i}`] || 0;
+                            const isCur = i === idx;
+                            return `
+                                <button onclick="jumpToSpeakingSentence(${i})"
+                                    class="flex-shrink-0 w-7 h-7 rounded-lg text-[10px] font-extrabold transition ${
+                                        isCur
+                                            ? 'bg-slate-900 text-white ring-2 ring-amber-400'
+                                            : c >= 5
+                                                ? 'bg-emerald-500 text-white'
+                                                : c > 0
+                                                    ? 'bg-amber-200 text-amber-900'
+                                                    : 'bg-slate-100 text-slate-500'
+                                    }">${i + 1}</button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- 스피킹 트레이닝 카드 -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-100 chunk-card-shadow text-center">
+                    <div class="flex items-center justify-between mb-3">
+                        <button onclick="changeSpeakingSentence(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <span class="text-xs font-black text-amber-600">문장 ${idx + 1} / 50</span>
+                        <button onclick="changeSpeakingSentence(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- 문장별 5번 말하기 카운터 -->
+                    <div class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full mb-4">
+                        <span class="text-[11px] font-extrabold text-amber-900">🗣️ 5번 말하기</span>
+                        ${[1, 2, 3, 4, 5].map(n => `
+                            <button onclick="speakCurrentDrillAndCount(${n})"
+                                class="w-6 h-6 rounded-full text-[11px] font-black transition ${
+                                    count >= n ? 'bg-amber-500 text-white shadow-2xs' : 'bg-white text-slate-400 border border-slate-200'
+                                }">${n}</button>
+                        `).join('')}
+                    </div>
+
+                    <!-- 제시된 한글 문장 -->
+                    <div onclick="speakCurrentDrillAndCount()" class="cursor-pointer mb-4">
+                        <span class="inline-block text-[10px] font-bold text-slate-400 mb-1">아래 한글 문장을 영어로 말해보세요</span>
+                        <h2 class="text-xl font-black text-slate-900 leading-snug">${targetKo}</h2>
+                    </div>
+
+                    <!-- 청크 구조 힌트 -->
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 mb-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold">시작부: ${item.starter}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-bold">중심부: ${item.core}</span>
+                        ${item.modifier ? `<span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold">꾸밈부: ${item.modifier}</span>` : ''}
+                    </div>
+
+                    <!-- 정답 영어 문장 영역 (터치 시 소리 & 자동 카운트) -->
+                    <div onclick="speakCurrentDrillAndCount()" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 mb-5 cursor-pointer hover:bg-slate-100/70 transition">
+                        ${state.showAnswer ? `
+                            <div class="font-en text-base font-black text-indigo-700 mb-1">${targetEn}</div>
+                            <div class="text-[10px] font-bold text-slate-500 flex items-center justify-center gap-1">
+                                <i data-lucide="volume-2" class="w-3 h-3 text-indigo-500"></i> 문장을 누르면 원어민 발음이 재생되며 횟수가 올라갑니다
+                            </div>
+                        ` : `
+                            <button onclick="event.stopPropagation(); revealSpeakingAnswer();" class="text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 mx-auto py-1">
+                                <i data-lucide="eye" class="w-4 h-4 text-amber-500"></i> 정답 영어 문장 보기 & 원어민 듣기
+                            </button>
+                        `}
+                    </div>
+
+                    <!-- 마이크 버튼 -->
+                    <div class="flex flex-col items-center mb-4">
+                        <button onclick="toggleSpeechRecognition()"
+                            class="relative w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg transition ${
+                                state.isListening ? 'bg-red-500 mic-pulse' : 'bg-gradient-to-br from-amber-500 to-orange-500 hover:scale-105'
+                            }">
+                            <i data-lucide="${state.isListening ? 'square' : 'mic'}" class="w-7 h-7"></i>
+                        </button>
+                        <span class="text-[11px] font-bold text-slate-500 mt-2">
+                            ${state.isListening ? '듣고 있어요... 영어로 말씀하세요!' : '마이크를 누르고 영어로 말해보세요'}
+                        </span>
+                    </div>
+
+                    <!-- 음성 인식 결과 / 마이크 에러 피드백 -->
+                    ${state.feedbackStatus ? `
+                        <div class="p-3 rounded-2xl text-xs font-bold mb-4 text-left ${
+                            state.feedbackStatus.type === 'success'
+                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                : state.feedbackStatus.type === 'error'
+                                    ? 'bg-red-50 text-red-700 border border-red-200'
+                                    : 'bg-amber-50 text-amber-900 border border-amber-200'
+                        }">
+                            ${state.feedbackStatus.msg}
+                        </div>
+                    ` : ''}
+
+                    <!-- 내 목소리 → 원어민 목소리 비교 재생 버튼 -->
+                    <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+                        <button onclick="playCompareOnce()" class="py-2.5 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-extrabold flex items-center justify-center gap-1 transition">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i> 내 목소리 → 원어민 (1회)
+                        </button>
+                        <button onclick="toggleShadowLoop()" class="py-2.5 px-2 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition ${
+                            state.isShadowLooping
+                                ? 'bg-red-500 text-white'
+                                : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                        }">
+                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                            <span>${state.isShadowLooping ? '반복 정지' : '내 소리↔원어민 반복'}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 9. 탭 4: 실전 Check-Up 테스트 (10문항 · 1회 재도전 · 완료 시 다음 DAY 자동 이동)
+        // ==========================================
+        function getTenQuizQuestionsForDay(dayData) {
+            const questions = [];
+            const allCores = dayData.cores;
+            dayData.cores.forEach((cr, idx) => {
+                const st = dayData.starters[idx % dayData.starters.length];
+                const mod = dayData.modifiers[idx % dayData.modifiers.length];
+                let corePhrase = cr.en;
+                if (st.en === "Let's") corePhrase = corePhrase.replace(/\b(my|your)\b/g, 'our');
+                else if (/^(Don't|Please|Will you|Why don't you|Can you|How often do you)/i.test(st.en)) corePhrase = corePhrase.replace(/\b(my|our)\b/g, 'your');
+                else corePhrase = corePhrase.replace(/\b(your|our)\b/g, 'my');
+
+                if (st.en === 'I' && st.ko.includes('과거형')) {
+                    corePhrase = inflectCorePhrase(corePhrase, 'past');
+                }
+
+                const isQ = /^(Can I|Can you|Will you|Do I|Do you|How often|Did you)/i.test(st.en);
+                const punct = isQ ? '?' : '.';
+                const koClean = st.ko.replace(/~/g, '').trim();
+                const koFull = `${koClean} ${cr.ko} (${mod.ko})`;
+
+                // 오답 보기 3개 추출
+                const distractors = allCores
+                    .filter(other => other.id !== cr.id)
+                    .slice(0, 3)
+                    .map(other => {
+                        let dPhrase = other.en;
+                        if (st.en === 'I' && st.ko.includes('과거형')) dPhrase = inflectCorePhrase(dPhrase, 'past');
+                        return dPhrase;
+                    });
+
+                const options = [corePhrase, ...distractors].sort((a, b) => a.localeCompare(b));
+                questions.push({
+                    num: idx + 1,
+                    ko: koFull,
+                    prefix: st.en,
+                    suffix: `${mod.en}${punct}`,
+                    answer: corePhrase,
+                    options
+                });
+            });
+            return questions;
+        }
+
+        function selectQuizOption(qIdx, opt) {
+            if (state.quizSubmitted) return;
+            state.quizAnswers[qIdx] = opt;
+            renderMainContent();
+        }
+
+        function submitTenQuiz() {
+            const dayData = getCurrentDayData();
+            const questions = getTenQuizQuestionsForDay(dayData);
+            if (Object.keys(state.quizAnswers).length < questions.length) {
+                showToast("10문제를 모두 선택한 뒤 채점해 주세요!");
+                return;
+            }
+
+            let correct = 0;
+            questions.forEach((q, idx) => {
+                if (state.quizAnswers[idx] === q.answer) correct++;
+            });
+            const score = correct * 10;
+            const prev = state.quizResults[dayData.day] || { score: 0, attempts: 0, completed: false };
+            const attempts = prev.attempts + 1;
+            const isFinal = score === 100 || attempts >= 2;
+
+            state.quizResults[dayData.day] = {
+                score,
+                attempts,
+                completed: isFinal
+            };
+            state.quizSubmitted = true;
+
+            if (isFinal) {
+                if (!state.completedDays.includes(dayData.day)) {
+                    state.completedDays.push(dayData.day);
+                }
+                ensureTodayLog();
+                saveLocalStudyLogs();
+                renderDaySelector();
+                renderMainContent();
+
+                if (dayData.day < 20) {
+                    showToast(`🎉 DAY ${String(dayData.day).padStart(2, '0')} 완료 (${score}점)! 잠시 후 다음 DAY로 이동합니다.`);
+                    setTimeout(() => {
+                        if (state.currentDay === dayData.day && state.currentTab === 'quiz') {
+                            selectDay(dayData.day + 1);
+                            switchTab('preview');
+                        }
+                    }, 2200);
+                } else {
+                    showToast(`🏆 축하합니다! 20일 1,000문장 전 과정을 완주했습니다!`);
+                }
+            } else {
+                saveLocalStudyLogs();
+                renderMainContent();
+                showToast(`현재 ${score}점입니다! 100점을 위해 딱 1번 더 재도전할 수 있습니다.`);
+            }
+        }
+
+        function retryTenQuiz() {
+            state.quizAnswers = {};
+            state.quizSubmitted = false;
+            renderMainContent();
+        }
+
+        function renderQuizTab(dayData) {
+            const questions = getTenQuizQuestionsForDay(dayData);
+            const record = state.quizResults[dayData.day] || { score: 0, attempts: 0, completed: false };
+
+            return `
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-black text-slate-900">DAY ${String(dayData.day).padStart(2, '0')} 실전 Check-Up (10문항)</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">
+                            ${record.attempts > 0 ? `기록: ${record.score}점 (${record.attempts}/2회)` : '100점 만점'}
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">100점이 아니면 <b>1번의 재도전 기회</b>가 주어지며, 완료 시 다음 DAY로 자동 이동합니다.</p>
+                </div>
+
+                <div class="space-y-3">
+                    ${questions.map((q, idx) => {
+                        const chosen = state.quizAnswers[idx];
+                        return `
+                            <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                                <div class="text-xs font-extrabold text-slate-800 mb-1.5">${q.num}. ${q.ko}</div>
+                                <div class="p-2.5 rounded-xl bg-slate-50 font-en text-xs font-bold text-slate-700 mb-2.5">
+                                    ${q.prefix}
+                                    <span class="inline-block px-2.5 py-0.5 mx-1 rounded-md border-b-2 ${
+                                        chosen ? 'bg-amber-100 border-amber-500 text-amber-950' : 'bg-white border-slate-300 text-slate-400'
+                                    }">${chosen || '빈칸 선택'}</span>
+                                    ${q.suffix}
+                                </div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    ${q.options.map(opt => {
+                                        let btnClass = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                                        if (state.quizSubmitted) {
+                                            if (opt === q.answer) btnClass = 'bg-emerald-500 text-white border-emerald-500';
+                                            else if (opt === chosen) btnClass = 'bg-red-500 text-white border-red-500';
+                                        } else if (opt === chosen) {
+                                            btnClass = 'bg-slate-900 text-white border-slate-900';
+                                        }
+                                        return `
+                                            <button onclick="selectQuizOption(${idx}, '${opt.replace(/'/g, "\\'")}')"
+                                                class="p-2 rounded-xl border font-en text-[11px] font-bold text-left transition ${btnClass}">
+                                                ${opt}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                ${!state.quizSubmitted ? `
+                    <button onclick="submitTenQuiz()" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-sm shadow-md hover:bg-slate-800 transition">
+                        10문제 채점하기
+                    </button>
+                ` : `
+                    <div class="bg-white rounded-3xl p-4 border border-slate-200 text-center space-y-2.5">
+                        <div class="text-lg font-black text-slate-900">최종 점수: <span class="text-amber-600">${record.score}점</span></div>
+                        ${!record.completed ? `
+                            <p class="text-xs text-slate-600">100점 도전을 위해 <b>마지막 1번의 재도전 기회</b>가 남았습니다!</p>
+                            <button onclick="retryTenQuiz()" class="w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold text-sm hover:bg-amber-600 transition">
+                                🔄 1회 재도전하기
+                            </button>
+                        ` : `
+                            <p class="text-xs text-emerald-700 font-bold">✅ DAY ${String(dayData.day).padStart(2, '0')} 실전 테스트가 완료되어 학습 보고에 기록되었습니다!</p>
+                        `}
+                    </div>
+                `}
+            `;
+        }
+
+        // ==========================================
+        // 10. 탭 5: 학습달력 (날짜별 앱 사용 시간 및 학습 기록)
+        // ==========================================
+        function changeCalendarMonth(delta) {
+            state.calendarMonth += delta;
+            if (state.calendarMonth < 0) {
+                state.calendarMonth = 11;
+                state.calendarYear -= 1;
+            } else if (state.calendarMonth > 11) {
+                state.calendarMonth = 0;
+                state.calendarYear += 1;
+            }
+            renderMainContent();
+        }
+
+        function selectCalendarDate(isoDate) {
+            state.selectedCalendarDate = isoDate;
+            renderMainContent();
+        }
+
+        function renderCalendarTab() {
+            const year = state.calendarYear;
+            const month = state.calendarMonth;
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayKey = getTodayIsoKey();
+            const selectedKey = state.selectedCalendarDate || todayKey;
+            const selectedLog = state.dailyLogs[selectedKey] || { seconds: 0, spoken: 0, days: [] };
+
+            let totalMonthSeconds = 0;
+            let studiedDaysCount = 0;
+            Object.entries(state.dailyLogs).forEach(([k, v]) => {
+                if (k.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)) {
+                    totalMonthSeconds += (v.seconds || 0);
+                    if ((v.seconds || 0) > 0 || (v.spoken || 0) > 0) studiedDaysCount++;
+                }
+            });
+
+            const cells = [];
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                cells.push(`<div class="h-14"></div>`);
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const log = state.dailyLogs[iso];
+                const hasActivity = log && ((log.seconds || 0) > 0 || (log.spoken || 0) > 0);
+                const isSelected = iso === selectedKey;
+                const isToday = iso === todayKey;
+                const timeBadge = hasActivity ? formatShortBadgeTime(log.seconds) : '';
+
+                cells.push(`
+                    <button onclick="selectCalendarDate('${iso}')"
+                        class="h-14 rounded-2xl border flex flex-col items-center justify-between p-1 transition ${
+                            isSelected
+                                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                                : hasActivity
+                                    ? 'bg-amber-50/90 text-slate-900 border-amber-200'
+                                    : 'bg-white text-slate-600 border-slate-100 hover:bg-slate-50'
+                        }">
+                        <span class="text-[11px] font-extrabold ${isToday && !isSelected ? 'text-amber-600 underline' : ''}">${d}</span>
+                        ${hasActivity ? `
+                            <span class="px-1 py-0.5 rounded-md text-[9px] font-extrabold leading-none whitespace-nowrap ${
+                                isSelected ? 'bg-amber-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'
+                            }">⏱️${timeBadge}</span>
+                        ` : `<span class="h-3"></span>`}
+                    </button>
+                `);
+            }
+
+            return `
+                <!-- 월간 학습 요약 -->
+                <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white rounded-3xl p-4 shadow-md">
+                    <div class="flex items-center justify-between mb-3">
+                        <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <h2 class="text-base font-black">${year}년 ${month + 1}월 학습 달력</h2>
+                        <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-white/10 rounded-2xl p-2.5">
+                            <div class="text-[10px] text-indigo-200 font-bold">이번 달 출석일</div>
+                            <div class="text-base font-black">${studiedDaysCount}일</div>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-2.5">
+                            <div class="text-[10px] text-indigo-200 font-bold">이번 달 앱 학습 시간</div>
+                            <div class="text-base font-black">${formatDurationKo(totalMonthSeconds)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 달력 그리드 -->
+                <div class="bg-white rounded-3xl p-3.5 border border-slate-100 chunk-card-shadow">
+                    <div class="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400 mb-1.5">
+                        <div class="text-red-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-400">토</div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1">
+                        ${cells.join('')}
+                    </div>
+                </div>
+
+                <!-- 선택한 날짜 상세 학습 내역 -->
+                <div class="bg-white rounded-3xl p-4 border border-slate-100 chunk-card-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-black text-slate-900">📅 ${selectedKey} 학습 상세 기록</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">실시간 기록됨</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2.5 rounded-2xl bg-slate-50">
+                            <div class="text-[10px] text-slate-500 font-bold">앱 사용 시간</div>
+                            <div class="text-xs font-black text-indigo-700 mt-0.5">${formatDurationKo(selectedLog.seconds)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-2xl bg-slate-50">
+                            <div class="text-[10px] text-slate-500 font-bold">스피킹 횟수</div>
+                            <div class="text-xs font-black text-amber-600 mt-0.5">${selectedLog.spoken || 0}회</div>
+                        </div>
+                        <div class="p-2.5 rounded-2xl bg-slate-50">
+                            <div class="text-[10px] text-slate-500 font-bold">학습한 DAY</div>
+                            <div class="text-xs font-black text-emerald-700 mt-0.5">
+                                ${(selectedLog.days && selectedLog.days.length > 0) ? selectedLog.days.map(d => 'D' + String(d).padStart(2, '0')).join(', ') : '-'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 11. 메인 렌더링 & 모달 / 카톡공유 / 데이터 백업
+        // ==========================================
+        function renderMainContent() {
+            const main = document.getElementById('main-content');
+            if (!main) return;
+            const dayData = getCurrentDayData();
+
+            if (state.currentTab === 'preview') {
+                main.innerHTML = renderPreviewTab(dayData);
+            } else if (state.currentTab === 'builder') {
+                main.innerHTML = renderBuilderTab(dayData);
+                enableMouseHorizontalScroll(document.getElementById('builder-starter-scroll'));
+                enableMouseHorizontalScroll(document.getElementById('builder-core-scroll'));
+                enableMouseHorizontalScroll(document.getElementById('builder-mod-scroll'));
+            } else if (state.currentTab === 'speaking') {
+                main.innerHTML = renderSpeakingTab(dayData);
+                enableMouseHorizontalScroll(document.getElementById('speaking-index-scroll'));
+            } else if (state.currentTab === 'quiz') {
+                main.innerHTML = renderQuizTab(dayData);
+            } else if (state.currentTab === 'calendar') {
+                main.innerHTML = renderCalendarTab();
+            }
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        function openMethodModal() {
+            document.getElementById('method-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        function closeMethodModal() {
+            document.getElementById('method-modal').classList.add('hidden');
+        }
+
+        function buildKakaoReportText() {
+            const todayKey = getTodayIsoKey();
+            const todayLog = state.dailyLogs[todayKey] || { seconds: 0, spoken: 0 };
+            const dayData = getCurrentDayData();
+            const dayNum = dayData.day;
+            const dayStr = String(dayNum).padStart(2, '0');
+            const name = state.studentName.trim() || '학습자';
+
+            const core5Count = dayData.cores.filter(c => (state.coreSpeakCounts[c.id] || 0) >= 5).length;
+            const sentences = getFiftySentencesForDay(dayData);
+            const sent5Count = sentences.filter((_, i) => (state.sentenceSpeakCounts[`${dayNum}-${i}`] || 0) >= 5).length;
+            const sentAnyCount = sentences.filter((_, i) => (state.sentenceSpeakCounts[`${dayNum}-${i}`] || 0) > 0).length;
+            const qRes = state.quizResults[dayNum];
+            const quizText = qRes ? `${qRes.score}점 (${qRes.attempts}회 응시${qRes.completed ? ' · 완료' : ''})` : '미응시';
+
+            return `[청크 영어회화 일일 학습 보고]
+📅 학습 날짜: ${todayKey}
+👤 학습자: ${name}
+⏱️ 오늘 앱 학습 시간: ${formatDurationKo(todayLog.seconds)}
+📘 학습 진도: DAY ${dayStr} (${dayData.title})
+🗣️ 중심부 5번 따라하기: ${core5Count} / 10개 완료
+🔥 하루 50문장 스피킹: ${sentAnyCount} / 50문장 연습 (5번 말하기 달성: ${sent5Count}문장)
+📝 실전 Check-Up 점수: ${quizText}
+🏆 전체 누적 발화 수: ${state.totalSpoken}문장`;
+        }
+
+        function openReportModal() {
+            const nameInput = document.getElementById('student-name-input');
+            const reportArea = document.getElementById('kakao-report-text');
+            if (nameInput) nameInput.value = state.studentName;
+            if (reportArea) reportArea.value = buildKakaoReportText();
+            document.getElementById('report-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+        }
+
+        function updateStudentName(val) {
+            state.studentName = val;
+            saveLocalStudyLogs();
+            const reportArea = document.getElementById('kakao-report-text');
+            if (reportArea) reportArea.value = buildKakaoReportText();
+        }
+
+        function shareToKakaoOrCopy() {
+            const text = buildKakaoReportText();
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            if (navigator.share) {
+                navigator.share({
+                    title: '청크 영어회화 학습 일지',
+                    text: text
+                }).catch(() => {});
+            }
+            showToast("📋 학습 일지가 복사되었습니다! 카톡 채팅방에 붙여넣어 보내세요.");
+        }
+
+        function exportProgressCode() {
+            saveLocalStudyLogs();
+            const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+            const encoded = btoa(unescape(encodeURIComponent(raw)));
+            const temp = document.createElement('textarea');
+            temp.value = encoded;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("✅ 학습 기록 코드가 복사되었습니다! 다른 폰에 붙여넣으세요.");
+        }
+
+        function toggleImportArea() {
+            const area = document.getElementById('import-code-area');
+            if (area) area.classList.toggle('hidden');
+        }
+
+        function importProgressCode() {
+            const input = document.getElementById('import-code-input');
+            if (!input || !input.value.trim()) {
+                showToast("복사해 둔 학습 기록 코드를 먼저 붙여넣어 주세요.");
+                return;
+            }
+            try {
+                const decoded = decodeURIComponent(escape(atob(input.value.trim())));
+                const parsed = JSON.parse(decoded);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                loadLocalStudyLogs();
+                renderDaySelector();
+                renderMainContent();
+                closeReportModal();
+                showToast("🎉 다른 기기의 학습 기록을 성공적으로 불러왔습니다!");
+            } catch (e) {
+                showToast("⚠️ 올바른 학습 기록 코드가 아닙니다. 다시 확인해 주세요.");
+            }
+        }
+
+        // ==========================================
+        // 12. PWA 설치형 앱(바탕화면 아이콘 + 오프라인 캐싱)
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const nativeBtn = document.getElementById('native-install-btn');
+            if (nativeBtn) nativeBtn.classList.remove('hidden');
+        });
+
+        function generateAppIconDataUrl(size = 512) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#f59e0b');
+            grad.addColorStop(1, '#ea580c');
+            ctx.fillStyle = grad;
+            const r = size * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            const barY = size * 0.68;
+            const barH = size * 0.08;
+            const gap = size * 0.03;
+            const totalW = size * 0.68;
+            const startX = (size - totalW) / 2;
+            const w1 = totalW * 0.28;
+            const w2 = totalW * 0.38;
+            const w3 = totalW * 0.28;
+
+            ctx.fillStyle = '#fbcfe8';
+            ctx.fillRect(startX, barY, w1, barH);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(startX + w1 + gap, barY, w2, barH);
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(startX + w1 + gap + w2 + gap, barY, w3, barH);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `900 ${Math.round(size * 0.21)}px sans-serif`;
+            ctx.fillText('CHUNK', size / 2, size * 0.36);
+
+            ctx.font = `800 ${Math.round(size * 0.11)}px sans-serif`;
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillText('3초 영어회화', size / 2, size * 0.54);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function setupPWAAndOfflineSupport() {
+            try {
+                const icon512 = generateAppIconDataUrl(512);
+                const icon192 = generateAppIconDataUrl(192);
+
+                const appleIcon = document.getElementById('apple-touch-icon');
+                const favIcon = document.getElementById('favicon-icon');
+                const previewImg = document.getElementById('install-modal-icon-preview');
+                if (appleIcon) appleIcon.href = icon512;
+                if (favIcon) favIcon.href = icon192;
+                if (previewImg) previewImg.src = icon512;
+
+                const manifestObj = {
+                    name: "청크 영어회화 - 3초 문장 훈련 앱",
+                    short_name: "청크영어회화",
+                    description: "시작부·중심부·꾸밈부 3단계로 매일 50문장 스피킹 훈련하는 오프라인 지원 학습 앱",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    orientation: "portrait",
+                    background_color: "#ffffff",
+                    theme_color: "#f59e0b",
+                    icons: [
+                        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+                        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('dynamic-manifest');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'chunk-english-offline-v1';
+                        const CORE_ASSETS = [
+                            self.location.href,
+                            'https://cdn.tailwindcss.com',
+                            'https://unpkg.com/lucide@latest'
+                        ];
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                            event.waitUntil(
+                                caches.open(CACHE_NAME).then((cache) => {
+                                    return Promise.allSettled(CORE_ASSETS.map(url => cache.add(url)));
+                                })
+                            );
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                caches.match(event.request).then((cached) => {
+                                    const fetchPromise = fetch(event.request).then((networkResponse) => {
+                                        if (networkResponse && networkResponse.status === 200) {
+                                            const copy = networkResponse.clone();
+                                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                                        }
+                                        return networkResponse;
+                                    }).catch(() => cached);
+                                    return cached || fetchPromise;
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function triggerAppInstall() {
+            const modal = document.getElementById('install-modal');
+            const nativeBtn = document.getElementById('native-install-btn');
+            if (deferredInstallPrompt && nativeBtn) {
+                nativeBtn.classList.remove('hidden');
+            }
+            if (modal) modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function executeNativeInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast("🎉 바탕화면에 청크 영어회화 앱이 설치되었습니다!");
+                closeInstallModal();
+            }
+            deferredInstallPrompt = null;
+        }
+
+        function copyAppLinkForShare() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("🔗 앱 링크가 복사되었습니다! 카톡에 붙여넣어 공유하세요.");
+        }
+
+        // 초기 앱 구동
+        window.addEventListener('DOMContentLoaded', () => {
+            if (synth) synth.getVoices();
+            setupPWAAndOfflineSupport();
+            loadLocalStudyLogs();
+            state.selectedCalendarDate = getTodayIsoKey();
+            ensureTodayLog();
+            startAppUsageTimer();
+            renderDaySelector();
+            renderMainContent();
+        });
+    </script>
+</body>
+</html>
