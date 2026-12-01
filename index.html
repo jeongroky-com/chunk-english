@@ -1886,19 +1886,20 @@
             const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
             const scoreEn = (v) => {
                 const name = (v.name || '').toLowerCase();
+                const uri = (v.voiceURI || '').toLowerCase();
                 const lang = (v.lang || '').toLowerCase();
                 let score = 0;
                 if (lang === 'en-us' || lang === 'en_us') score += 45;
                 else if (lang.startsWith('en-us')) score += 40;
                 else if (lang.startsWith('en-gb') || lang.startsWith('en-au')) score += 25;
 
-                // iOS Enhanced / Premium / Siri 및 신경망 AI 음성 최우선
-                if (name.includes('premium') || name.includes('enhanced')) score += 120;
-                if (name.includes('natural') || name.includes('neural') || name.includes('online')) score += 110;
-                if (name.includes('ava') || name.includes('nicky') || name.includes('allison') || name.includes('samantha') || name.includes('aaron') || name.includes('evan')) score += 90;
-                if (name.includes('aria') || name.includes('jenny') || name.includes('guy') || name.includes('google us english')) score += 85;
-                if (name.includes('siri')) score += 80;
-                if (name.includes('espeak') || name.includes('compact')) score -= 60;
+                // iOS Siri / Enhanced / Premium 및 Edge·Chrome 신경망 AI 음성 최우선
+                if (name.includes('siri') || uri.includes('siri')) score += 130;
+                if (name.includes('premium') || uri.includes('premium') || name.includes('enhanced') || uri.includes('enhanced')) score += 125;
+                if (name.includes('natural') || name.includes('neural') || name.includes('online')) score += 120;
+                if (name.includes('ava') || name.includes('nicky') || name.includes('allison') || name.includes('samantha') || name.includes('aaron') || name.includes('evan')) score += 95;
+                if (name.includes('aria') || name.includes('jenny') || name.includes('guy') || name.includes('google us english')) score += 90;
+                if (name.includes('compact') || uri.includes('compact') || name.includes('espeak')) score -= 80;
                 return score;
             };
             if (enVoices.length > 0) {
@@ -1909,14 +1910,28 @@
             const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
             const scoreKo = (v) => {
                 const name = (v.name || '').toLowerCase();
-                let score = 10;
-                if (name.includes('natural') || name.includes('neural') || name.includes('online')) score += 120;
-                if (name.includes('premium') || name.includes('enhanced')) score += 110;
-                if (name.includes('sunhi') || name.includes('injoon')) score += 105;
-                if (name.includes('sora') || name.includes('yuna')) score += 95;
-                if (name.includes('google')) score += 90;
-                if (name.includes('samsung')) score += 85;
-                if (name.includes('compact')) score -= 30;
+                const uri = (v.voiceURI || '').toLowerCase();
+                let score = 20;
+
+                // 1) 아이폰 고품질 Siri / Premium / Enhanced 음성 최우선
+                if (name.includes('siri') || uri.includes('siri')) score += 210;
+                if (name.includes('premium') || uri.includes('premium')) score += 205;
+                if (name.includes('enhanced') || uri.includes('enhanced')) score += 195;
+
+                // 2) Edge 자체 AI 신경망 음성 (SunHi, InJoon, Hyunsu 등 Online Natural)
+                if (name.includes('natural') || name.includes('neural') || name.includes('online')) score += 200;
+                if (name.includes('sunhi') || name.includes('injoon') || name.includes('hyunsu') || name.includes('seohyeon') || name.includes('jimin') || name.includes('yujin')) score += 185;
+
+                // 3) Chrome 자체 AI 음성 (Google 한국의 / Android WaveNet network)
+                if (name.includes('google') || uri.includes('network')) score += 180;
+
+                // 4) Apple 기본 한국어 네이티브 음성 (Yuna, Sora, Jian, Minsu) & Samsung
+                if (name.includes('yuna') || name.includes('sora') || name.includes('jian') || name.includes('minsu')) score += 140;
+                if (name.includes('samsung')) score += 130;
+
+                // 구형 기계음(Heami, compact 등) 감점 처리
+                if (name.includes('heami')) score -= 90;
+                if (name.includes('compact') || uri.includes('compact') || name.includes('espeak')) score -= 120;
                 return score;
             };
             if (koVoices.length > 0) {
@@ -2066,7 +2081,7 @@
             speakEnglishChunk(text, rate, seqId, onEndCallback);
         }
 
-        // 내부 한국어 네이티브 음성 재생기 (기기의 자연스러운 한국어 네이티브 음성 우선 사용 + 빠른 배속 폴백)
+        // 내부 한국어 네이티브 음성 재생기 (아이폰 Siri·고품질 음성 / Edge·Chrome 자체 AI 음성 우선 사용)
         function speakKoreanChunk(text, rate, seqId, onEndCallback = null) {
             const cleanText = String(text || '').trim();
             if (!cleanText || seqId !== speechSeqId) {
@@ -2080,29 +2095,42 @@
                 (synth && synth.getVoices().some(v => v.lang && v.lang.toLowerCase().startsWith('ko')))
             );
 
-            // 기기 내장 한국어 네이티브 음성(Yuna/Sora/SunHi/Google 한국의 등)이 있으면 훨씬 자연스럽고 빠른 네이티브 억양으로 재생
-            if (synth && (hasKoreanVoice || navigator.onLine === false)) {
-                speakWithSystemSynth(cleanText, 'ko-KR', rate, seqId, onEndCallback);
-                return;
-            }
-
-            // 한국어 시스템 음성이 없는 환경에서만 온라인 오디오 스트리밍 빠른 배속 폴백
-            const chunks = cleanText
+            // 문장 단위로 자연스럽게 끊어 읽기 (억양 및 호흡 자연스러움 극대화)
+            const sentences = cleanText
                 .split(/(?<=[.!?])\s+/)
                 .map(s => s.trim())
                 .filter(Boolean);
 
+            if (synth && (hasKoreanVoice || navigator.onLine === false)) {
+                let sIdx = 0;
+                const speakNextSentence = () => {
+                    if (seqId !== speechSeqId) return;
+                    if (sIdx >= sentences.length) {
+                        if (onEndCallback) onEndCallback();
+                        return;
+                    }
+                    const part = sentences[sIdx++];
+                    speakWithSystemSynth(part, 'ko-KR', rate, seqId, () => {
+                        if (seqId !== speechSeqId) return;
+                        setTimeout(speakNextSentence, 90);
+                    });
+                };
+                speakNextSentence();
+                return;
+            }
+
+            // 한국어 시스템 음성이 전혀 없는 특수 환경에서만 온라인 스트리밍 1.2배속 폴백
             let chunkIdx = 0;
-            const fastAudioRate = Math.max(1.25, Math.min(1.6, rate));
+            const fallbackAudioRate = Math.max(1.1, Math.min(1.25, rate));
 
             const playNextChunk = () => {
                 if (seqId !== speechSeqId) return;
-                if (chunkIdx >= chunks.length) {
+                if (chunkIdx >= sentences.length) {
                     if (onEndCallback) onEndCallback();
                     return;
                 }
 
-                const part = chunks[chunkIdx];
+                const part = sentences[chunkIdx];
                 const koUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ko&q=${encodeURIComponent(part)}`;
                 let started = false;
 
@@ -2110,13 +2138,13 @@
                 fallbackTimer = setTimeout(() => {
                     if (!started && seqId === speechSeqId) {
                         try { ttsAudio.pause(); } catch (e) {}
-                        speakWithSystemSynth(chunks.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
+                        speakWithSystemSynth(sentences.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
                     }
                 }, 1800);
 
                 ttsAudio.onplaying = () => {
                     started = true;
-                    try { ttsAudio.playbackRate = fastAudioRate; } catch (e) {}
+                    try { ttsAudio.playbackRate = fallbackAudioRate; } catch (e) {}
                     if (fallbackTimer) {
                         clearTimeout(fallbackTimer);
                         fallbackTimer = null;
@@ -2131,36 +2159,36 @@
 
                 ttsAudio.onerror = () => {
                     if (fallbackTimer) clearTimeout(fallbackTimer);
-                    speakWithSystemSynth(chunks.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
+                    speakWithSystemSynth(sentences.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
                 };
 
-                ttsAudio.defaultPlaybackRate = fastAudioRate;
+                ttsAudio.defaultPlaybackRate = fallbackAudioRate;
                 ttsAudio.src = koUrl;
                 ttsAudio.play().catch(() => {
                     if (fallbackTimer) clearTimeout(fallbackTimer);
-                    speakWithSystemSynth(chunks.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
+                    speakWithSystemSynth(sentences.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
                 });
             };
 
             playNextChunk();
         }
 
-        function speakKoreanText(text, rate = 1.28, onEndCallback = null) {
+        function speakKoreanText(text, rate = 1.2, onEndCallback = null) {
             stopAllSpeech();
             const seqId = speechSeqId;
             speakKoreanChunk(text, rate, seqId, onEndCallback);
         }
 
-        // 중심부 1회차 전용: ① 한글 문장(한국어 네이티브) → ② 영어 문장(영어 네이티브) → ③ 내용 설명(한국어 네이티브 빠르게)
+        // 중심부 1회차 전용: ① 한글 문장(1.15배속) → ② 영어 문장(원어민) → ③ 내용 설명(1.2배속)
         function playCoreSequence(cr) {
             unlockIOSAudio();
             stopAllSpeech();
             const seqId = speechSeqId;
 
-            const koNormalRate = isIOS ? 1.22 : 1.32;
-            const koFastRate = isIOS ? 1.38 : 1.54;
+            const koMeaningRate = 1.15;
+            const koDescRate = 1.2;
 
-            speakKoreanChunk(cr.ko, koNormalRate, seqId, () => {
+            speakKoreanChunk(cr.ko, koMeaningRate, seqId, () => {
                 if (seqId !== speechSeqId) return;
                 setTimeout(() => {
                     if (seqId !== speechSeqId) return;
@@ -2168,81 +2196,11 @@
                         if (seqId !== speechSeqId) return;
                         setTimeout(() => {
                             if (seqId !== speechSeqId) return;
-                            speakKoreanChunk(cr.desc, koFastRate, seqId, null);
-                        }, 160);
+                            speakKoreanChunk(cr.desc, koDescRate, seqId, null);
+                        }, 180);
                     });
-                }, 160);
+                }, 180);
             });
-        }
-
-        // 한글 번역 및 내용 설명 읽기 (문장 단위 분할 스트리밍 + iOS 한국어 음성 폴백)
-        function speakKoreanText(text, rate = 1.0, onEndCallback = null) {
-            stopAllSpeech();
-            const seqId = speechSeqId;
-            const cleanText = String(text || '').trim();
-            if (!cleanText) {
-                if (onEndCallback) onEndCallback();
-                return;
-            }
-
-            if (navigator.onLine === false) {
-                speakWithSystemSynth(cleanText, 'ko-KR', rate, seqId, onEndCallback);
-                return;
-            }
-
-            const chunks = cleanText
-                .split(/(?<=[.!?])\s+/)
-                .map(s => s.trim())
-                .filter(Boolean);
-
-            let chunkIdx = 0;
-
-            const playNextChunk = () => {
-                if (seqId !== speechSeqId) return;
-                if (chunkIdx >= chunks.length) {
-                    if (onEndCallback) onEndCallback();
-                    return;
-                }
-
-                const part = chunks[chunkIdx];
-                const koUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ko&q=${encodeURIComponent(part)}`;
-                let started = false;
-
-                fallbackTimer = setTimeout(() => {
-                    if (!started && seqId === speechSeqId) {
-                        try { ttsAudio.pause(); } catch (e) {}
-                        speakWithSystemSynth(chunks.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
-                    }
-                }, 1800);
-
-                ttsAudio.onplaying = () => {
-                    started = true;
-                    if (fallbackTimer) {
-                        clearTimeout(fallbackTimer);
-                        fallbackTimer = null;
-                    }
-                };
-
-                ttsAudio.onended = () => {
-                    if (seqId !== speechSeqId) return;
-                    chunkIdx += 1;
-                    playNextChunk();
-                };
-
-                ttsAudio.onerror = () => {
-                    if (fallbackTimer) clearTimeout(fallbackTimer);
-                    speakWithSystemSynth(chunks.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
-                };
-
-                ttsAudio.src = koUrl;
-                ttsAudio.playbackRate = 1.05;
-                ttsAudio.play().catch(() => {
-                    if (fallbackTimer) clearTimeout(fallbackTimer);
-                    speakWithSystemSynth(chunks.slice(chunkIdx).join(' '), 'ko-KR', rate, seqId, onEndCallback);
-                });
-            };
-
-            playNextChunk();
         }
 
         function getCurrentDayData() {
@@ -2316,9 +2274,9 @@
             }
 
             if (stepToPlay === 1) {
-                // 처음 첫 번째(1회차): 한글 문장 → 영어 문장 → 내용 설명(빠르게)
+                // 처음 첫 번째(1회차): 한글 문장 → 영어 문장 → 내용 설명(1.2배속)
                 playCoreSequence(cr);
-                showToast("🎧 1회차: 한글 뜻 → 영어 발음 → 빠른 설명 순으로 읽어줍니다.");
+                showToast("🎧 1회차: 한글 뜻 → 영어 발음 → 설명(1.2배속) 순으로 읽어줍니다.");
             } else {
                 // 나머지(2~5회차): 원어민 영어 문장 읽기
                 speakText(cr.en, 0.94);
@@ -3827,7 +3785,12 @@
 
         // 초기 앱 구동
         window.addEventListener('DOMContentLoaded', () => {
-            if (synth) synth.getVoices();
+            if (synth) {
+                selectBestVoices();
+                setTimeout(selectBestVoices, 150);
+                setTimeout(selectBestVoices, 600);
+                setTimeout(selectBestVoices, 1500);
+            }
             setupPWAAndOfflineSupport();
             loadLocalStudyLogs();
             state.selectedCalendarDate = getTodayIsoKey();
