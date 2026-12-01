@@ -80,22 +80,24 @@
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button id="header-install-btn" onclick="openInstallModal()" class="text-[11px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white px-2 py-1.5 rounded-lg transition flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0">
-                    <i data-lucide="download" class="w-3 h-3"></i>
-                    <span>앱설치</span>
+                <button id="header-install-btn" onclick="openInstallModal()" title="앱 설치 매뉴얼" aria-label="앱 설치 매뉴얼" class="p-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition flex items-center justify-center shadow-2xs shrink-0">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
-                <button onclick="openReportModal()" class="text-[11px] font-extrabold bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0">
+                <button onclick="openReportModal()" class="text-[11px] font-extrabold bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-[#191919]"></i>
                     <span>공유</span>
                 </button>
-                <button onclick="openMethodModal()" class="text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 px-2 py-1.5 rounded-lg transition flex items-center gap-1 whitespace-nowrap shrink-0">
-                    <i data-lucide="book-open" class="w-3 h-3"></i>
+                <button onclick="openMethodModal()" class="text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 px-2 py-1.5 rounded-xl transition flex items-center gap-1 whitespace-nowrap shrink-0">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                     <span>학습법</span>
                 </button>
-                <div class="flex items-center gap-0.5 bg-slate-100 px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 whitespace-nowrap shrink-0">
-                    <span>🔥</span>
-                    <span id="streak-count">0</span><span>문장</span>
-                </div>
+                <button id="header-voice-btn" onclick="openVoiceModal()" title="AI 음성 선택 설정" aria-label="AI 음성 선택 설정" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-xl transition flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-rose-500 stroke-rose-700" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12c2.5-3.2 5.2-4.8 7.5-4.8 1.2 0 1.9.6 2.5 1.2.6-.6 1.3-1.2 2.5-1.2 2.3 0 5 1.6 7.5 4.8-2.3 3.8-5.8 6-10 6s-7.7-2.2-10-6z"/>
+                        <path d="M4.5 12c2.5 1.1 5 1.5 7.5 1.5s5-.4 7.5-1.5" fill="none"/>
+                    </svg>
+                    <span class="text-[11px] font-extrabold">음성</span>
+                </button>
             </div>
         </div>
 
@@ -256,6 +258,16 @@
                 </button>
             </div>
 
+            <div class="bg-[#FEE500]/25 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] font-extrabold text-slate-900">💬 설치 방법 학생에게 보내기</p>
+                    <p class="text-[10px] text-slate-600 mt-0.5">아이폰·갤럭시·PC 바탕화면 설치 매뉴얼을 카톡으로 공유합니다.</p>
+                </div>
+                <button onclick="shareInstallManual()" class="shrink-0 px-3 py-2 bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] font-extrabold rounded-xl text-[11px] shadow-2xs transition flex items-center gap-1">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i> 카톡공유
+                </button>
+            </div>
+
             <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
                 <div>
                     <p class="text-[11px] font-extrabold text-emerald-950">앱 버전: <span id="app-version-label" class="en-font">v2026.12.01</span></p>
@@ -289,6 +301,68 @@
         </div>
     </div>
 
+    <!-- AI 음성 선택 설정 모달 -->
+    <div id="voice-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-rose-500 stroke-rose-700" stroke-width="1.6">
+                            <path d="M2 12c2.5-3.2 5.2-4.8 7.5-4.8 1.2 0 1.9.6 2.5 1.2.6-.6 1.3-1.2 2.5-1.2 2.3 0 5 1.6 7.5 4.8-2.3 3.8-5.8 6-10 6s-7.7-2.2-10-6z"/>
+                            <path d="M4.5 12c2.5 1.1 5 1.5 7.5 1.5s5-.4 7.5-1.5" fill="none"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">AI 원어민 · 한국어 음성 선택</h2>
+                        <p class="text-[10px] text-slate-500 font-semibold">모든 기기·브라우저에서 원하는 고품질 AI 음성을 선택하세요</p>
+                    </div>
+                </div>
+                <button onclick="closeVoiceModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-1.5">
+                    <label for="en-voice-select" class="text-[11px] font-extrabold text-amber-950 flex items-center justify-between">
+                        <span>🇺🇸 원어민 영어 음성 선택</span>
+                        <span id="en-voice-badge" class="text-[10px] font-bold text-amber-700">AI 최적화</span>
+                    </label>
+                    <select id="en-voice-select" onchange="updateVoiceSelection('en', this.value)" class="w-full px-3 py-2.5 text-xs font-bold bg-white rounded-xl border border-amber-300 text-slate-800 focus:outline-none">
+                        <!-- JS로 동적 채움 -->
+                    </select>
+                    <button type="button" onclick="testSelectedEnglishVoice()" class="w-full py-2 mt-1 bg-amber-500 hover:bg-amber-600 text-white font-extrabold rounded-xl text-[11px] transition flex items-center justify-center gap-1">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 영어 원어민 음성 미리듣기
+                    </button>
+                </div>
+
+                <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3 space-y-1.5">
+                    <label for="ko-voice-select" class="text-[11px] font-extrabold text-sky-950 flex items-center justify-between">
+                        <span>🇰🇷 한국어 해설 음성 선택</span>
+                        <span id="ko-voice-badge" class="text-[10px] font-bold text-sky-700">AI 최적화</span>
+                    </label>
+                    <select id="ko-voice-select" onchange="updateVoiceSelection('ko', this.value)" class="w-full px-3 py-2.5 text-xs font-bold bg-white rounded-xl border border-sky-300 text-slate-800 focus:outline-none">
+                        <!-- JS로 동적 채움 -->
+                    </select>
+                    <button type="button" onclick="testSelectedKoreanVoice()" class="w-full py-2 mt-1 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl text-[11px] transition flex items-center justify-center gap-1">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 한국어 해설 음성 미리듣기
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-[10px] text-slate-600 leading-relaxed space-y-1">
+                    <p class="font-extrabold text-slate-800">💡 기기별 최고 음질 추천 팁</p>
+                    <p>• <strong>클라우드 AI 원어민 / 자동 최적화</strong>: 인터넷 연결 시 모든 폰과 PC에서 가장 자연스러운 신경망 AI 음성이 재생됩니다.</p>
+                    <p>• <strong>아이폰(Safari)</strong>: 목록에 <span class="font-bold">Ava (Premium)</span>, <span class="font-bold">Samantha (Enhanced)</span>, <span class="font-bold">Yuna (향상됨)</span>이 있다면 선택 시 오프라인에서도 최고 음질로 작동합니다.</p>
+                    <p>• <strong>PC(Edge / Chrome)</strong>: <span class="font-bold">Microsoft Aria / Jenny Online (Natural)</span> 또는 <span class="font-bold">Google US English</span>를 선택해 보세요.</p>
+                </div>
+            </div>
+
+            <button onclick="closeVoiceModal()" class="w-full py-2.5 bg-slate-900 text-white font-bold rounded-2xl text-xs">
+                설정 완료
+            </button>
+        </div>
+    </div>
+
     <!-- 토스트 알림 -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 text-center max-w-[90vw]">
     </div>
@@ -297,7 +371,7 @@
         // ==========================================
         // 1. 앱 버전 자동 체크 & PWA 오프라인 설치 / 동적 앱 아이콘 생성
         // ==========================================
-        const APP_VERSION = '2026.12.01.2';
+        const APP_VERSION = '2026.12.01.5';
         let deferredInstallPrompt = null;
         let isCheckingUpdate = false;
 
@@ -460,6 +534,46 @@
             if (modal) modal.classList.add('hidden');
         }
 
+        function buildInstallManualText() {
+            const appUrl = window.location.href.split('#')[0].split('?')[0];
+            return [
+                `📘 [청크 영어회화] 스마트폰 · PC 바탕화면 설치 안내`,
+                ``,
+                `🔗 앱 접속 링크:`,
+                `${appUrl}`,
+                ``,
+                `🍎 아이폰 · 아이패드 (Safari)`,
+                `1. 카톡에서 위 링크를 누른 뒤 우측 하단 [⋮ → Safari로 열기]를 누르세요.`,
+                `2. Safari 하단 가운데 [공유 버튼(⬆️)]을 누르세요.`,
+                `3. 아래로 내려 [홈 화면에 추가]를 누르면 바탕화면에 앱 아이콘이 생성됩니다.`,
+                ``,
+                `🤖 갤럭시 · 안드로이드폰 (Chrome)`,
+                `1. Chrome 브라우저 우측 상단 [⋮] 메뉴를 누르세요.`,
+                `2. [홈 화면에 추가] 또는 [앱 설치]를 누르면 바탕화면에 바로가기가 만들어집니다.`,
+                ``,
+                `💻 PC (Chrome · Edge)`,
+                `주소창 오른쪽 끝의 [앱 설치(모니터+화살표)] 아이콘을 누르면 PC 바탕화면에 프로그램처럼 설치됩니다.`,
+                ``,
+                `✨ 한 번 설치하면 인터넷이 없는 곳에서도 실행되며, 우측 상단 💋[음성] 버튼에서 AI 원어민 음성을 선택할 수 있습니다.`
+            ].join('\n');
+        }
+
+        async function shareInstallManual() {
+            const manualText = buildInstallManualText();
+            copyTextFallback(manualText);
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: '청크 영어회화 바탕화면 설치 안내',
+                        text: manualText
+                    });
+                    return;
+                } catch (e) {}
+            }
+            showToast('📋 앱 설치 매뉴얼과 링크가 복사되었습니다! 카카오톡에 붙여넣기 하세요.');
+        }
+
         async function triggerPWAInstall() {
             if (!deferredInstallPrompt) {
                 showToast('브라우저 메뉴의 [홈 화면에 추가]를 이용해 주세요.');
@@ -507,9 +621,12 @@
             completedDays: [],
             totalSpokenCount: 0,
             coreCounts: {},
+            coreFirstReadDone: {},
             sentenceCounts: {},
             quizResults: {},
             dailyLogs: {},
+            selectedEnVoiceMode: 'auto',
+            selectedKoVoiceMode: 'auto',
             builderStarterIdx: 0,
             builderCoreIdx: 0,
             builderModIdx: 0,
@@ -539,9 +656,12 @@
                 if (Array.isArray(saved.completedDays)) state.completedDays = saved.completedDays;
                 if (typeof saved.totalSpokenCount === 'number') state.totalSpokenCount = saved.totalSpokenCount;
                 if (saved.coreCounts) state.coreCounts = saved.coreCounts;
+                if (saved.coreFirstReadDone) state.coreFirstReadDone = saved.coreFirstReadDone;
                 if (saved.sentenceCounts) state.sentenceCounts = saved.sentenceCounts;
                 if (saved.quizResults) state.quizResults = saved.quizResults;
                 if (saved.dailyLogs) state.dailyLogs = saved.dailyLogs;
+                if (typeof saved.selectedEnVoiceMode === 'string') state.selectedEnVoiceMode = saved.selectedEnVoiceMode;
+                if (typeof saved.selectedKoVoiceMode === 'string') state.selectedKoVoiceMode = saved.selectedKoVoiceMode;
             } catch (e) {}
         }
 
@@ -553,9 +673,12 @@
                     completedDays: state.completedDays,
                     totalSpokenCount: state.totalSpokenCount,
                     coreCounts: state.coreCounts,
+                    coreFirstReadDone: state.coreFirstReadDone,
                     sentenceCounts: state.sentenceCounts,
                     quizResults: state.quizResults,
-                    dailyLogs: state.dailyLogs
+                    dailyLogs: state.dailyLogs,
+                    selectedEnVoiceMode: state.selectedEnVoiceMode,
+                    selectedKoVoiceMode: state.selectedKoVoiceMode
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
             } catch (e) {}
@@ -1726,6 +1849,7 @@
         let speechSeqId = 0;
         let fallbackTimer = null;
         let synthPrimed = false;
+        let isCoreFirstReadPlaying = false;
         const utterancePool = [];
 
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1818,7 +1942,110 @@
         }
 
         if (synth && typeof synth.onvoiceschanged !== 'undefined') {
-            synth.onvoiceschanged = selectBestVoices;
+            synth.onvoiceschanged = () => {
+                selectBestVoices();
+                populateVoiceSelectors();
+            };
+        }
+
+        function getSelectedSystemVoice(langCode) {
+            if (!synth) return null;
+            const voices = synth.getVoices() || [];
+            if (langCode.startsWith('en')) {
+                if (state.selectedEnVoiceMode && state.selectedEnVoiceMode !== 'auto' && state.selectedEnVoiceMode !== 'cloud') {
+                    const found = voices.find(v => v.voiceURI === state.selectedEnVoiceMode || v.name === state.selectedEnVoiceMode);
+                    if (found) return found;
+                }
+                return cachedBestEnVoice;
+            }
+            if (langCode.startsWith('ko')) {
+                if (state.selectedKoVoiceMode && state.selectedKoVoiceMode !== 'auto' && state.selectedKoVoiceMode !== 'cloud') {
+                    const found = voices.find(v => v.voiceURI === state.selectedKoVoiceMode || v.name === state.selectedKoVoiceMode);
+                    if (found) return found;
+                }
+                return cachedBestKoVoice;
+            }
+            return null;
+        }
+
+        function populateVoiceSelectors() {
+            const enSelect = document.getElementById('en-voice-select');
+            const koSelect = document.getElementById('ko-voice-select');
+            const enBadge = document.getElementById('en-voice-badge');
+            const koBadge = document.getElementById('ko-voice-badge');
+            if (!enSelect || !koSelect) return;
+
+            selectBestVoices();
+            const voices = synth ? (synth.getVoices() || []) : [];
+
+            const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            const enOpts = [
+                `<option value="auto">✨ 자동 AI 최적화 (클라우드 AI + 고음질 자동 선택)</option>`,
+                `<option value="cloud">☁️ 클라우드 AI 원어민 음성 (표준 미국식)</option>`
+            ];
+            enVoices.forEach(v => {
+                const label = `${v.name} (${v.lang})`;
+                enOpts.push(`<option value="${v.voiceURI.replace(/"/g, '&quot;')}">${label}</option>`);
+            });
+            enSelect.innerHTML = enOpts.join('');
+            enSelect.value = state.selectedEnVoiceMode || 'auto';
+            if (enSelect.value !== state.selectedEnVoiceMode) {
+                enSelect.value = 'auto';
+            }
+
+            const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+            const koOpts = [
+                `<option value="auto">✨ 자동 AI 최적화 (고품질 한국어 자동 선택)</option>`,
+                `<option value="cloud">☁️ 클라우드 AI 한국어 음성 (표준 여성)</option>`
+            ];
+            koVoices.forEach(v => {
+                const label = `${v.name} (${v.lang})`;
+                koOpts.push(`<option value="${v.voiceURI.replace(/"/g, '&quot;')}">${label}</option>`);
+            });
+            koSelect.innerHTML = koOpts.join('');
+            koSelect.value = state.selectedKoVoiceMode || 'auto';
+            if (koSelect.value !== state.selectedKoVoiceMode) {
+                koSelect.value = 'auto';
+            }
+
+            if (enBadge) {
+                enBadge.textContent = state.selectedEnVoiceMode === 'auto' ? '자동 AI' : (state.selectedEnVoiceMode === 'cloud' ? '클라우드 AI' : '직접 선택됨');
+            }
+            if (koBadge) {
+                koBadge.textContent = state.selectedKoVoiceMode === 'auto' ? '자동 AI' : (state.selectedKoVoiceMode === 'cloud' ? '클라우드 AI' : '직접 선택됨');
+            }
+        }
+
+        function openVoiceModal() {
+            unlockIOSAudio();
+            const modal = document.getElementById('voice-modal');
+            if (!modal) return;
+            populateVoiceSelectors();
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeVoiceModal() {
+            const modal = document.getElementById('voice-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function updateVoiceSelection(lang, val) {
+            if (lang === 'en') {
+                state.selectedEnVoiceMode = val;
+            } else {
+                state.selectedKoVoiceMode = val;
+            }
+            saveLocalStudyLogs();
+            populateVoiceSelectors();
+        }
+
+        function testSelectedEnglishVoice() {
+            speakText("I want to speak English very well every day.", 0.90);
+        }
+
+        function testSelectedKoreanVoice() {
+            speakKoreanText("안녕하세요. 선택한 한국어 음성으로 청크 뜻과 설명을 1.2배속으로 자연스럽게 읽어드립니다.", 1.2);
         }
 
         function hardResetTtsAudio() {
@@ -1832,7 +2059,11 @@
             } catch (e) {}
         }
 
-        function stopAllSpeech() {
+        function stopAllSpeech(force = false) {
+            if (isCoreFirstReadPlaying && !force) {
+                return;
+            }
+            isCoreFirstReadPlaying = false;
             speechSeqId += 1;
             if (fallbackTimer) {
                 clearTimeout(fallbackTimer);
@@ -1857,6 +2088,7 @@
                 return;
             }
             selectBestVoices();
+            const chosenVoice = getSelectedSystemVoice(langCode);
 
             const wasBusy = synth.speaking || synth.pending;
             if (wasBusy) {
@@ -1870,14 +2102,12 @@
                     utterancePool.push(utter);
                     if (utterancePool.length > 8) utterancePool.shift();
 
-                    utter.lang = langCode;
-                    if (langCode.startsWith('ko') && cachedBestKoVoice) {
-                        utter.voice = cachedBestKoVoice;
-                    } else if (langCode.startsWith('en') && cachedBestEnVoice) {
-                        utter.voice = cachedBestEnVoice;
+                    utter.lang = chosenVoice ? chosenVoice.lang : langCode;
+                    if (chosenVoice) {
+                        utter.voice = chosenVoice;
                     }
 
-                    utter.rate = isIOS && langCode.startsWith('en') ? 0.96 : rate;
+                    utter.rate = langCode.startsWith('en') ? Math.min(0.94, rate) : Math.max(1.0, Math.min(1.3, rate));
                     utter.pitch = 1.0;
                     utter.volume = 1.0;
 
@@ -1889,7 +2119,7 @@
                         if (seqId === speechSeqId && onEndCallback) onEndCallback();
                     };
 
-                    const maxWaitMs = Math.max(2600, Math.round((cleanText.length * 165) / Math.max(0.75, rate)));
+                    const maxWaitMs = Math.max(3000, Math.round((cleanText.length * 185) / Math.max(0.75, rate)));
                     const watchdog = setTimeout(finishOnce, maxWaitMs);
 
                     utter.onend = finishOnce;
@@ -1918,12 +2148,14 @@
                 try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {}
             }
 
-            if (navigator.onLine === false) {
+            const mode = state.selectedEnVoiceMode || 'auto';
+            const useSystemDirectly = (navigator.onLine === false) || (mode !== 'auto' && mode !== 'cloud');
+            if (useSystemDirectly) {
                 speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
                 return;
             }
 
-            const targetPlaybackRate = isIOS ? 1.0 : Math.max(0.88, Math.min(1.08, rate + 0.03));
+            const targetPlaybackRate = isIOS ? 1.0 : Math.max(0.88, Math.min(0.98, rate));
             const primaryUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encodeURIComponent(cleanText)}`;
             let started = false;
             let fellBackToSystem = false;
@@ -1981,9 +2213,13 @@
             }
         }
 
-        function speakText(text, rate = 0.95, onEndCallback = null) {
+        function speakText(text, rate = 0.90, onEndCallback = null) {
+            if (isCoreFirstReadPlaying) {
+                showToast('영어와 한글 설명을 끝까지 읽는 중입니다...');
+                return;
+            }
             unlockIOSAudio();
-            stopAllSpeech();
+            stopAllSpeech(false);
             const seqId = speechSeqId;
             speakEnglishChunk(text, rate, seqId, onEndCallback);
         }
@@ -2008,7 +2244,7 @@
             return result.length > 0 ? result : [clean];
         }
 
-        // 고품질 한국어 AI 음성 단일 화자 통일 재생 (중간에 화자 변경 없음, 이중 발화 없음)
+        // 고품질 한국어 AI 음성 단일 화자 통일 재생 (정상 속도 1.0배속)
         function speakKoreanChunk(text, rate, seqId, onEndCallback = null) {
             const phrases = splitKoreanPhrases(text);
             if (phrases.length === 0 || seqId !== speechSeqId) {
@@ -2020,7 +2256,9 @@
                 try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {}
             }
 
-            if (navigator.onLine === false) {
+            const mode = state.selectedKoVoiceMode || 'auto';
+            const useSystemDirectly = (navigator.onLine === false) || (mode !== 'auto' && mode !== 'cloud');
+            if (useSystemDirectly) {
                 let idx = 0;
                 const nextOffline = () => {
                     if (seqId !== speechSeqId) return;
@@ -2029,14 +2267,14 @@
                         return;
                     }
                     speakWithSystemSynth(phrases[idx++], 'ko-KR', rate, seqId, () => {
-                        setTimeout(nextOffline, 50);
+                        setTimeout(nextOffline, 60);
                     });
                 };
                 nextOffline();
                 return;
             }
 
-            const targetKoRate = isIOS ? 1.0 : Math.max(1.0, Math.min(1.22, rate));
+            const targetKoRate = Math.max(1.0, Math.min(1.3, rate));
             let pIdx = 0;
 
             const playNextPhrase = () => {
@@ -2059,7 +2297,7 @@
                         fellBack = true;
                         hardResetTtsAudio();
                         speakWithSystemSynth(phrase, 'ko-KR', rate, seqId, () => {
-                            setTimeout(playNextPhrase, 50);
+                            setTimeout(playNextPhrase, 60);
                         });
                     }
                 }, 3200);
@@ -2079,7 +2317,7 @@
 
                 ttsAudio.onended = () => {
                     if (!fellBack && seqId === speechSeqId) {
-                        setTimeout(playNextPhrase, 50);
+                        setTimeout(playNextPhrase, 60);
                     }
                 };
 
@@ -2089,7 +2327,7 @@
                     if (fallbackTimer) clearTimeout(fallbackTimer);
                     hardResetTtsAudio();
                     speakWithSystemSynth(phrase, 'ko-KR', rate, seqId, () => {
-                        setTimeout(playNextPhrase, 50);
+                        setTimeout(playNextPhrase, 60);
                     });
                 };
 
@@ -2101,7 +2339,7 @@
                         if (fallbackTimer) clearTimeout(fallbackTimer);
                         hardResetTtsAudio();
                         speakWithSystemSynth(phrase, 'ko-KR', rate, seqId, () => {
-                            setTimeout(playNextPhrase, 50);
+                            setTimeout(playNextPhrase, 60);
                         });
                     }
                 });
@@ -2110,31 +2348,38 @@
             playNextPhrase();
         }
 
-        function speakKoreanText(text, rate = 1.18, onEndCallback = null) {
+        function speakKoreanText(text, rate = 1.2, onEndCallback = null) {
+            if (isCoreFirstReadPlaying) {
+                showToast('영어와 한글 설명을 끝까지 읽는 중입니다...');
+                return;
+            }
             unlockIOSAudio();
-            stopAllSpeech();
+            stopAllSpeech(false);
             const seqId = speechSeqId;
             speakKoreanChunk(text, rate, seqId, onEndCallback);
         }
 
-        // 중심부 1회차 전용: ① 고품질 한국어 AI 화자(한글 뜻) → ② 고품질 영어 원어민(영어 표현) → ③ 동일한 고품질 한국어 AI 화자(내용 설명 전체 통일)
-        function playCoreSequence(cr) {
+        // 중심부 첫 터치 전용: 영어 먼저 읽고 이어서 한글 뜻 + 내용 설명 전체를 1.2배속으로 끝까지 읽으며 중간 터치로 끊기지 않도록 보호
+        function playCoreKoreanFullProtected(dayNum, cr) {
             unlockIOSAudio();
-            stopAllSpeech();
+            stopAllSpeech(true);
+            isCoreFirstReadPlaying = true;
             const seqId = speechSeqId;
+            const fullKoExplanation = `${cr.ko}. ${cr.desc}`;
 
-            speakKoreanChunk(cr.ko, 1.15, seqId, () => {
+            speakEnglishChunk(cr.en, 0.90, seqId, () => {
                 if (seqId !== speechSeqId) return;
                 setTimeout(() => {
                     if (seqId !== speechSeqId) return;
-                    speakEnglishChunk(cr.en, 0.95, seqId, () => {
-                        if (seqId !== speechSeqId) return;
-                        setTimeout(() => {
-                            if (seqId !== speechSeqId) return;
-                            speakKoreanChunk(cr.desc, 1.2, seqId, null);
-                        }, 180);
+                    speakKoreanChunk(fullKoExplanation, 1.2, seqId, () => {
+                        if (seqId === speechSeqId) {
+                            isCoreFirstReadPlaying = false;
+                            state.coreFirstReadDone[`${dayNum}_${cr.id}`] = true;
+                            saveLocalStudyLogs();
+                            renderMainContent();
+                        }
                     });
-                }, 180);
+                }, 120);
             });
         }
 
@@ -2212,7 +2457,7 @@
         }
 
         function selectDay(dayNum) {
-            stopAllSpeech();
+            stopAllSpeech(true);
             stopShadowLoop();
             state.currentDay = dayNum;
             state.builderStarterIdx = 0;
@@ -2233,7 +2478,7 @@
         }
 
         function switchTab(tabName) {
-            stopAllSpeech();
+            stopAllSpeech(true);
             stopShadowLoop();
             state.currentTab = tabName;
 
@@ -2251,7 +2496,16 @@
             renderMainContent();
             if (tabName === 'builder') {
                 const text = getBuilderAssembledEn();
-                speakText(text, 0.95);
+                speakText(text, 0.90);
+            }
+        }
+
+        function setTense(newTense) {
+            state.tense = newTense;
+            renderMainContent();
+            if (state.currentTab === 'builder') {
+                const text = getBuilderAssembledEn();
+                speakText(text, 0.90);
             }
         }
 
@@ -2305,40 +2559,89 @@
         }
 
         function handleCoreCardClick(coreId) {
+            if (isCoreFirstReadPlaying) {
+                showToast('영어와 한글 설명을 끝까지 읽는 중입니다...');
+                return;
+            }
+
             const dayData = getCurrentDayData();
             const cr = dayData.cores.find(c => c.id === coreId);
             if (!cr) return;
 
             const key = `${dayData.day}_${coreId}`;
             const prev = state.coreCounts[key] || 0;
+            const firstReadCompleted = Boolean(state.coreFirstReadDone[key]);
+
+            if (prev === 0 && !firstReadCompleted) {
+                state.coreCounts[key] = 1;
+                recordSpokenIncrement();
+                renderMainContent();
+                playCoreKoreanFullProtected(dayData.day, cr);
+                return;
+            }
+
             const next = Math.min(5, prev + 1);
             state.coreCounts[key] = next;
             recordSpokenIncrement();
-
-            if (prev === 0) {
-                playCoreSequence(cr);
-            } else {
-                speakText(cr.en, 0.95);
-            }
             renderMainContent();
+            speakText(cr.en, 0.90);
         }
 
         function setCoreRepeat(event, coreId, num) {
             if (event) event.stopPropagation();
+            if (isCoreFirstReadPlaying) {
+                showToast('영어와 한글 설명을 끝까지 읽는 중입니다...');
+                return;
+            }
+
             const dayData = getCurrentDayData();
             const cr = dayData.cores.find(c => c.id === coreId);
             if (!cr) return;
 
             const key = `${dayData.day}_${coreId}`;
+            const prev = state.coreCounts[key] || 0;
+            const firstReadCompleted = Boolean(state.coreFirstReadDone[key]);
+
+            if (prev === 0 && !firstReadCompleted) {
+                state.coreCounts[key] = 1;
+                recordSpokenIncrement();
+                renderMainContent();
+                playCoreKoreanFullProtected(dayData.day, cr);
+                return;
+            }
+
+            const next = Math.min(5, prev + 1);
+            state.coreCounts[key] = next;
+            recordSpokenIncrement();
+            renderMainContent();
+            speakText(cr.en, 0.90);
+        }
+
+        function setCoreRepeat(event, coreId, num) {
+            if (event) event.stopPropagation();
+            if (isCoreFirstReadPlaying) {
+                showToast('한글 번역과 설명을 끝까지 읽는 중입니다...');
+                return;
+            }
+
+            const dayData = getCurrentDayData();
+            const cr = dayData.cores.find(c => c.id === coreId);
+            if (!cr) return;
+
+            const key = `${dayData.day}_${coreId}`;
+            const firstReadCompleted = Boolean(state.coreFirstReadDone[key]);
             state.coreCounts[key] = num;
             recordSpokenIncrement();
 
-            if (num === 1) {
-                playCoreSequence(cr);
+            if (num === 1 && !firstReadCompleted) {
+                renderMainContent();
+                playCoreKoreanFullProtected(dayData.day, cr);
             } else {
-                speakText(cr.en, 0.95);
+                state.coreFirstReadDone[key] = true;
+                saveLocalStudyLogs();
+                renderMainContent();
+                speakText(cr.en, 0.90);
             }
-            renderMainContent();
         }
 
         function renderPreviewTab(dayData) {
@@ -2390,7 +2693,7 @@
                         </span>
                     </div>
                     <p class="text-[10px] text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-xl leading-snug">
-                        💡 카드를 누르면 자동 카운트! <strong>1회차</strong>는 한글 뜻→영어→설명을 읽어주고, <strong>2~5회차</strong>는 원어민 영어를 들려줍니다.
+                        💡 <strong>첫 터치</strong>는 영어 발음 후 한글 번역과 설명 전체를 끝까지 읽어주고, <strong>그 다음부터</strong>는 영어 문장만 읽어줍니다.
                     </p>
 
                     <div class="space-y-2">
@@ -2500,7 +2803,16 @@
             recordSpokenIncrement();
             renderMainContent();
             const text = getBuilderAssembledEn();
-            speakText(text, 0.95);
+            speakText(text, 0.90);
+        }
+
+        function toggleExtraWings() {
+            state.useExtraWings = !state.useExtraWings;
+            state.builderStarterIdx = 0;
+            state.builderModIdx = 0;
+            renderMainContent();
+            const text = getBuilderAssembledEn();
+            speakText(text, 0.90);
         }
 
         function toggleExtraWings() {
@@ -2639,7 +2951,19 @@
             state.showAnswer = true;
             recordSpokenIncrement();
             renderMainContent();
-            speakText(targetEn, 0.94);
+            speakText(targetEn, 0.90);
+        }
+
+        function speakCurrentDrillAndCount() {
+            const dayData = getCurrentDayData();
+            const sentences = getFiftySentencesForDay(dayData);
+            const item = sentences[state.speakingIndex] || sentences[0];
+            const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
+
+            state.showAnswer = true;
+            incrementSentenceCount(dayData.day, state.speakingIndex);
+            renderMainContent();
+            speakText(targetEn, 0.90);
         }
 
         function speakCurrentDrillAndCount() {
@@ -2661,7 +2985,7 @@
 
         function selectSpeakingSentence(newIdx) {
             stopShadowLoop();
-            stopAllSpeech();
+            stopAllSpeech(true);
             const dayData = getCurrentDayData();
             const sentences = getFiftySentencesForDay(dayData);
             state.speakingIndex = ((newIdx % sentences.length) + sentences.length) % sentences.length;
@@ -2700,7 +3024,7 @@
                 userPlaybackAudio.onended = null;
                 userPlaybackAudio.onerror = null;
             } catch (e) {}
-            stopAllSpeech();
+            stopAllSpeech(false);
         }
 
         function stopMicLevelMonitor() {
@@ -2941,7 +3265,7 @@
             const targetEn = transformSentenceByTense(item.starter, item.core, item.modifier, state.tense);
 
             if (!state.userAudioUrl) {
-                speakText(targetEn, 0.94);
+                speakText(targetEn, 0.90);
                 showToast("먼저 마이크 버튼을 눌러 내 목소리를 녹음해 보세요!");
                 return;
             }
@@ -2952,19 +3276,19 @@
             userPlaybackAudio.currentTime = 0;
             userPlaybackAudio.onended = () => {
                 updatePlaybackPhaseUI('native');
-                speakText(targetEn, 0.94, () => {
+                speakText(targetEn, 0.90, () => {
                     updatePlaybackPhaseUI('');
                 });
             };
             userPlaybackAudio.onerror = () => {
                 updatePlaybackPhaseUI('native');
-                speakText(targetEn, 0.94, () => {
+                speakText(targetEn, 0.90, () => {
                     updatePlaybackPhaseUI('');
                 });
             };
             userPlaybackAudio.play().catch(() => {
                 updatePlaybackPhaseUI('native');
-                speakText(targetEn, 0.94, () => {
+                speakText(targetEn, 0.90, () => {
                     updatePlaybackPhaseUI('');
                 });
             });
@@ -2997,12 +3321,12 @@
 
                 userPlaybackAudio.src = state.userAudioUrl;
                 userPlaybackAudio.currentTime = 0;
-                userPlaybackAudio.onended = () => {
+                    userPlaybackAudio.onended = () => {
                     if (!shadowLoopActive) return;
                     setTimeout(() => {
                         if (!shadowLoopActive) return;
                         updatePlaybackPhaseUI('native');
-                        speakText(targetEn, 0.94, () => {
+                        speakText(targetEn, 0.90, () => {
                             if (!shadowLoopActive) return;
                             updatePlaybackPhaseUI('');
                             setTimeout(runCycle, 500);
@@ -3713,7 +4037,7 @@
             if (speakTarget) {
                 const textToSpeak = speakTarget.getAttribute('data-speak-en');
                 if (textToSpeak) {
-                    speakText(textToSpeak, 0.95);
+                    speakText(textToSpeak, 0.90);
                 }
             }
         });
@@ -3721,6 +4045,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             initPWA();
             selectBestVoices();
+            populateVoiceSelectors();
             ensureTodayLog();
             startAppUsageTimer();
             updateStreakDisplay();
