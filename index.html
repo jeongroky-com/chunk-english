@@ -256,6 +256,16 @@
                 </button>
             </div>
 
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] font-extrabold text-emerald-950">앱 버전: <span id="app-version-label" class="en-font">v2026.12.01</span></p>
+                    <p class="text-[10px] text-emerald-700 mt-0.5">아이폰 홈 화면 실행 시 최신 버전을 자동 확인합니다.</p>
+                </div>
+                <button onclick="checkAppUpdate(true)" class="shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-[11px] transition">
+                    🔄 업데이트 확인
+                </button>
+            </div>
+
             <div class="space-y-2.5 text-xs text-slate-700">
                 <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1">
                     <p class="font-extrabold text-slate-900">🍎 아이폰 · 아이패드 (Safari)</p>
@@ -285,15 +295,81 @@
 
     <script>
         // ==========================================
-        // 1. PWA 오프라인 설치 & 동적 앱 아이콘 생성
+        // 1. 앱 버전 자동 체크 & PWA 오프라인 설치 / 동적 앱 아이콘 생성
         // ==========================================
+        const APP_VERSION = '2026.12.01.2';
         let deferredInstallPrompt = null;
+        let isCheckingUpdate = false;
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
             const directBox = document.getElementById('direct-install-box');
             if (directBox) directBox.classList.remove('hidden');
+        });
+
+        async function checkAppUpdate(manual = false) {
+            if (isCheckingUpdate) return;
+            if (navigator.onLine === false) {
+                if (manual) showToast('오프라인 상태입니다. 인터넷 연결 후 다시 확인해 주세요.');
+                return;
+            }
+            if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+                if (manual) showToast('현재 최신 버전입니다.');
+                return;
+            }
+
+            isCheckingUpdate = true;
+            try {
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+                const res = await fetch(`${baseUrl}?_vcheck=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+                if (!res.ok) throw new Error('FETCH_FAIL');
+                const html = await res.text();
+                const match = html.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+                const remoteVersion = match ? match[1] : null;
+
+                if (remoteVersion && remoteVersion !== APP_VERSION) {
+                    const lastReloadedVer = sessionStorage.getItem('chunk_reloaded_ver');
+                    if (!manual && lastReloadedVer === remoteVersion) {
+                        isCheckingUpdate = false;
+                        return;
+                    }
+                    sessionStorage.setItem('chunk_reloaded_ver', remoteVersion);
+                    showToast(`🔄 새 업데이트(${remoteVersion})가 확인되어 최신 버전으로 새로고침합니다...`);
+
+                    if ('caches' in window) {
+                        try {
+                            const keys = await caches.keys();
+                            await Promise.all(keys.map(k => caches.delete(k)));
+                        } catch (e) {}
+                    }
+
+                    setTimeout(() => {
+                        window.location.replace(`${baseUrl}?v=${encodeURIComponent(remoteVersion)}`);
+                    }, 900);
+                } else if (manual) {
+                    showToast(`✅ 현재 최신 버전(v${APP_VERSION})을 사용 중입니다.`);
+                }
+            } catch (e) {
+                if (manual) showToast('업데이트 확인 중 일시적인 네트워크 오류가 발생했습니다.');
+            } finally {
+                isCheckingUpdate = false;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                checkAppUpdate(false);
+            }
+        });
+
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                checkAppUpdate(false);
+            }
         });
 
         function generateAppIconDataUrl(size) {
@@ -330,6 +406,9 @@
 
         function initPWA() {
             try {
+                const verLabel = document.getElementById('app-version-label');
+                if (verLabel) verLabel.textContent = `v${APP_VERSION}`;
+
                 const icon192 = generateAppIconDataUrl(192);
                 const icon512 = generateAppIconDataUrl(512);
                 const appleIcon = document.getElementById('pwa-apple-icon');
@@ -337,11 +416,12 @@
                 if (appleIcon && icon512) appleIcon.href = icon512;
                 if (favIcon && icon192) favIcon.href = icon192;
 
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
                 const manifestObj = {
                     name: '청크 영어회화 - 매일 50문장 스피킹',
                     short_name: '청크영어회화',
                     description: '오영일 저자의 시작부-중심부-꾸밈부 3초 영어회화 스피킹 훈련 앱',
-                    start_url: window.location.href,
+                    start_url: baseUrl,
                     display: 'standalone',
                     background_color: '#f8fafc',
                     theme_color: '#f59e0b',
@@ -355,32 +435,10 @@
                 const manifestLink = document.getElementById('pwa-manifest');
                 if (manifestLink) manifestLink.href = manifestUrl;
 
-                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                    const swCode = `
-                        const CACHE_NAME = 'chunk-english-cache-v1';
-                        self.addEventListener('install', (event) => {
-                            self.skipWaiting();
-                            event.waitUntil(
-                                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.origin + self.location.pathname]).catch(() => {}))
-                            );
-                        });
-                        self.addEventListener('activate', (event) => {
-                            event.waitUntil(self.clients.claim());
-                        });
-                        self.addEventListener('fetch', (event) => {
-                            if (event.request.method !== 'GET') return;
-                            event.respondWith(
-                                fetch(event.request).then((res) => {
-                                    const clone = res.clone();
-                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-                                    return res;
-                                }).catch(() => caches.match(event.request))
-                            );
-                        });
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                if ('caches' in window && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    caches.open(`chunk-app-${APP_VERSION}`).then(cache => {
+                        cache.add(baseUrl).catch(() => {});
+                    }).catch(() => {});
                 }
             } catch (e) {}
         }
@@ -1667,6 +1725,7 @@
         let cachedBestKoVoice = null;
         let speechSeqId = 0;
         let fallbackTimer = null;
+        let synthPrimed = false;
         const utterancePool = [];
 
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1690,7 +1749,20 @@
                     if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
                 }
             } catch (e) {}
+
+            if (synth && !synthPrimed) {
+                try {
+                    synthPrimed = true;
+                    const primer = new SpeechSynthesisUtterance(' ');
+                    primer.volume = 0;
+                    primer.rate = 2;
+                    synth.speak(primer);
+                } catch (e) {}
+            }
         }
+
+        document.addEventListener('touchstart', unlockIOSAudio, { once: true, passive: true });
+        document.addEventListener('pointerdown', unlockIOSAudio, { once: true, passive: true });
 
         function selectBestVoices() {
             if (!synth) return;
@@ -1791,9 +1863,7 @@
                 try { synth.cancel(); } catch (e) {}
             }
 
-            const delayMs = isIOS ? (wasBusy ? 75 : 20) : (wasBusy ? 35 : 5);
-
-            setTimeout(() => {
+            const runUtterance = () => {
                 if (seqId !== speechSeqId) return;
                 try {
                     const utter = new SpeechSynthesisUtterance(cleanText);
@@ -1828,7 +1898,13 @@
                 } catch (e) {
                     if (seqId === speechSeqId && onEndCallback) onEndCallback();
                 }
-            }, delayMs);
+            };
+
+            if (wasBusy) {
+                setTimeout(runUtterance, isIOS ? 60 : 25);
+            } else {
+                runUtterance();
+            }
         }
 
         function speakEnglishChunk(text, rate, seqId, onEndCallback = null) {
@@ -1848,10 +1924,8 @@
             }
 
             const targetPlaybackRate = isIOS ? 1.0 : Math.max(0.88, Math.min(1.08, rate + 0.03));
-            const primaryUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleanText)}&type=2`;
-            const backupUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encodeURIComponent(cleanText)}`;
+            const primaryUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en-US&q=${encodeURIComponent(cleanText)}`;
             let started = false;
-            let triedBackup = false;
             let fellBackToSystem = false;
 
             hardResetTtsAudio();
@@ -1863,7 +1937,7 @@
                     hardResetTtsAudio();
                     speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
                 }
-            }, 3200);
+            }, 2200);
 
             ttsAudio.onplaying = () => {
                 if (fellBackToSystem || seqId !== speechSeqId) {
@@ -1886,43 +1960,25 @@
 
             ttsAudio.onerror = () => {
                 if (fellBackToSystem || seqId !== speechSeqId) return;
-                if (!triedBackup) {
-                    triedBackup = true;
-                    ttsAudio.defaultPlaybackRate = targetPlaybackRate;
-                    ttsAudio.src = backupUrl;
-                    ttsAudio.play().catch(() => {
-                        if (!fellBackToSystem && seqId === speechSeqId) {
-                            fellBackToSystem = true;
-                            if (fallbackTimer) clearTimeout(fallbackTimer);
-                            hardResetTtsAudio();
-                            speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
-                        }
-                    });
-                } else {
-                    fellBackToSystem = true;
-                    if (fallbackTimer) clearTimeout(fallbackTimer);
-                    hardResetTtsAudio();
-                    speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
-                }
+                fellBackToSystem = true;
+                if (fallbackTimer) clearTimeout(fallbackTimer);
+                hardResetTtsAudio();
+                speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
             };
 
             ttsAudio.defaultPlaybackRate = targetPlaybackRate;
             ttsAudio.src = primaryUrl;
-            ttsAudio.play().catch(() => {
-                if (!triedBackup && !fellBackToSystem && seqId === speechSeqId) {
-                    triedBackup = true;
-                    ttsAudio.defaultPlaybackRate = targetPlaybackRate;
-                    ttsAudio.src = backupUrl;
-                    ttsAudio.play().catch(() => {
-                        if (!fellBackToSystem && seqId === speechSeqId) {
-                            fellBackToSystem = true;
-                            if (fallbackTimer) clearTimeout(fallbackTimer);
-                            hardResetTtsAudio();
-                            speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
-                        }
-                    });
-                }
-            });
+            const playPromise = ttsAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    if (!fellBackToSystem && seqId === speechSeqId) {
+                        fellBackToSystem = true;
+                        if (fallbackTimer) clearTimeout(fallbackTimer);
+                        hardResetTtsAudio();
+                        speakWithSystemSynth(cleanText, 'en-US', rate, seqId, onEndCallback);
+                    }
+                });
+            }
         }
 
         function speakText(text, rate = 0.95, onEndCallback = null) {
@@ -2290,12 +2346,12 @@
 
             return `
                 <!-- Today's Expression (시작부+중심부+꾸밈부 완전한 문장) -->
-                <div onclick="speakText('${dayData.todayExpr.en.replace(/'/g, "\\'")}', 0.94)" class="cursor-pointer bg-gradient-to-br from-amber-500 to-orange-500 rounded-3xl p-4 text-white shadow-md active:scale-[0.99] transition">
+                <div data-speak-en="${dayData.todayExpr.en.replace(/"/g, '&quot;')}" class="cursor-pointer bg-gradient-to-br from-amber-500 to-orange-500 rounded-3xl p-4 text-white shadow-md active:scale-[0.98] transition select-none">
                     <div class="flex items-center justify-between mb-1.5">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full whitespace-nowrap">
                             DAY ${String(dayData.day).padStart(2, '0')} · Today's Expression
                         </span>
-                        <span class="text-[11px] font-bold flex items-center gap-1 bg-black/15 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                        <span class="text-[11px] font-bold flex items-center gap-1 bg-black/20 px-2.5 py-1 rounded-full whitespace-nowrap">
                             <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 원어민 듣기
                         </span>
                     </div>
@@ -2313,7 +2369,7 @@
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         ${dayData.starters.map(st => `
-                            <button onclick="speakText('${st.en.replace(/'/g, "\\'")}', 0.95)" class="chunk-starter px-2.5 py-2 rounded-xl text-left transition active:scale-95">
+                            <button type="button" data-speak-en="${st.en.replace(/"/g, '&quot;')}" class="chunk-starter px-2.5 py-2 rounded-xl text-left transition active:scale-95">
                                 <div class="text-xs font-extrabold en-font leading-tight">${st.en}</div>
                                 <div class="text-[10px] font-semibold opacity-85 mt-0.5 leading-tight">${st.ko}</div>
                             </button>
@@ -2362,6 +2418,9 @@
                                             }">
                                                 ${isDone ? '✓ 5회완료' : `${count}/5회`}
                                             </span>
+                                            <button type="button" data-speak-en="${cr.en.replace(/"/g, '&quot;')}" onclick="event.stopPropagation()" class="text-[10px] font-bold text-amber-800 bg-white border border-amber-200 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 hover:bg-amber-100">
+                                                <i data-lucide="volume-2" class="w-3 h-3"></i> 듣기
+                                            </button>
                                         </div>
                                     </div>
 
@@ -2396,7 +2455,7 @@
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                         ${dayData.modifiers.map(md => `
-                            <button onclick="speakText('${md.en.replace(/'/g, "\\'")}', 0.95)" class="chunk-modifier px-2.5 py-2 rounded-xl text-left transition active:scale-95">
+                            <button type="button" data-speak-en="${md.en.replace(/"/g, '&quot;')}" class="chunk-modifier px-2.5 py-2 rounded-xl text-left transition active:scale-95">
                                 <div class="text-xs font-extrabold en-font leading-tight">${md.en}</div>
                                 <div class="text-[10px] font-semibold opacity-85 mt-0.5 leading-tight">${md.ko}</div>
                             </button>
@@ -2465,7 +2524,7 @@
                 ${renderTenseBar()}
 
                 <!-- 조립 결과 카드 -->
-                <div onclick="speakText('${assembledEn.replace(/'/g, "\\'")}', 0.95)" class="cursor-pointer bg-white rounded-3xl p-4 border-2 border-amber-400 shadow-md space-y-2.5 active:scale-[0.99] transition">
+                <div data-speak-en="${assembledEn.replace(/"/g, '&quot;')}" class="cursor-pointer bg-white rounded-3xl p-4 border-2 border-amber-400 shadow-md space-y-2.5 active:scale-[0.98] transition select-none">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-extrabold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">🧩 완성된 3단 청크 문장</span>
                         <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
@@ -3282,12 +3341,20 @@
                 <div class="space-y-3">
                     ${questions.map((q, qIdx) => {
                         const chosen = state.quizAnswers[qIdx];
+                        const fullEnSentence = `${q.prefix} ${chosen || q.answer} ${q.suffix}`;
                         return `
                             <div class="bg-white rounded-3xl p-3.5 border border-slate-200/80 shadow-2xs space-y-2.5">
-                                <div class="text-xs font-extrabold text-slate-800">
-                                    <span class="text-amber-600 mr-1">${q.num}.</span> ${q.ko}
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="text-xs font-extrabold text-slate-800">
+                                        <span class="text-amber-600 mr-1">${q.num}.</span> ${q.ko}
+                                    </div>
+                                    ${state.quizSubmitted ? `
+                                        <button type="button" data-speak-en="${fullEnSentence.replace(/"/g, '&quot;')}" class="shrink-0 text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-lg flex items-center gap-0.5">
+                                            <i data-lucide="volume-2" class="w-3 h-3"></i> 듣기
+                                        </button>
+                                    ` : ''}
                                 </div>
-                                <div class="bg-slate-50 px-3 py-2 rounded-xl text-xs font-extrabold text-slate-900 en-font">
+                                <div ${state.quizSubmitted ? `data-speak-en="${fullEnSentence.replace(/"/g, '&quot;')}"` : ''} class="${state.quizSubmitted ? 'cursor-pointer' : ''} bg-slate-50 px-3 py-2 rounded-xl text-xs font-extrabold text-slate-900 en-font">
                                     ${q.prefix} <span class="inline-block min-w-[90px] border-b-2 border-amber-500 text-center text-amber-700 px-1">${chosen || '______'}</span> ${q.suffix}
                                 </div>
                                 <div class="grid grid-cols-2 gap-1.5">
@@ -3639,6 +3706,18 @@
         // ==========================================
         // 12. 앱 초기화 실행
         // ==========================================
+        // 12. 전역 영어 문장 터치 발음 위임 & 앱 초기화 실행
+        // ==========================================
+        document.addEventListener('click', (e) => {
+            const speakTarget = e.target.closest('[data-speak-en]');
+            if (speakTarget) {
+                const textToSpeak = speakTarget.getAttribute('data-speak-en');
+                if (textToSpeak) {
+                    speakText(textToSpeak, 0.95);
+                }
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             initPWA();
             selectBestVoices();
@@ -3650,6 +3729,7 @@
             if (window.lucide) {
                 lucide.createIcons();
             }
+            setTimeout(() => checkAppUpdate(false), 1200);
         });
     </script>
 </body>
