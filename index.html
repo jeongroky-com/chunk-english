@@ -71,9 +71,9 @@
                         <i data-lucide="download" class="w-3.5 h-3.5 flex-shrink-0"></i>
                         <span>앱설치</span>
                     </button>
-                    <button onclick="openReportModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] text-[11px] font-extrabold transition shadow-2xs whitespace-nowrap flex-shrink-0" title="선생님께 카톡으로 오늘 학습 일지 보내기">
+                    <button onclick="openReportModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FEE500] hover:bg-[#FDD800] text-[#191919] text-[11px] font-extrabold transition shadow-2xs whitespace-nowrap flex-shrink-0" title="선생님께 카톡으로 오늘 학습 일지 공유하기">
                         <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current flex-shrink-0"></i>
-                        <span>카톡공유</span>
+                        <span>공유</span>
                     </button>
                     <button onclick="openMethodModal()" class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition whitespace-nowrap flex-shrink-0">
                         <i data-lucide="book-open" class="w-3.5 h-3.5 flex-shrink-0"></i>
@@ -271,1047 +271,25 @@
 
     <script>
         // ==========================================
-        // 1. 교재 Day 01 ~ Day 20 핵심 청크 데이터베이스
+        // 1. 전역 상태(State) 및 로컬 학습 기록/타이머 관리
         // ==========================================
-        const CHUNK_CURRICULUM = [
-            {
-                day: 1, title: "50문장 마스터",
-                todayExpr: { en: "I brush my teeth in the morning.", ko: "난 아침에 이를 닦아." },
-                starters: [
-                    { en: "I", ko: "나 ~해" },
-                    { en: "Let's", ko: "~하자" },
-                    { en: "I will", ko: "~할 거야" },
-                    { en: "I can", ko: "~할 수 있어" },
-                    { en: "Don't", ko: "~하지 마" }
-                ],
-                cores: [
-                    { id: "001", en: "brush my teeth", base: "brush one's teeth", ko: "이를 닦다", desc: "one's 자리에 주어에 맞는 소유격(my, your, our)을 넣어 말합니다. Don't 뒤에는 brush your teeth로 바뀝니다." },
-                    { id: "002", en: "clean the room", base: "clean the room", ko: "방 청소하다", desc: "특정한 내 방이나 거실을 청소할 때 정관사 the를 붙여 clean the room 덩어리로 말합니다." },
-                    { id: "003", en: "do the laundry", base: "do the laundry", ko: "빨래하다", desc: "세탁물을 돌리고 빨래하는 집안일은 wash가 아니라 동사 do를 써서 do the laundry로 표현합니다." },
-                    { id: "004", en: "drink water", base: "drink water", ko: "물 마시다", desc: "water는 셀 수 없는 명사이므로 앞에 a나 the를 붙이지 않고 바로 drink water로 연결합니다." },
-                    { id: "005", en: "eat fruits", base: "eat fruits", ko: "과일을 먹다", desc: "여러 종류의 과일을 먹을 때는 복수형 fruits를 써서 eat fruits로 자연스럽게 표현합니다." },
-                    { id: "006", en: "get up", base: "get up", ko: "일어나다", desc: "wake up이 잠에서 눈을 뜨는 것이라면, get up은 이불을 걷고 잠자리에서 몸을 일으키는 동작입니다." },
-                    { id: "007", en: "have breakfast", base: "have breakfast", ko: "아침을 먹다", desc: "식사 이름(breakfast, lunch, dinner) 앞에는 관사(a/the)를 쓰지 않고 have breakfast로 말합니다." },
-                    { id: "008", en: "study English", base: "study English", ko: "영어 공부하다", desc: "언어 이름(English)은 항상 첫 글자를 대문자로 쓰며, 앞에 관사 없이 study English로 붙입니다." },
-                    { id: "009", en: "take a shower", base: "take a shower", ko: "샤워하다", desc: "샤워하다라는 표현은 동사 take와 관사 a를 함께 묶어 take a shower 한 덩어리로 기억하세요." },
-                    { id: "010", en: "wash my face", base: "wash one's face", ko: "세수하다", desc: "신체 부위(face) 앞에는 소유격(my/your/our)을 넣어 wash my face처럼 구체적으로 표현합니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "all day", ko: "하루 종일" },
-                    { en: "at home", ko: "집에서" },
-                    { en: "every day", ko: "매일" },
-                    { en: "in the morning", ko: "아침에" }
-                ],
-                drills: [
-                    { ko: "난 아침에 이 닦아.", en: "I brush my teeth in the morning.", s: "I", c: "brush my teeth", m: "in the morning" },
-                    { ko: "난 매일 방 청소해.", en: "I clean the room every day.", s: "I", c: "clean the room", m: "every day" },
-                    { ko: "집에서 빨래하지 마.", en: "Don't do the laundry at home.", s: "Don't", c: "do the laundry", m: "at home" },
-                    { ko: "난 아침에 물 마셔.", en: "I drink water in the morning.", s: "I", c: "drink water", m: "in the morning" },
-                    { ko: "난 매일 과일을 먹을 수 있어.", en: "I can eat fruits every day.", s: "I can", c: "eat fruits", m: "every day" },
-                    { ko: "우리 오늘 아침 먹자.", en: "Let's have breakfast today.", s: "Let's", c: "have breakfast", m: "today" },
-                    { ko: "난 하루 종일 영어 공부할 거야.", en: "I will study English all day.", s: "I will", c: "study English", m: "all day" },
-                    { ko: "난 매일 샤워해.", en: "I take a shower every day.", s: "I", c: "take a shower", m: "every day" }
-                ]
-            },
-            {
-                day: 2, title: "100문장 마스터",
-                todayExpr: { en: "I don't want to go to bed now.", ko: "지금은 자고 싶지 않아." },
-                starters: [
-                    { en: "Please", ko: "~해 주세요" },
-                    { en: "I won't", ko: "~ 안 할 거야" },
-                    { en: "I have to", ko: "~해야 해" },
-                    { en: "I want to", ko: "~하고 싶어" },
-                    { en: "I don't want to", ko: "~하고 싶지 않아" }
-                ],
-                cores: [
-                    { id: "011", en: "drink milk", base: "drink milk", ko: "우유를 마시다", desc: "우유(milk)는 액체류 불가산 명사로 관사 없이 바로 drink milk로 연결해 사용합니다." },
-                    { id: "012", en: "eat bread", base: "eat bread", ko: "빵을 먹다", desc: "영어에서 빵(bread)은 덩어리 개념이라 복수형(-s)이나 관사 a 없이 eat bread로 말합니다." },
-                    { id: "013", en: "give blood", base: "give blood", ko: "헌혈하다", desc: "피를 나누어 준다는 의미로 donate 대신 일상 회화에서는 give blood를 아주 자주 씁니다." },
-                    { id: "014", en: "go to bed", base: "go to bed", ko: "자러 가다, 자다", desc: "밤에 잠자리에 들어 본격적으로 자러 갈 때 쓰는 핵심 표현입니다. (낮잠은 go to sleep)" },
-                    { id: "015", en: "join the army", base: "join the army", ko: "입대하다", desc: "군대(the army) 조직에 구성원으로 들어간다는 뜻으로 동사 join과 함께 씁니다." },
-                    { id: "016", en: "live here", base: "live here", ko: "여기서 살다", desc: "here 자체에 '여기에'라는 장소 의미가 포함되어 있어 전치사 in 없이 바로 live here로 씁니다." },
-                    { id: "017", en: "make a donation", base: "make a donation", ko: "기부하다", desc: "기부 행위를 할 때 make a donation 덩어리로 쓰면 훨씬 자연스러운 원어민 표현이 됩니다." },
-                    { id: "018", en: "move out", base: "move out", ko: "이사 가다", desc: "살던 집에서 짐을 빼서 다른 곳으로 이사 나갈 때 쓰는 구동사입니다. (반대: move in)" },
-                    { id: "019", en: "see a dentist", base: "see a dentist", ko: "치과 진찰을 받다", desc: "병원에 진찰받으러 갈 때는 go to hospital보다 see a dentist/doctor를 훨씬 많이 씁니다." },
-                    { id: "020", en: "tell the truth", base: "tell the truth", ko: "진실을 말하다", desc: "거짓말하지 않고 사실을 말할 때 정관사 the를 꼭 붙여 tell the truth로 말합니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "by myself", ko: "혼자, 직접" },
-                    { en: "anymore", ko: "더 이상" },
-                    { en: "during the week", ko: "주중에" }
-                ],
-                drills: [
-                    { ko: "난 더 이상 우유 안 마실 거야.", en: "I won't drink milk anymore.", s: "I won't", c: "drink milk", m: "anymore" },
-                    { ko: "오늘은 빵 먹고 싶어.", en: "I want to eat bread today.", s: "I want to", c: "eat bread", m: "today" },
-                    { ko: "지금은 자고 싶지 않아.", en: "I don't want to go to bed now.", s: "I don't want to", c: "go to bed", m: "now" },
-                    { ko: "나 오늘 입대해야 해.", en: "I have to join the army today.", s: "I have to", c: "join the army", m: "today" },
-                    { ko: "나 혼자 여기서 살아야 해.", en: "I have to live here by myself.", s: "I have to", c: "live here", m: "by myself" },
-                    { ko: "주중에 이사 가고 싶어.", en: "I want to move out during the week.", s: "I want to", c: "move out", m: "during the week" },
-                    { ko: "오늘 치과 진찰 받고 싶어.", en: "I want to see a dentist today.", s: "I want to", c: "see a dentist", m: "today" },
-                    { ko: "이제 솔직하게 말하세요.", en: "Please tell the truth now.", s: "Please", c: "tell the truth", m: "now" }
-                ]
-            },
-            {
-                day: 3, title: "150문장 마스터",
-                todayExpr: { en: "Can I surf the internet for a while?", ko: "잠깐 인터넷 서핑 해도 돼?" },
-                starters: [
-                    { en: "I don't", ko: "~ 안 해" },
-                    { en: "I used to", ko: "전에는 ~했었는데" },
-                    { en: "It's time to", ko: "~할 시간이야" },
-                    { en: "Can I", ko: "나 ~해도 돼?" },
-                    { en: "Can you", ko: "너 ~할 수 있어?" }
-                ],
-                cores: [
-                    { id: "021", en: "drink juice", base: "drink juice", ko: "주스를 마시다", desc: "주스 역시 액체류이므로 관사 없이 drink juice로 바로 연결해서 말합니다." },
-                    { id: "022", en: "eat meat", base: "eat meat", ko: "고기를 먹다", desc: "고기류 전체를 통칭할 때는 셀 수 없는 명사로 취급하여 eat meat로 표현합니다." },
-                    { id: "023", en: "iron a shirt", base: "iron a shirt", ko: "셔츠를 다리다", desc: "iron은 명사로 '다리미', 동사로 '다리미질하다'라는 뜻으로 셔츠 한 벌을 다릴 때 씁니다." },
-                    { id: "024", en: "live alone", base: "live alone", ko: "혼자 살다", desc: "다른 가족이나 룸메이트 없이 홀로 자취하며 살 때 live alone을 사용합니다." },
-                    { id: "025", en: "put on socks", base: "put on socks", ko: "양말을 신다", desc: "옷·신발·양말을 몸에 착용하는 동작은 put on을 쓰며, 양말은 한 켤레(짝)이므로 socks로 씁니다." },
-                    { id: "026", en: "surf the internet", base: "surf the internet", ko: "인터넷 서핑을 하다", desc: "정보의 바다에서 파도타기(surf)하듯 웹사이트를 둘러볼 때 쓰는 원어민 필수 표현입니다." },
-                    { id: "027", en: "take a bus", base: "take a bus", ko: "버스를 타다", desc: "대중교통을 이용할 때는 ride보다 동사 take를 써서 take a bus로 표현하는 것이 자연스럽습니다." },
-                    { id: "028", en: "show your hobbies", base: "show one's hobbies", ko: "취미를 보여 주다", desc: "상대방이나 내 취미들을 보여줄 때 소유격과 함께 show my/your hobbies로 활용합니다." },
-                    { id: "029", en: "use a hair dryer", base: "use a hair dryer", ko: "헤어드라이기를 쓰다", desc: "일상 가전제품을 사용할 때 동사 use와 함께 use a hair dryer 덩어리로 말합니다." },
-                    { id: "030", en: "wash my hands", base: "wash one's hands", ko: "손을 씻다", desc: "양손을 씻는 경우가 대부분이므로 복수형 hands에 소유격을 붙여 wash my hands로 씁니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "here", ko: "여기" },
-                    { en: "today", ko: "오늘" },
-                    { en: "at home", ko: "집에서" },
-                    { en: "for a while", ko: "잠깐, 한동안" }
-                ],
-                drills: [
-                    { ko: "나 오늘 고기 먹어도 돼?", en: "Can I eat meat today?", s: "Can I", c: "eat meat", m: "today" },
-                    { ko: "난 집에서 셔츠 안 다려.", en: "I don't iron a shirt at home.", s: "I don't", c: "iron a shirt", m: "at home" },
-                    { ko: "이제 혼자 살 때야.", en: "It's time to live alone now.", s: "It's time to", c: "live alone", m: "now" },
-                    { ko: "잠깐 인터넷 서핑 해도 돼?", en: "Can I surf the internet for a while?", s: "Can I", c: "surf the internet", m: "for a while" },
-                    { ko: "전에는 여기서 버스를 탔었는데.", en: "I used to take a bus here.", s: "I used to", c: "take a bus", m: "here" },
-                    { ko: "지금 네 취미를 보여 줄 수 있어?", en: "Can you show your hobbies now?", s: "Can you", c: "show your hobbies", m: "now" },
-                    { ko: "나 잠깐 헤어드라이기 써도 돼?", en: "Can I use a hair dryer for a while?", s: "Can I", c: "use a hair dryer", m: "for a while" },
-                    { ko: "이제 우리 손 씻을 시간이야.", en: "It's time to wash our hands now.", s: "It's time to", c: "wash our hands", m: "now" }
-                ]
-            },
-            {
-                day: 4, title: "200문장 마스터",
-                todayExpr: { en: "Do I have to keep a diary every day?", ko: "매일 일기 써야 해?" },
-                starters: [
-                    { en: "Will you", ko: "너 ~할 거야?" },
-                    { en: "Do I have to", ko: "내가 ~해야 해?" },
-                    { en: "Why don't you", ko: "~하지 그래?" },
-                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
-                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
-                ],
-                cores: [
-                    { id: "031", en: "close the window", base: "close the window", ko: "창문을 닫다", desc: "열려 있는 창문을 닫을 때 close the window를 쓰며, 반대로 열 때는 open the window입니다." },
-                    { id: "032", en: "cook dinner", base: "cook dinner", ko: "저녁을 요리하다", desc: "직접 재료를 손질해 저녁 식사를 만들 때 cook dinner라고 하며 관사는 붙이지 않습니다." },
-                    { id: "033", en: "eat fried eggs", base: "eat fried eggs", ko: "계란 프라이를 먹다", desc: "기름에 부친 계란 프라이는 fried eggs로 표현하며 보통 복수형으로 자주 말합니다." },
-                    { id: "034", en: "get home late", base: "get home late", ko: "(집에) 늦게 들어가다", desc: "get home은 '집에 도착하다'라는 뜻의 부사 home이 결합해 전치사 to 없이 바로 씁니다." },
-                    { id: "035", en: "go out", base: "go out", ko: "(밖에) 나가다", desc: "집이나 실내에 있다가 바람을 쐬거나 약속 때문에 외출할 때 쓰는 아주 유용한 구동사입니다." },
-                    { id: "036", en: "keep a diary", base: "keep a diary", ko: "일기를 쓰다", desc: "write a diary보다 매일 꾸준히 기록을 유지한다는 뉘앙스의 keep a diary를 원어민이 선호합니다." },
-                    { id: "037", en: "listen to the radio", base: "listen to the radio", ko: "라디오를 듣다", desc: "귀를 기울여 들을 때는 전치사 to를 꼭 붙여서 listen to the radio 한 덩어리로 외웁니다." },
-                    { id: "038", en: "go bowling", base: "go bowling", ko: "볼링을 치다", desc: "스포츠·레저 활동을 하러 갈 때는 'go + -ing' 형태로 go bowling, go fishing처럼 씁니다." },
-                    { id: "039", en: "set the alarm clock", base: "set the alarm clock", ko: "알람을 맞추다", desc: "시계나 스마트폰의 알람 시간을 설정할 때 동사 set을 사용해 set the alarm clock이라 합니다." },
-                    { id: "040", en: "wash the dishes", base: "wash the dishes", ko: "설거지하다", desc: "식사 후 여러 개의 그릇을 닦는 것이므로 복수형 dishes를 써서 wash the dishes로 말합니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "tonight", ko: "오늘 밤" },
-                    { en: "at home", ko: "집에서" },
-                    { en: "every day", ko: "매일" }
-                ],
-                drills: [
-                    { ko: "얼마나 자주 집에서 저녁 요리해?", en: "How often do you cook dinner at home?", s: "How often do you", c: "cook dinner", m: "at home" },
-                    { ko: "너 지금 계란 프라이 먹고 싶어?", en: "Do you want to eat fried eggs now?", s: "Do you want to", c: "eat fried eggs", m: "now" },
-                    { ko: "오늘 밤에 밖에 나갈 거야?", en: "Will you go out tonight?", s: "Will you", c: "go out", m: "tonight" },
-                    { ko: "매일 일기 써야 해?", en: "Do I have to keep a diary every day?", s: "Do I have to", c: "keep a diary", m: "every day" },
-                    { ko: "오늘 밤에 라디오 들을 거야?", en: "Will you listen to the radio tonight?", s: "Will you", c: "listen to the radio", m: "tonight" },
-                    { ko: "너 오늘 볼링 치고 싶어?", en: "Do you want to go bowling today?", s: "Do you want to", c: "go bowling", m: "today" },
-                    { ko: "지금 알람 맞추지 그래?", en: "Why don't you set the alarm clock now?", s: "Why don't you", c: "set the alarm clock", m: "now" },
-                    { ko: "얼마나 자주 집에서 설거지해?", en: "How often do you wash the dishes at home?", s: "How often do you", c: "wash the dishes", m: "at home" }
-                ]
-            },
-            {
-                day: 5, title: "250문장 마스터",
-                todayExpr: { en: "Did you shop online today?", ko: "오늘 온라인 쇼핑 했어?" },
-                starters: [
-                    { en: "Did you", ko: "너 ~했어?" },
-                    { en: "I didn't", ko: "나 ~ 안 했어" },
-                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
-                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
-                    { en: "I", ko: "나 ~(과거형) 했어" }
-                ],
-                cores: [
-                    { id: "041", en: "bring an umbrella", base: "bring an umbrella", ko: "우산을 가져오다", desc: "umbrella는 모음(u) 발음으로 시작하므로 부정관사 a 대신 an을 붙여 bring an umbrella로 씁니다." },
-                    { id: "042", en: "chew gum", base: "chew gum", ko: "껌을 씹다", desc: "껌을 질겅질겅 씹을 때는 동사 chew를 사용하며 관사 없이 chew gum으로 말합니다." },
-                    { id: "043", en: "cut my nails", base: "cut one's nails", ko: "손톱을 깎다", desc: "열 손가락의 손톱을 깎는 것이므로 복수형 nails 앞에 소유격을 넣어 cut my/your nails로 씁니다." },
-                    { id: "044", en: "download the app", base: "download the app", ko: "앱을 다운 받다", desc: "스마트폰 애플리케이션(application)을 줄여 app이라 하며, 특정 앱을 내려받을 때 씁니다." },
-                    { id: "045", en: "eat fresh vegetables", base: "eat fresh vegetables", ko: "신선한 채소를 먹다", desc: "채소 종류는 보통 복수형 vegetables로 쓰며, 앞에 형용사 fresh를 붙여 풍부하게 표현합니다." },
-                    { id: "046", en: "read webtoons", base: "read webtoons", ko: "웹툰을 보다", desc: "만화나 웹툰은 글과 그림을 읽는 개념이므로 watch나 see가 아닌 동사 read를 씁니다." },
-                    { id: "047", en: "separate the garbage", base: "separate the garbage", ko: "쓰레기 분리수거를 하다", desc: "separate는 '분리하다'라는 동사로, 재활용 쓰레기를 나누어 버릴 때 쓰는 생활 필수 표현입니다." },
-                    { id: "048", en: "shop online", base: "shop online", ko: "온라인 쇼핑을 하다", desc: "shop 자체가 '쇼핑하다'라는 동사로 쓰이며, online은 부사이므로 전치사 없이 바로 연결합니다." },
-                    { id: "049", en: "study Japanese", base: "study Japanese", ko: "일본어를 공부하다", desc: "국가 및 언어 이름인 Japanese는 항상 첫 글자를 대문자로 표기합니다." },
-                    { id: "050", en: "wash cups", base: "wash cups", ko: "컵을 닦다", desc: "여러 개의 컵을 씻을 때 복수형 cups를 붙여 wash cups로 간단하게 말할 수 있습니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "at home", ko: "집에서" },
-                    { en: "yesterday", ko: "어제" },
-                    { en: "this morning", ko: "오늘 아침" },
-                    { en: "over and over", ko: "반복해서, 계속해서" }
-                ],
-                drills: [
-                    { ko: "너 오늘 우산 가져왔어?", en: "Did you bring an umbrella today?", s: "Did you", c: "bring an umbrella", m: "today" },
-                    { ko: "나 오늘 껌 안 씹었어.", en: "I didn't chew gum today.", s: "I didn't", c: "chew gum", m: "today" },
-                    { ko: "내가 어제 손톱 깎으라고 말했잖아.", en: "I told you to cut your nails yesterday.", s: "I told you to", c: "cut your nails", m: "yesterday" },
-                    { ko: "계속해서 앱을 다운 받을 수가 없었어.", en: "I couldn't download the app over and over.", s: "I couldn't", c: "download the app", m: "over and over" },
-                    { ko: "어제 웹툰 안 봤어.", en: "I didn't read webtoons yesterday.", s: "I didn't", c: "read webtoons", m: "yesterday" },
-                    { ko: "오늘 아침에 분리수거 했어?", en: "Did you separate the garbage this morning?", s: "Did you", c: "separate the garbage", m: "this morning" },
-                    { ko: "나 집에서 일본어 공부했어.", en: "I studied Japanese at home.", s: "I", c: "studied Japanese", m: "at home" },
-                    { ko: "오늘 온라인 쇼핑 했어?", en: "Did you shop online today?", s: "Did you", c: "shop online", m: "today" }
-                ]
-            },
-            {
-                day: 6, title: "300문장 마스터",
-                todayExpr: { en: "Let's eat out tonight.", ko: "우리 오늘 밤에 외식하자." },
-                starters: [
-                    { en: "I", ko: "나 ~해" },
-                    { en: "Let's", ko: "~하자" },
-                    { en: "I will", ko: "~할 거야" },
-                    { en: "I can", ko: "~할 수 있어" },
-                    { en: "Don't", ko: "~하지 마" }
-                ],
-                cores: [
-                    { id: "051", en: "buy a lottery ticket", base: "buy a lottery ticket", ko: "복권을 사다", desc: "복권 한 장을 살 때 a lottery ticket을 쓰며, 복권을 구매하다라는 일상 표현입니다." },
-                    { id: "052", en: "clean the bathroom", base: "clean the bathroom", ko: "화장실을 청소하다", desc: "집 안의 욕실·화장실을 청소할 때 clean the bathroom이라고 표현합니다." },
-                    { id: "053", en: "drink soda", base: "drink soda", ko: "탄산음료를 마시다", desc: "콜라나 사이다 같은 탄산음료 전체를 미국 영어에서는 주로 soda라고 부릅니다." },
-                    { id: "054", en: "eat out", base: "eat out", ko: "외식하다", desc: "집에서 밥을 해 먹지 않고 밖(out)에 나가서 식당에서 사 먹을 때 쓰는 가장 대표적인 표현입니다." },
-                    { id: "055", en: "live in an apartment", base: "live in an apartment", ko: "아파트에 살다", desc: "apartment는 모음 a로 시작하므로 관사 an과 전치사 in을 묶어 live in an apartment로 말합니다." },
-                    { id: "056", en: "go to the buffet", base: "go to the buffet", ko: "뷔페에 가다", desc: "철자 끝의 t는 묵음으로 발음하지 않고 [버페이]처럼 부드럽게 발음합니다." },
-                    { id: "057", en: "have a late night snack", base: "have a late night snack", ko: "야식을 먹다", desc: "밤늦게 먹는 간단한 식사나 간식을 late night snack이라 하며 동사 have와 잘 어울립니다." },
-                    { id: "058", en: "order food", base: "order food", ko: "음식을 주문하다", desc: "식당에서 메뉴를 시키거나 배달 음식을 주문할 때 모두 order food로 간결하게 말합니다." },
-                    { id: "059", en: "play pool", base: "play pool", ko: "포켓볼을 치다", desc: "구멍이 6개 뚫린 당구(포켓볼)를 칠 때는 관사 없이 play pool이라고 표현합니다." },
-                    { id: "060", en: "wash my car", base: "wash one's car", ko: "세차하다", desc: "내 차를 닦을 때는 wash my car, 상대방 차를 세차하지 말라고 할 때는 wash your car로 바꿉니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "tonight", ko: "오늘 밤" },
-                    { en: "every day", ko: "매일" },
-                    { en: "if you want", ko: "네가 원한다면" },
-                    { en: "this weekend", ko: "이번 주말" }
-                ],
-                drills: [
-                    { ko: "매일 복권 사지 마.", en: "Don't buy a lottery ticket every day.", s: "Don't", c: "buy a lottery ticket", m: "every day" },
-                    { ko: "네가 원한다면 내가 화장실 청소할게.", en: "I will clean the bathroom if you want.", s: "I will", c: "clean the bathroom", m: "if you want" },
-                    { ko: "우리 오늘 밤에 외식하자.", en: "Let's eat out tonight.", s: "Let's", c: "eat out", m: "tonight" },
-                    { ko: "우리 이번 주말에 뷔페 가자.", en: "Let's go to the buffet this weekend.", s: "Let's", c: "go to the buffet", m: "this weekend" },
-                    { ko: "오늘 밤에 야식 먹지 마.", en: "Don't have a late night snack tonight.", s: "Don't", c: "have a late night snack", m: "tonight" },
-                    { ko: "네가 원한다면 내가 음식 주문할게.", en: "I will order food if you want.", s: "I will", c: "order food", m: "if you want" },
-                    { ko: "지금 포켓볼 치자.", en: "Let's play pool now.", s: "Let's", c: "play pool", m: "now" },
-                    { ko: "난 매일 세차할 수 있어.", en: "I can wash my car every day.", s: "I can", c: "wash my car", m: "every day" }
-                ]
-            },
-            {
-                day: 7, title: "350문장 마스터",
-                todayExpr: { en: "I want to go on a date with you.", ko: "너랑 데이트하고 싶어." },
-                starters: [
-                    { en: "Please", ko: "~해 주세요" },
-                    { en: "I won't", ko: "~ 안 할 거야" },
-                    { en: "I have to", ko: "~해야 해" },
-                    { en: "I want to", ko: "~하고 싶어" },
-                    { en: "I don't want to", ko: "~하고 싶지 않아" }
-                ],
-                cores: [
-                    { id: "061", en: "buy a movie ticket", base: "buy a movie ticket", ko: "영화표를 사다", desc: "극장에서 영화 티켓 한 장을 예매하거나 구매할 때 buy a movie ticket으로 말합니다." },
-                    { id: "062", en: "eat popcorn", base: "eat popcorn", ko: "팝콘을 먹다", desc: "popcorn은 셀 수 없는 명사로 취급하므로 관사 없이 eat popcorn으로 바로 연결합니다." },
-                    { id: "063", en: "fall in love", base: "fall in love", ko: "사랑에 빠지다", desc: "감정이나 사랑에 푹 빠져드는 순간을 동사 fall(떨어지다)을 써서 fall in love로 표현합니다." },
-                    { id: "064", en: "go on a date", base: "go on a date", ko: "데이트하다", desc: "연인과 데이트하러 나갈 때 전치사 on과 관사 a를 꼭 넣어서 go on a date로 기억하세요." },
-                    { id: "065", en: "keep in shape", base: "keep in shape", ko: "몸매를 유지하다", desc: "운동과 식단으로 좋은 체형(shape)을 계속 유지한다는 원어민 회화 단골 숙어입니다." },
-                    { id: "066", en: "put on perfume", base: "put on perfume", ko: "향수를 뿌리다", desc: "향수를 몸에 입힌다는 느낌으로 spray 대신 put on perfume을 아주 자연스럽게 씁니다." },
-                    { id: "067", en: "see a movie", base: "see a movie", ko: "영화를 보다", desc: "극장에 가서 영화를 감상할 때는 watch보다 see a movie를 훨씬 자주 사용합니다." },
-                    { id: "068", en: "send a text message", base: "send a text message", ko: "문자를 보내다", desc: "휴대폰으로 문자 메시지를 전송할 때 send a text message(줄여서 text)라고 합니다." },
-                    { id: "069", en: "show off", base: "show off", ko: "자랑하다", desc: "남들 앞에서 자기 물건이나 능력을 뽐내고 자랑할 때 쓰는 2단어 구동사입니다." },
-                    { id: "070", en: "talk on the phone", base: "talk on the phone", ko: "(전화) 통화하다", desc: "전화기를 통해 대화할 때는 전치사 on을 사용해 talk on the phone 덩어리로 말합니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "with you", ko: "너와" },
-                    { en: "every day", ko: "매일" },
-                    { en: "sometimes", ko: "가끔" }
-                ],
-                drills: [
-                    { ko: "나 오늘 영화표 사야 해.", en: "I have to buy a movie ticket today.", s: "I have to", c: "buy a movie ticket", m: "today" },
-                    { ko: "나 지금 팝콘 안 먹을 거야.", en: "I won't eat popcorn now.", s: "I won't", c: "eat popcorn", m: "now" },
-                    { ko: "너랑 데이트하고 싶어.", en: "I want to go on a date with you.", s: "I want to", c: "go on a date", m: "with you" },
-                    { ko: "너랑 영화 보고 싶어.", en: "I want to see a movie with you.", s: "I want to", c: "see a movie", m: "with you" },
-                    { ko: "가끔 문자 보내세요.", en: "Please send a text message sometimes.", s: "Please", c: "send a text message", m: "sometimes" },
-                    { ko: "오늘은 향수 뿌리고 싶지 않아.", en: "I don't want to put on perfume today.", s: "I don't want to", c: "put on perfume", m: "today" },
-                    { ko: "나 오늘 자랑하고 싶어.", en: "I want to show off today.", s: "I want to", c: "show off", m: "today" },
-                    { ko: "지금은 통화하고 싶지 않아.", en: "I don't want to talk on the phone now.", s: "I don't want to", c: "talk on the phone", m: "now" }
-                ]
-            },
-            {
-                day: 8, title: "400문장 마스터",
-                todayExpr: { en: "I don't do volunteer work these days.", ko: "요즘은 자원 봉사 안 해." },
-                starters: [
-                    { en: "I don't", ko: "~ 안 해" },
-                    { en: "I used to", ko: "전에는 ~했었는데" },
-                    { en: "It's time to", ko: "~할 시간이야" },
-                    { en: "Can I", ko: "나 ~해도 돼?" },
-                    { en: "Can you", ko: "너 ~할 수 있어?" }
-                ],
-                cores: [
-                    { id: "071", en: "change my hairstyle", base: "change one's hairstyle", ko: "헤어스타일을 바꾸다", desc: "머리 모양에 변화를 줄 때 소유격과 함께 change my/your hairstyle로 말합니다." },
-                    { id: "072", en: "do volunteer work", base: "do volunteer work", ko: "자원 봉사 하다", desc: "volunteer work는 셀 수 없는 명사로 관사 a 없이 do volunteer work로 연결합니다." },
-                    { id: "073", en: "eat like a horse", base: "eat like a horse", ko: "엄청나게 많이 먹다", desc: "한국어로는 '돼지처럼 먹다'라고 하지만 영어권에서는 '말(horse)처럼 먹다'라고 비유합니다." },
-                    { id: "074", en: "get a haircut", base: "get a haircut", ko: "머리를 자르다", desc: "내가 직접 가위로 자르는 게 아니라 미용실에서 커트를 받을 때 get a haircut을 씁니다." },
-                    { id: "075", en: "go to church", base: "go to church", ko: "교회에 가다", desc: "예배를 보러 본래 목적으로 교회에 갈 때는 church 앞에 관사 the를 붙이지 않습니다." },
-                    { id: "076", en: "make pocket money", base: "make pocket money", ko: "용돈을 벌다", desc: "주머니에 넣을 소소한 용돈을 알바 등으로 벌 때 make pocket money라고 표현합니다." },
-                    { id: "077", en: "meet my friends", base: "meet one's friends", ko: "친구들을 만나다", desc: "여러 친구들을 만날 때는 복수형 friends 앞에 소유격(my/your)을 붙여 말합니다." },
-                    { id: "078", en: "pray for you", base: "pray for someone", ko: "기도하다", desc: "누군가를 위해 기도할 때는 전치사 for와 목적격(you, him, her, them, me)을 함께 씁니다." },
-                    { id: "079", en: "study the Bible", base: "study the Bible", ko: "성경을 공부하다", desc: "성경책(the Bible)은 유일한 경전이므로 정관사 the와 대문자 B를 함께 씁니다." },
-                    { id: "080", en: "watch American TV series", base: "watch American TV series", ko: "미드를 보다", desc: "미국 드라마 시리즈를 영어에서는 American TV series(또는 shows)라고 부릅니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "these days", ko: "요즘" },
-                    { en: "for a while", ko: "잠깐, 한동안" },
-                    { en: "in downtown", ko: "시내에" }
-                ],
-                drills: [
-                    { ko: "나 오늘 헤어스타일 바꿔도 돼?", en: "Can I change my hairstyle today?", s: "Can I", c: "change my hairstyle", m: "today" },
-                    { ko: "요즘은 자원 봉사 안 해.", en: "I don't do volunteer work these days.", s: "I don't", c: "do volunteer work", m: "these days" },
-                    { ko: "전에는 시내에서 머리 잘랐었는데.", en: "I used to get a haircut in downtown.", s: "I used to", c: "get a haircut", m: "in downtown" },
-                    { ko: "요즘은 교회 안 다녀.", en: "I don't go to church these days.", s: "I don't", c: "go to church", m: "these days" },
-                    { ko: "이제 용돈 벌 때야.", en: "It's time to make pocket money now.", s: "It's time to", c: "make pocket money", m: "now" },
-                    { ko: "잠깐 친구들 좀 만나도 돼?", en: "Can I meet my friends for a while?", s: "Can I", c: "meet my friends", m: "for a while" },
-                    { ko: "너 오늘 성경 공부할 수 있어?", en: "Can you study the Bible today?", s: "Can you", c: "study the Bible", m: "today" },
-                    { ko: "이제 미드 볼 시간이야.", en: "It's time to watch American TV series now.", s: "It's time to", c: "watch American TV series", m: "now" }
-                ]
-            },
-            {
-                day: 9, title: "450문장 마스터",
-                todayExpr: { en: "Do I have to see a doctor tomorrow?", ko: "나 내일 진찰 받아야 해?" },
-                starters: [
-                    { en: "Will you", ko: "너 ~할 거야?" },
-                    { en: "Do I have to", ko: "내가 ~해야 해?" },
-                    { en: "Why don't you", ko: "~하지 그래?" },
-                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
-                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
-                ],
-                cores: [
-                    { id: "081", en: "bring your laptop", base: "bring one's laptop", ko: "노트북을 가져오다", desc: "무릎 위에 올려놓고 쓰는 휴대용 노트북 컴퓨터는 영어로 laptop이라 부릅니다." },
-                    { id: "082", en: "change your cell phone", base: "change one's cell phone", ko: "핸드폰을 바꾸다", desc: "새 휴대폰으로 기기를 교체할 때 소유격과 함께 change my/your cell phone으로 말합니다." },
-                    { id: "083", en: "eat instant noodles", base: "eat instant noodles", ko: "라면을 먹다", desc: "즉석 면 요리인 라면은 영어권에서 instant noodles(또는 ramen)라고 표현합니다." },
-                    { id: "084", en: "go shopping", base: "go shopping", ko: "쇼핑하다", desc: "물건을 사러 쇼핑하러 갈 때 'go + -ing' 덩어리인 go shopping을 사용합니다." },
-                    { id: "085", en: "play the piano", base: "play the piano", ko: "피아노를 치다", desc: "악기를 연주할 때는 악기 이름 앞에 정관사 the를 꼭 붙여서 play the piano로 말합니다." },
-                    { id: "086", en: "read a novel", base: "read a novel", ko: "소설을 읽다", desc: "소설책 한 권을 읽을 때 부정관사 a를 넣어 read a novel이라고 표현합니다." },
-                    { id: "087", en: "see a doctor", base: "see a doctor", ko: "진찰을 받다", desc: "몸이 아파서 병원 의사 선생님께 진료를 받을 때 쓰는 가장 자연스러운 표현입니다." },
-                    { id: "088", en: "send flowers", base: "send flowers", ko: "꽃을 보내다", desc: "꽃다발처럼 여러 송이의 꽃을 선물로 보낼 때 복수형 flowers를 써서 send flowers라 합니다." },
-                    { id: "089", en: "study Chinese", base: "study Chinese", ko: "중국어를 공부하다", desc: "언어 이름인 Chinese는 첫 글자를 대문자로 쓰고 관사 없이 바로 동사 뒤에 붙입니다." },
-                    { id: "090", en: "wash your hair", base: "wash one's hair", ko: "머리를 감다", desc: "머리카락 전체를 덩어리로 보므로 복수형(hairs)이 아닌 단수형 hair로 wash my/your hair라 합니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "at home", ko: "집에서" },
-                    { en: "tomorrow", ko: "내일" },
-                    { en: "with friends", ko: "친구들과" }
-                ],
-                drills: [
-                    { ko: "너 오늘 노트북 가져올 거야?", en: "Will you bring your laptop today?", s: "Will you", c: "bring your laptop", m: "today" },
-                    { ko: "오늘 핸드폰 바꾸지 그래?", en: "Why don't you change your cell phone today?", s: "Why don't you", c: "change your cell phone", m: "today" },
-                    { ko: "너 지금 라면 먹고 싶어?", en: "Do you want to eat instant noodles now?", s: "Do you want to", c: "eat instant noodles", m: "now" },
-                    { ko: "친구들이랑 얼마나 자주 쇼핑해?", en: "How often do you go shopping with friends?", s: "How often do you", c: "go shopping", m: "with friends" },
-                    { ko: "너 집에서 피아노 칠 거야?", en: "Will you play the piano at home?", s: "Will you", c: "play the piano", m: "at home" },
-                    { ko: "나 내일 진찰 받아야 해?", en: "Do I have to see a doctor tomorrow?", s: "Do I have to", c: "see a doctor", m: "tomorrow" },
-                    { ko: "오늘 중국어 공부하고 싶어?", en: "Do you want to study Chinese today?", s: "Do you want to", c: "study Chinese", m: "today" },
-                    { ko: "얼마나 자주 집에서 머리 감아?", en: "How often do you wash your hair at home?", s: "How often do you", c: "wash your hair", m: "at home" }
-                ]
-            },
-            {
-                day: 10, title: "500문장 마스터",
-                todayExpr: { en: "Did you hear the news yesterday?", ko: "너 어제 소식 들었어?" },
-                starters: [
-                    { en: "Did you", ko: "너 ~했어?" },
-                    { en: "I didn't", ko: "나 ~ 안 했어" },
-                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
-                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
-                    { en: "I", ko: "나 ~(과거형) 했어" }
-                ],
-                cores: [
-                    { id: "091", en: "buy a car", base: "buy a car", ko: "차를 사다", desc: "자동차 한 대를 구매할 때 관사 a를 넣어 buy a car(과거형 bought a car)로 말합니다." },
-                    { id: "092", en: "eat pizza", base: "eat pizza", ko: "피자를 먹다", desc: "피자를 조각이나 식사 메뉴로 먹을 때는 보통 관사 없이 eat pizza로 표현합니다." },
-                    { id: "093", en: "hear the news", base: "hear the news", ko: "소식을 듣다", desc: "news는 끝에 s가 붙지만 단수 취급하는 명사이며, 그 소식을 들었다고 할 때 hear the news를 씁니다." },
-                    { id: "094", en: "join a club", base: "join a club", ko: "클럽[동호회]에 가입하다", desc: "학교 동아리나 취미 동호회에 가입할 때 전치사 in 없이 바로 join a club으로 연결합니다." },
-                    { id: "095", en: "keep a pet dog", base: "keep a pet dog", ko: "강아지를 키우다", desc: "집에서 반려견을 기를 때는 pet을 넣어 keep(또는 have) a pet dog이라고 표현합니다." },
-                    { id: "096", en: "learn to drive", base: "learn to drive", ko: "운전을 배우다", desc: "'~하는 법을 배우다'라고 할 때 learn 뒤에 to부정사를 붙여 learn to drive로 말합니다." },
-                    { id: "097", en: "make a deposit", base: "make a deposit", ko: "예금하다", desc: "은행 계좌에 돈을 입금하거나 예금할 때 make a deposit이라는 금융 필수 청크를 씁니다." },
-                    { id: "098", en: "read music", base: "read music", ko: "악보를 읽다", desc: "음악(music) 악보를 보고 연주할 수 있을 때 read music이라는 관용적인 표현을 씁니다." },
-                    { id: "099", en: "run a marathon", base: "run a marathon", ko: "마라톤을 뛰다", desc: "마라톤 대회에 참가해 달릴 때 관사 a를 붙여 run a marathon이라고 표현합니다." },
-                    { id: "100", en: "teach children", base: "teach children", ko: "아이들을 가르치다", desc: "여러 명의 어린이들을 가르칠 때는 child의 불규칙 복수형인 children을 사용합니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "all day", ko: "하루 종일" },
-                    { en: "yesterday", ko: "어제" },
-                    { en: "last weekend", ko: "지난 주말" },
-                    { en: "this morning", ko: "오늘 아침" }
-                ],
-                drills: [
-                    { ko: "나 지난 주말에 차 안 샀어.", en: "I didn't buy a car last weekend.", s: "I didn't", c: "buy a car", m: "last weekend" },
-                    { ko: "나 오늘 피자 먹었어.", en: "I ate pizza today.", s: "I", c: "ate pizza", m: "today" },
-                    { ko: "너 어제 소식 들었어?", en: "Did you hear the news yesterday?", s: "Did you", c: "hear the news", m: "yesterday" },
-                    { ko: "난 어제 클럽에 가입할 수 없었어.", en: "I couldn't join a club yesterday.", s: "I couldn't", c: "join a club", m: "yesterday" },
-                    { ko: "나 하루 종일 운전 배웠어.", en: "I learned to drive all day.", s: "I", c: "learned to drive", m: "all day" },
-                    { ko: "내가 어제 예금하라고 말했잖아.", en: "I told you to make a deposit yesterday.", s: "I told you to", c: "make a deposit", m: "yesterday" },
-                    { ko: "너 오늘 아침에 악보 읽었어?", en: "Did you read music this morning?", s: "Did you", c: "read music", m: "this morning" },
-                    { ko: "너 지난 주말에 마라톤 뛰었어?", en: "Did you run a marathon last weekend?", s: "Did you", c: "run a marathon", m: "last weekend" }
-                ]
-            },
-            {
-                day: 11, title: "550문장 마스터",
-                todayExpr: { en: "Don't eat spicy food today.", ko: "오늘 매운 음식 먹지 마." },
-                starters: [
-                    { en: "I", ko: "나 ~해" },
-                    { en: "Let's", ko: "~하자" },
-                    { en: "I will", ko: "~할 거야" },
-                    { en: "I can", ko: "~할 수 있어" },
-                    { en: "Don't", ko: "~하지 마" }
-                ],
-                cores: [
-                    { id: "101", en: "call a doctor", base: "call a doctor", ko: "의사를 부르다", desc: "위급하거나 진료가 필요해 의사를 호출할 때 call a doctor라고 말합니다." },
-                    { id: "102", en: "eat spicy food", base: "eat spicy food", ko: "매운 음식을 먹다", desc: "양념 맛이 강하고 매운 음식을 통칭할 때 spicy food라고 표현합니다." },
-                    { id: "103", en: "have surgery", base: "have surgery", ko: "수술을 받다", desc: "병원에서 외과 수술을 받을 때 동사 have(또는 get)와 함께 have surgery로 말합니다." },
-                    { id: "104", en: "go hiking", base: "go hiking", ko: "등산을 가다", desc: "산에 올라 하이킹이나 등산을 할 때 go hiking 한 덩어리로 표현합니다." },
-                    { id: "105", en: "learn to swim", base: "learn to swim", ko: "수영을 배우다", desc: "수영하는 법을 배울 때 learn 뒤에 to swim을 연결해 말합니다." },
-                    { id: "106", en: "pay utility bills", base: "pay utility bills", ko: "공과금을 납부하다", desc: "전기세·수도세·가스비 같은 공공요금 고지서를 낼 때 pay utility bills라고 합니다." },
-                    { id: "107", en: "read the subtitles", base: "read the subtitles", ko: "자막을 읽다", desc: "영화나 영상 화면 아래 나오는 자막은 보통 복수형 subtitles로 씁니다." },
-                    { id: "108", en: "use hairspray", base: "use hairspray", ko: "헤어스프레이를 쓰다", desc: "머리를 고정하는 스프레이는 한 단어로 붙여 hairspray라고 표기합니다." },
-                    { id: "109", en: "wait for a friend", base: "wait for a friend", ko: "친구를 기다리다", desc: "누군가를 기다릴 때는 전치사 for를 반드시 함께 써서 wait for a friend로 말합니다." },
-                    { id: "110", en: "write a review", base: "write a review", ko: "리뷰를 쓰다", desc: "상품 구매 후기나 영화 평론을 작성할 때 write a review라고 표현합니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "every day", ko: "매일" },
-                    { en: "if you want", ko: "네가 원한다면" },
-                    { en: "over and over", ko: "반복해서, 계속해서" },
-                    { en: "in the morning", ko: "아침에" }
-                ],
-                drills: [
-                    { ko: "네가 원한다면 의사 부를게.", en: "I will call a doctor if you want.", s: "I will", c: "call a doctor", m: "if you want" },
-                    { ko: "오늘 매운 음식 먹지 마.", en: "Don't eat spicy food today.", s: "Don't", c: "eat spicy food", m: "today" },
-                    { ko: "난 아침에 등산 가.", en: "I go hiking in the morning.", s: "I", c: "go hiking", m: "in the morning" },
-                    { ko: "우리 오늘 수술 받자.", en: "Let's have surgery today.", s: "Let's", c: "have surgery", m: "today" },
-                    { ko: "나 매일 수영 배워.", en: "I learn to swim every day.", s: "I", c: "learn to swim", m: "every day" },
-                    { ko: "난 오늘 공과금 낼 거야.", en: "I will pay utility bills today.", s: "I will", c: "pay utility bills", m: "today" },
-                    { ko: "아침에 헤어스프레이 쓰지 마.", en: "Don't use hairspray in the morning.", s: "Don't", c: "use hairspray", m: "in the morning" },
-                    { ko: "반복해서 리뷰 쓰지 마.", en: "Don't write a review over and over.", s: "Don't", c: "write a review", m: "over and over" }
-                ]
-            },
-            {
-                day: 12, title: "600문장 마스터",
-                todayExpr: { en: "I want to go out with you now.", ko: "이제 너랑 사귀고 싶어." },
-                starters: [
-                    { en: "Please", ko: "~해 주세요" },
-                    { en: "I won't", ko: "~ 안 할 거야" },
-                    { en: "I have to", ko: "~해야 해" },
-                    { en: "I want to", ko: "~하고 싶어" },
-                    { en: "I don't want to", ko: "~하고 싶지 않아" }
-                ],
-                cores: [
-                    { id: "111", en: "attend the wedding", base: "attend the wedding", ko: "결혼식에 참석하다", desc: "attend는 타동사이므로 전치사 to/at 없이 바로 attend the wedding으로 연결합니다." },
-                    { id: "112", en: "change my phone number", base: "change one's phone number", ko: "전화번호를 바꾸다", desc: "휴대폰 번호를 변경할 때 소유격과 함께 change my/your phone number로 씁니다." },
-                    { id: "113", en: "eat like a bird", base: "eat like a bird", ko: "적게 먹다", desc: "새(bird)가 모이를 조금씩 쪼아 먹는 모습에서 유래한 '소식하다, 적게 먹다'라는 표현입니다." },
-                    { id: "114", en: "get married", base: "get married", ko: "결혼하다", desc: "결혼이라는 상태에 이른다는 뜻으로 get married 한 덩어리로 매우 자주 씁니다." },
-                    { id: "115", en: "go out with you", base: "go out with someone", ko: "~와 사귀다", desc: "단순히 외출하는 것을 넘어 연인으로 교제하고 사귈 때 go out with someone을 씁니다." },
-                    { id: "116", en: "wear a mask", base: "wear a mask", ko: "마스크를 쓰다", desc: "마스크를 착용하고 있는 상태나 습관을 말할 때 동사 wear를 사용해 wear a mask라 합니다." },
-                    { id: "117", en: "park my car", base: "park one's car", ko: "(차를) 주차하다", desc: "park는 명사로 '공원', 동사로 '주차하다'라는 뜻입니다. 소유격과 함께 써보세요." },
-                    { id: "118", en: "read a magazine", base: "read a magazine", ko: "잡지를 읽다", desc: "잡지 한 권을 읽을 때 관사 a를 붙여 read a magazine으로 말합니다." },
-                    { id: "119", en: "remove makeup", base: "remove makeup", ko: "화장을 지우다", desc: "얼굴에 한 메이크업을 클렌징해 지울 때 동사 remove를 써서 remove makeup이라 합니다." },
-                    { id: "120", en: "stay home", base: "stay home", ko: "집에 있다", desc: "외출하지 않고 집에 머무를 때 전치사 at 없이 바로 stay home으로 간결하게 씁니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "with you", ko: "너와" },
-                    { en: "this weekend", ko: "이번 주말" },
-                    { en: "from now on", ko: "이제부터, 지금부터" }
-                ],
-                drills: [
-                    { ko: "나 이번 주말에 결혼식에 참석해야 해.", en: "I have to attend the wedding this weekend.", s: "I have to", c: "attend the wedding", m: "this weekend" },
-                    { ko: "나 이제부터 전화번호 안 바꿀 거야.", en: "I won't change my phone number from now on.", s: "I won't", c: "change my phone number", m: "from now on" },
-                    { ko: "나 오늘 적게 먹고 싶지 않아.", en: "I don't want to eat like a bird today.", s: "I don't want to", c: "eat like a bird", m: "today" },
-                    { ko: "이제 너랑 사귀고 싶어.", en: "I want to go out with you now.", s: "I want to", c: "go out with you", m: "now" },
-                    { ko: "지금 주차하세요.", en: "Please park your car now.", s: "Please", c: "park your car", m: "now" },
-                    { ko: "지금은 잡지 읽고 싶지 않아.", en: "I don't want to read a magazine now.", s: "I don't want to", c: "read a magazine", m: "now" },
-                    { ko: "지금 화장 안 지울 거야.", en: "I won't remove makeup now.", s: "I won't", c: "remove makeup", m: "now" },
-                    { ko: "오늘 집에 있으세요.", en: "Please stay home today.", s: "Please", c: "stay home", m: "today" }
-                ]
-            },
-            {
-                day: 13, title: "650문장 마스터",
-                todayExpr: { en: "I don't work out at home.", ko: "난 집에서 운동 안 해." },
-                starters: [
-                    { en: "I don't", ko: "~ 안 해" },
-                    { en: "I used to", ko: "전에는 ~했었는데" },
-                    { en: "It's time to", ko: "~할 시간이야" },
-                    { en: "Can I", ko: "나 ~해도 돼?" },
-                    { en: "Can you", ko: "너 ~할 수 있어?" }
-                ],
-                cores: [
-                    { id: "121", en: "draw a picture", base: "draw a picture", ko: "그림을 그리다", desc: "연필이나 붓으로 그림 한 점을 그릴 때 draw a picture라고 표현합니다." },
-                    { id: "122", en: "go fishing", base: "go fishing", ko: "낚시를 가다", desc: "낚시하러 갈 때 'go + -ing' 패턴을 활용해 go fishing으로 말합니다." },
-                    { id: "123", en: "listen to music", base: "listen to music", ko: "음악을 듣다", desc: "music 앞에는 관사를 붙이지 않으며, 전치사 to를 꼭 함께 써서 listen to music이라 합니다." },
-                    { id: "124", en: "make food", base: "make food", ko: "음식을 만들다", desc: "음식을 조리해 만들 때 관사 없이 간단히 make food라고 표현할 수 있습니다." },
-                    { id: "125", en: "play the guitar", base: "play the guitar", ko: "기타를 치다", desc: "악기 연주 표현이므로 guitar 앞에 정관사 the를 넣어 play the guitar로 씁니다." },
-                    { id: "126", en: "read a book", base: "read a book", ko: "책을 읽다", desc: "책 한 권을 독서할 때 관사 a를 포함해 read a book 한 덩어리로 익혀두세요." },
-                    { id: "127", en: "ride a motorbike", base: "ride a motorbike", ko: "오토바이를 타다", desc: "자전거(bike)나 오토바이(motorbike)처럼 올라타서 운전하는 탈것은 동사 ride를 씁니다." },
-                    { id: "128", en: "see a baseball game", base: "see a baseball game", ko: "야구 경기를 보다", desc: "경기장에 가서 야구 시합을 관람할 때 see a baseball game이라고 말합니다." },
-                    { id: "129", en: "watch TV", base: "watch TV", ko: "텔레비전을 보다", desc: "TV 화면을 지켜보는 것이므로 동사 watch를 쓰며 관사 없이 watch TV로 말합니다." },
-                    { id: "130", en: "work out", base: "work out", ko: "운동하다", desc: "헬스장이나 집에서 체력을 기르기 위해 운동할 때 원어민들은 exercise보다 work out을 즐겨 씁니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "at home", ko: "집에서" },
-                    { en: "for a while", ko: "잠깐, 한동안" },
-                    { en: "at the park", ko: "공원에서" }
-                ],
-                drills: [
-                    { ko: "전에는 공원에서 그림 그렸었는데.", en: "I used to draw a picture at the park.", s: "I used to", c: "draw a picture", m: "at the park" },
-                    { ko: "너 오늘 낚시 갈 수 있어?", en: "Can you go fishing today?", s: "Can you", c: "go fishing", m: "today" },
-                    { ko: "이제 음식 만들 시간이야.", en: "It's time to make food now.", s: "It's time to", c: "make food", m: "now" },
-                    { ko: "전에는 공원에서 기타 쳤었는데.", en: "I used to play the guitar at the park.", s: "I used to", c: "play the guitar", m: "at the park" },
-                    { ko: "이제 책 읽을 시간이야.", en: "It's time to read a book now.", s: "It's time to", c: "read a book", m: "now" },
-                    { ko: "너 오늘 야구 경기 볼 수 있어?", en: "Can you see a baseball game today?", s: "Can you", c: "see a baseball game", m: "today" },
-                    { ko: "나 잠깐 텔레비전 봐도 돼?", en: "Can I watch TV for a while?", s: "Can I", c: "watch TV", m: "for a while" },
-                    { ko: "난 집에서 운동 안 해.", en: "I don't work out at home.", s: "I don't", c: "work out", m: "at home" }
-                ]
-            },
-            {
-                day: 14, title: "700문장 마스터",
-                todayExpr: { en: "Will you have a blind date this weekend?", ko: "너 이번 주말에 소개팅할 거야?" },
-                starters: [
-                    { en: "Will you", ko: "너 ~할 거야?" },
-                    { en: "Do I have to", ko: "내가 ~해야 해?" },
-                    { en: "Why don't you", ko: "~하지 그래?" },
-                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
-                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
-                ],
-                cores: [
-                    { id: "131", en: "ask her for a date", base: "ask someone for a date", ko: "~에게 데이트 신청하다", desc: "누군가에게 데이트를 요청할 때 'ask + 사람 + for a date' 어순으로 말합니다." },
-                    { id: "132", en: "buy lunch", base: "buy lunch", ko: "점심을 사다", desc: "식사 이름 lunch 앞에는 관사를 쓰지 않으므로 buy lunch로 바로 연결합니다." },
-                    { id: "133", en: "cut the bangs", base: "cut the bangs", ko: "앞머리를 자르다", desc: "이마를 덮는 앞머리는 영어에서 항상 복수형 bangs로 표현합니다." },
-                    { id: "134", en: "eat spaghetti", base: "eat spaghetti", ko: "스파게티를 먹다", desc: "스파게티 면 요리는 불가산 명사로 취급해 관사 없이 eat spaghetti로 말합니다." },
-                    { id: "135", en: "go to the movies", base: "go to the movies", ko: "극장에 가다", desc: "영화를 보러 영화관에 갈 때 관용적으로 복수형 movies를 써서 go to the movies라 합니다." },
-                    { id: "136", en: "have a blind date", base: "have a blind date", ko: "소개팅하다", desc: "서로 얼굴을 모르는 상태에서 주선으로 만나는 소개팅은 blind date라고 합니다." },
-                    { id: "137", en: "keep your promise", base: "keep one's promise", ko: "약속을 지키다", desc: "약속을 어기지 않고 지킬 때 동사 keep과 소유격을 써서 keep my/your promise라 합니다." },
-                    { id: "138", en: "put on makeup", base: "put on makeup", ko: "화장하다", desc: "얼굴에 화장을 하는 동작은 put on makeup 한 덩어리로 말합니다." },
-                    { id: "139", en: "see a play", base: "see a play", ko: "연극을 보다", desc: "play는 '놀다' 외에 명사로 '연극'이라는 뜻이 있어 극장에서 연극을 볼 때 see a play라 합니다." },
-                    { id: "140", en: "walk arm in arm", base: "walk arm in arm", ko: "팔짱을 끼고 걷다", desc: "서로 팔과 팔(arm in arm)을 맞대고 다정하게 걸을 때 쓰는 그림 같은 표현입니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "outside", ko: "밖에" },
-                    { en: "tomorrow", ko: "내일" },
-                    { en: "with friends", ko: "친구들과" },
-                    { en: "this weekend", ko: "이번 주말" }
-                ],
-                drills: [
-                    { ko: "내일 그녀에게 데이트 신청하지 그래?", en: "Why don't you ask her for a date tomorrow?", s: "Why don't you", c: "ask her for a date", m: "tomorrow" },
-                    { ko: "내가 오늘 점심 사야 해?", en: "Do I have to buy lunch today?", s: "Do I have to", c: "buy lunch", m: "today" },
-                    { ko: "너 이번 주말에 앞머리 자를 거야?", en: "Will you cut the bangs this weekend?", s: "Will you", c: "cut the bangs", m: "this weekend" },
-                    { ko: "너 밖에서 스파게티 먹고 싶어?", en: "Do you want to eat spaghetti outside?", s: "Do you want to", c: "eat spaghetti", m: "outside" },
-                    { ko: "친구들과 얼마나 자주 극장에 가?", en: "How often do you go to the movies with friends?", s: "How often do you", c: "go to the movies", m: "with friends" },
-                    { ko: "너 이번 주말에 소개팅할 거야?", en: "Will you have a blind date this weekend?", s: "Will you", c: "have a blind date", m: "this weekend" },
-                    { ko: "얼마나 자주 친구들이랑 연극 봐?", en: "How often do you see a play with friends?", s: "How often do you", c: "see a play", m: "with friends" },
-                    { ko: "오늘 팔짱 끼고 걷는 게 어때?", en: "Why don't you walk arm in arm today?", s: "Why don't you", c: "walk arm in arm", m: "today" }
-                ]
-            },
-            {
-                day: 15, title: "750문장 마스터",
-                todayExpr: { en: "Did you go for a drive yesterday?", ko: "너 어제 드라이브 갔어?" },
-                starters: [
-                    { en: "Did you", ko: "너 ~했어?" },
-                    { en: "I didn't", ko: "나 ~ 안 했어" },
-                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
-                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
-                    { en: "I", ko: "나 ~(과거형) 했어" }
-                ],
-                cores: [
-                    { id: "141", en: "get along with him", base: "get along with someone", ko: "~와 잘 지내다", desc: "친구·동료·연인과 트러블 없이 원만하게 잘 지낼 때 get along with를 씁니다." },
-                    { id: "142", en: "go for a drive", base: "go for a drive", ko: "드라이브 가다", desc: "기분 전환 삼아 차를 몰고 드라이브하러 갈 때 go for a drive 한 덩어리로 말합니다." },
-                    { id: "143", en: "hold his hand", base: "hold one's hand", ko: "~의 손을 잡다", desc: "상대방의 손을 꼭 잡을 때 소유격과 함께 hold her/his/your hand로 표현합니다." },
-                    { id: "144", en: "learn to cook", base: "learn to cook", ko: "요리를 배우다", desc: "요리하는 법을 배울 때 learn 뒤에 to cook을 붙여 말합니다." },
-                    { id: "145", en: "get a boyfriend", base: "get a boyfriend", ko: "남자친구를 만들다", desc: "애인이 생겼다고 할 때 make 대신 동사 get을 써서 get a boyfriend/girlfriend라 합니다." },
-                    { id: "146", en: "pay together", base: "pay together", ko: "(돈을) 같이 내다", desc: "밥값이나 비용을 각자 나누어 함께 계산할 때 pay together라고 말합니다." },
-                    { id: "147", en: "play the field", base: "play the field", ko: "여러 명 가볍게 만나다", desc: "한 사람에게 정착하지 않고 여러 이성을 가볍게 만날 때 쓰는 흥미로운 관용 표현입니다." },
-                    { id: "148", en: "propose to him", base: "propose to someone", ko: "~에게 고백하다", desc: "청혼하거나 마음을 고백할 때 전치사 to를 꼭 함께 써서 propose to someone이라 합니다." },
-                    { id: "149", en: "stay young", base: "stay young", ko: "젊게 지내다", desc: "마음이나 외모가 늙지 않고 젊은 상태를 계속 유지할 때 stay young을 씁니다." },
-                    { id: "150", en: "take her home", base: "take someone home", ko: "~를 집에 데려다 주다", desc: "상대방을 집까지 바래다줄 때 'take + 사람 + home' 어순으로 말합니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "yesterday", ko: "어제" },
-                    { en: "last night", ko: "어젯밤" },
-                    { en: "for a while", ko: "잠깐, 한동안" },
-                    { en: "over and over", ko: "반복해서, 계속해서" }
-                ],
-                drills: [
-                    { ko: "한동안 그 남자와 잘 지낼 수 없었어.", en: "I couldn't get along with him for a while.", s: "I couldn't", c: "get along with him", m: "for a while" },
-                    { ko: "너 어제 드라이브 갔어?", en: "Did you go for a drive yesterday?", s: "Did you", c: "go for a drive", m: "yesterday" },
-                    { ko: "어젯밤 그 남자 손을 잡을 수가 없었어.", en: "I couldn't hold his hand last night.", s: "I couldn't", c: "hold his hand", m: "last night" },
-                    { ko: "나 잠깐 요리 배웠어.", en: "I learned to cook for a while.", s: "I", c: "learned to cook", m: "for a while" },
-                    { ko: "어제 내가 돈 같이 내라고 말했잖아.", en: "I told you to pay together yesterday.", s: "I told you to", c: "pay together", m: "yesterday" },
-                    { ko: "한동안 여러 명 가볍게 만났어.", en: "I played the field for a while.", s: "I", c: "played the field", m: "for a while" },
-                    { ko: "오늘 그에게 고백할 수 없었어.", en: "I couldn't propose to him today.", s: "I couldn't", c: "propose to him", m: "today" },
-                    { ko: "어젯밤에 그녀를 집에 데려다 주지 않았어.", en: "I didn't take her home last night.", s: "I didn't", c: "take her home", m: "last night" }
-                ]
-            },
-            {
-                day: 16, title: "800문장 마스터",
-                todayExpr: { en: "Let's memorize English words every day.", ko: "우리 매일 영단어 외우자." },
-                starters: [
-                    { en: "I", ko: "나 ~해" },
-                    { en: "Let's", ko: "~하자" },
-                    { en: "I will", ko: "~할 거야" },
-                    { en: "I can", ko: "~할 수 있어" },
-                    { en: "Don't", ko: "~하지 마" }
-                ],
-                cores: [
-                    { id: "151", en: "ask a question", base: "ask a question", ko: "질문하다", desc: "질문 하나를 던질 때 관사 a를 붙여 ask a question으로 말합니다." },
-                    { id: "152", en: "clap hands", base: "clap hands", ko: "박수를 치다", desc: "두 손을 마주쳐 박수 칠 때 복수형 hands를 써서 clap hands라고 합니다." },
-                    { id: "153", en: "find the word", base: "find the word", ko: "단어를 찾다", desc: "사전이나 본문에서 찾고 있던 그 단어를 발견할 때 find the word를 씁니다." },
-                    { id: "154", en: "know exactly", base: "know exactly", ko: "정확히 알다", desc: "대충 아는 것이 아니라 정확하게 알고 있을 때 부사 exactly를 뒤에 붙입니다." },
-                    { id: "155", en: "live in a dormitory", base: "live in a dormitory", ko: "기숙사에 살다", desc: "학교나 회사 기숙사(dormitory, 줄여서 dorm)에 거주할 때 쓰는 표현입니다." },
-                    { id: "156", en: "memorize English words", base: "memorize English words", ko: "영단어를 외우다", desc: "단순히 보는 것이 아니라 머릿속에 암기할 때 동사 memorize를 사용합니다." },
-                    { id: "157", en: "play the old soldier", base: "play the old soldier", ko: "꾀병을 부리다", desc: "노련한 고참 병사처럼 요령을 피우고 아픈 척 꾀병 부린다는 재미있는 영어 숙어입니다." },
-                    { id: "158", en: "prepare for an exam", base: "prepare for an exam", ko: "시험 준비를 하다", desc: "시험을 대비해 준비할 때 전치사 for를 넣어 prepare for an exam이라 합니다." },
-                    { id: "159", en: "study hard", base: "study hard", ko: "열심히 공부하다", desc: "hard는 '열심히'라는 부사 역할도 하므로 hardly가 아닌 study hard로 말합니다." },
-                    { id: "160", en: "take a test", base: "take a test", ko: "시험을 보다", desc: "학생이 시험을 치를 때는 see가 아니라 동사 take를 써서 take a test(또는 exam)라 합니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "in class", ko: "수업 시간에" },
-                    { en: "every day", ko: "매일" },
-                    { en: "from now on", ko: "이제부터, 지금부터" }
-                ],
-                drills: [
-                    { ko: "난 매일 질문할 수 있어.", en: "I can ask a question every day.", s: "I can", c: "ask a question", m: "every day" },
-                    { ko: "수업 시간에 박수 치지 마.", en: "Don't clap hands in class.", s: "Don't", c: "clap hands", m: "in class" },
-                    { ko: "이제 단어를 찾을 수 있어.", en: "I can find the word now.", s: "I can", c: "find the word", m: "now" },
-                    { ko: "나 이제부터 기숙사에서 살 거야.", en: "I will live in a dormitory from now on.", s: "I will", c: "live in a dormitory", m: "from now on" },
-                    { ko: "우리 매일 영단어 외우자.", en: "Let's memorize English words every day.", s: "Let's", c: "memorize English words", m: "every day" },
-                    { ko: "이제부터 꾀병 부리지 마.", en: "Don't play the old soldier from now on.", s: "Don't", c: "play the old soldier", m: "from now on" },
-                    { ko: "나 매일 열심히 공부할 거야.", en: "I will study hard every day.", s: "I will", c: "study hard", m: "every day" },
-                    { ko: "나 오늘 시험 볼 거야.", en: "I will take a test today.", s: "I will", c: "take a test", m: "today" }
-                ]
-            },
-            {
-                day: 17, title: "850문장 마스터",
-                todayExpr: { en: "Please turn off the cell phone in class.", ko: "수업 시간에는 핸드폰을 끄세요." },
-                starters: [
-                    { en: "Please", ko: "~해 주세요" },
-                    { en: "I won't", ko: "~ 안 할 거야" },
-                    { en: "I have to", ko: "~해야 해" },
-                    { en: "I want to", ko: "~하고 싶어" },
-                    { en: "I don't want to", ko: "~하고 싶지 않아" }
-                ],
-                cores: [
-                    { id: "161", en: "attend graduate school", base: "attend graduate school", ko: "대학원을 다니다", desc: "대학교 졸업 후 진학하는 대학원은 graduate school이라 하며 전치사 없이 attend 뒤에 씁니다." },
-                    { id: "162", en: "enjoy reading", base: "enjoy reading", ko: "독서를 즐기다", desc: "동사 enjoy 뒤에는 항상 동명사(-ing)가 오므로 enjoy reading 한 덩어리로 익혀두세요." },
-                    { id: "163", en: "face the music", base: "face the music", ko: "벌을 받다", desc: "무대 위 긴장되는 음악에 직면하듯, 자신이 한 일에 대한 책임을 지고 혼나거나 벌을 받는다는 관용구입니다." },
-                    { id: "164", en: "find the answer", base: "find the answer", ko: "해답을 찾다", desc: "문제의 정답이나 해결책을 찾아낼 때 find the answer라고 표현합니다." },
-                    { id: "165", en: "look smart", base: "look smart", ko: "똑똑하게 보이다", desc: "'~하게 보이다'라는 감각동사 look 뒤에 형용사 smart를 붙여 말합니다." },
-                    { id: "166", en: "study music", base: "study music", ko: "음악을 공부하다", desc: "전공이나 취미로 음악 이론·실기를 공부할 때 관사 없이 study music으로 씁니다." },
-                    { id: "167", en: "take notes", base: "take notes", ko: "메모하다", desc: "수업이나 회의 내용을 필기할 때 복수형 notes를 써서 take notes 한 덩어리로 말합니다." },
-                    { id: "168", en: "teach English", base: "teach English", ko: "영어를 가르치다", desc: "학생들에게 영어를 가르칠 때 teach English라고 간결하게 표현합니다." },
-                    { id: "169", en: "turn off the cell phone", base: "turn off the cell phone", ko: "핸드폰을 끄다", desc: "전자기기 전원을 끌 때는 turn off를 사용합니다. (반대: 전원을 켜다는 turn on)" },
-                    { id: "170", en: "write a paper", base: "write a paper", ko: "논문을 쓰다", desc: "paper는 '종이' 외에 셀 수 있는 명사로 쓰이면 '리포트, 학술 논문'이라는 뜻이 됩니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "today", ko: "오늘" },
-                    { en: "in class", ko: "수업 시간에" },
-                    { en: "at school", ko: "학교에서" },
-                    { en: "anymore", ko: "더 이상" }
-                ],
-                drills: [
-                    { ko: "나 더 이상 벌 받고 싶지 않아.", en: "I don't want to face the music anymore.", s: "I don't want to", c: "face the music", m: "anymore" },
-                    { ko: "이제 답을 찾아야 해.", en: "I have to find the answer now.", s: "I have to", c: "find the answer", m: "now" },
-                    { ko: "수업 시간에 똑똑하게 보이고 싶어.", en: "I want to look smart in class.", s: "I want to", c: "look smart", m: "in class" },
-                    { ko: "더 이상 음악 공부 안 할 거야.", en: "I won't study music anymore.", s: "I won't", c: "study music", m: "anymore" },
-                    { ko: "지금 필기하세요.", en: "Please take notes now.", s: "Please", c: "take notes", m: "now" },
-                    { ko: "나 학교에서 영어 가르치고 싶어.", en: "I want to teach English at school.", s: "I want to", c: "teach English", m: "at school" },
-                    { ko: "수업 시간에는 핸드폰을 끄세요.", en: "Please turn off the cell phone in class.", s: "Please", c: "turn off the cell phone", m: "in class" },
-                    { ko: "나 오늘 논문 써야 해.", en: "I have to write a paper today.", s: "I have to", c: "write a paper", m: "today" }
-                ]
-            },
-            {
-                day: 18, title: "900문장 마스터",
-                todayExpr: { en: "It's time to go on a diet now.", ko: "이제 다이어트할 때야." },
-                starters: [
-                    { en: "I don't", ko: "~ 안 해" },
-                    { en: "I used to", ko: "전에는 ~했었는데" },
-                    { en: "It's time to", ko: "~할 시간이야" },
-                    { en: "Can I", ko: "나 ~해도 돼?" },
-                    { en: "Can you", ko: "너 ~할 수 있어?" }
-                ],
-                cores: [
-                    { id: "171", en: "drink Coke", base: "drink Coke", ko: "콜라를 마시다", desc: "코카콜라의 고유명사 Coke가 그대로 일반명사처럼 쓰이며 항상 대문자 C로 시작합니다." },
-                    { id: "172", en: "eat Chinese food", base: "eat Chinese food", ko: "중국 음식을 먹다", desc: "나라 이름 형용사(Chinese, Korean)는 항상 첫 글자를 대문자로 써서 food 앞에 붙입니다." },
-                    { id: "173", en: "go on a diet", base: "go on a diet", ko: "다이어트하다", desc: "식이요법과 체중 감량에 돌입할 때 전치사 on과 관사 a를 꼭 넣어 go on a diet라 합니다." },
-                    { id: "174", en: "live with my parents", base: "live with one's parents", ko: "부모님과 함께 살다", desc: "아버지와 어머니 두 분을 말할 때 복수형 parents 앞에 소유격을 붙여 표현합니다." },
-                    { id: "175", en: "lock the door", base: "lock the door", ko: "문을 잠그다", desc: "열쇠나 도어록으로 문을 단단히 잠글 때 lock the door라고 말합니다." },
-                    { id: "176", en: "play mobile games", base: "play mobile games", ko: "모바일 게임을 하다", desc: "스마트폰으로 하는 게임은 복수형 games를 써서 play mobile games로 표현합니다." },
-                    { id: "177", en: "take the subway", base: "take the subway", ko: "지하철을 타다", desc: "교통수단 중 지하철을 이용할 때는 보통 정관사 the를 붙여 take the subway라 합니다." },
-                    { id: "178", en: "turn off the alarm clock", base: "turn off the alarm clock", ko: "알람시계를 끄다", desc: "울리는 알람 시계를 끌 때 turn off the alarm clock 한 덩어리로 말합니다." },
-                    { id: "179", en: "wait for the bus", base: "wait for the bus", ko: "버스를 기다리다", desc: "정류장에서 버스를 기다릴 때 전치사 for를 포함해 wait for the bus라고 씁니다." },
-                    { id: "180", en: "write a comment", base: "write a comment", ko: "댓글을 달다", desc: "SNS나 게시글 아래에 의견(댓글)을 남길 때 write a comment라고 표현합니다." }
-                ],
-                modifiers: [
-                    { en: "now", ko: "지금, 이제" },
-                    { en: "here", ko: "여기" },
-                    { en: "today", ko: "오늘" },
-                    { en: "every day", ko: "매일" },
-                    { en: "for a while", ko: "잠깐, 한동안" }
-                ],
-                drills: [
-                    { ko: "나 지금 콜라 마셔도 돼?", en: "Can I drink Coke now?", s: "Can I", c: "drink Coke", m: "now" },
-                    { ko: "전에는 매일 중국 음식 먹었었는데.", en: "I used to eat Chinese food every day.", s: "I used to", c: "eat Chinese food", m: "every day" },
-                    { ko: "이제 다이어트할 때야.", en: "It's time to go on a diet now.", s: "It's time to", c: "go on a diet", m: "now" },
-                    { ko: "너 잠깐 부모님과 살 수 있어?", en: "Can you live with your parents for a while?", s: "Can you", c: "live with your parents", m: "for a while" },
-                    { ko: "난 모바일 게임 매일 안 해.", en: "I don't play mobile games every day.", s: "I don't", c: "play mobile games", m: "every day" },
-                    { ko: "나 오늘 지하철 타도 돼?", en: "Can I take the subway today?", s: "Can I", c: "take the subway", m: "today" },
-                    { ko: "전에는 매일 버스 기다렸었는데.", en: "I used to wait for the bus every day.", s: "I used to", c: "wait for the bus", m: "every day" },
-                    { ko: "너 지금 댓글 달 수 있어?", en: "Can you write a comment now?", s: "Can you", c: "write a comment", m: "now" }
-                ]
-            },
-            {
-                day: 19, title: "950문장 마스터",
-                todayExpr: { en: "Why don't you ask the teacher after class?", ko: "수업 끝나고 선생님께 물어보는 게 어때?" },
-                starters: [
-                    { en: "Will you", ko: "너 ~할 거야?" },
-                    { en: "Do I have to", ko: "내가 ~해야 해?" },
-                    { en: "Why don't you", ko: "~하지 그래?" },
-                    { en: "Do you want to", ko: "너 ~하고 싶어?" },
-                    { en: "How often do you", ko: "얼마나 자주 ~해?" }
-                ],
-                cores: [
-                    { id: "181", en: "arrive early", base: "arrive early", ko: "일찍 도착하다", desc: "약속 장소나 학교에 제시간보다 일찍 도착할 때 arrive early라고 말합니다." },
-                    { id: "182", en: "ask the teacher", base: "ask the teacher", ko: "선생님께 물어보다", desc: "ask는 '~에게 묻다'라는 뜻이 이미 포함되어 있어 전치사 to 없이 ask the teacher로 씁니다." },
-                    { id: "183", en: "bring my book", base: "bring one's book", ko: "책을 가져오다", desc: "수업에 필요한 내 책을 챙겨 올 때 소유격과 함께 bring my/your book이라 합니다." },
-                    { id: "184", en: "do your homework", base: "do one's homework", ko: "숙제하다", desc: "homework는 셀 수 없는 명사이므로 복수형(-s)이나 관사 a를 절대 붙이지 않습니다." },
-                    { id: "185", en: "hang out with friends", base: "hang out with friends", ko: "친구들과 어울리다", desc: "성인이 되어 친구들과 함께 어울려 놀 때는 play with 대신 hang out with를 써야 자연스럽습니다." },
-                    { id: "186", en: "play computer games", base: "play computer games", ko: "컴퓨터 게임을 하다", desc: "PC 게임을 즐길 때 복수형 games를 써서 play computer games로 말합니다." },
-                    { id: "187", en: "prepare a report", base: "prepare a report", ko: "리포트를 준비하다", desc: "학교 과제물이나 업무 보고서 한 편을 준비할 때 prepare a report라고 합니다." },
-                    { id: "188", en: "skip breakfast", base: "skip breakfast", ko: "아침식사를 거르다", desc: "바빠서 식사나 수업을 건너뛰고 빼먹을 때 동사 skip을 사용해 skip breakfast라 합니다." },
-                    { id: "189", en: "study textbooks", base: "study textbooks", ko: "교과서로 공부하다", desc: "학교 수업용 교과서들은 복수형 textbooks를 써서 study textbooks로 표현합니다." },
-                    { id: "190", en: "take a class", base: "take a class", ko: "수업을 듣다", desc: "강의를 수강하고 수업을 들을 때 listen보다 동사 take를 써서 take a class라 합니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "in class", ko: "수업 시간에" },
-                    { en: "after class", ko: "수업 후" },
-                    { en: "before class", ko: "수업 전" },
-                    { en: "with friends", ko: "친구들과" }
-                ],
-                drills: [
-                    { ko: "나 오늘 일찍 도착해야 해?", en: "Do I have to arrive early today?", s: "Do I have to", c: "arrive early", m: "today" },
-                    { ko: "수업 끝나고 선생님께 물어보는 게 어때?", en: "Why don't you ask the teacher after class?", s: "Why don't you", c: "ask the teacher", m: "after class" },
-                    { ko: "너 오늘 책 가져올 거야?", en: "Will you bring your book today?", s: "Will you", c: "bring your book", m: "today" },
-                    { ko: "수업 전에 숙제하지 그래?", en: "Why don't you do your homework before class?", s: "Why don't you", c: "do your homework", m: "before class" },
-                    { ko: "친구들이랑 컴퓨터 게임 하고 싶어?", en: "Do you want to play computer games with friends?", s: "Do you want to", c: "play computer games", m: "with friends" },
-                    { ko: "얼마나 자주 친구들과 리포트 준비해?", en: "How often do you prepare a report with friends?", s: "How often do you", c: "prepare a report", m: "with friends" },
-                    { ko: "너 오늘 아침 안 먹을 거야?", en: "Will you skip breakfast today?", s: "Will you", c: "skip breakfast", m: "today" },
-                    { ko: "수업 끝나고 교과서 공부해야 해?", en: "Do I have to study textbooks after class?", s: "Do I have to", c: "study textbooks", m: "after class" }
-                ]
-            },
-            {
-                day: 20, title: "1000문장 마스터",
-                todayExpr: { en: "I didn't cut in line yesterday.", ko: "나 어제 새치기 안 했어." },
-                starters: [
-                    { en: "Did you", ko: "너 ~했어?" },
-                    { en: "I didn't", ko: "나 ~ 안 했어" },
-                    { en: "I couldn't", ko: "난 ~할 수 없었어" },
-                    { en: "I told you to", ko: "내가 ~하라고 했잖아" },
-                    { en: "I", ko: "나 ~(과거형) 했어" }
-                ],
-                cores: [
-                    { id: "191", en: "cut in line", base: "cut in line", ko: "새치기하다", desc: "사람들이 서 있는 줄(line) 중간을 자르고(cut) 끼어든다는 뜻의 필수 생활 표현입니다." },
-                    { id: "192", en: "drop the class", base: "drop the class", ko: "수강 취소 하다", desc: "신청했던 강의를 도중에 철회하고 떨어뜨릴 때 drop the class라고 말합니다." },
-                    { id: "193", en: "enter a college", base: "enter a college", ko: "대학에 입학하다", desc: "enter는 '~에 들어가다'라는 타동사이므로 전치사 into 없이 enter a college로 씁니다." },
-                    { id: "194", en: "finish the test", base: "finish the test", ko: "시험을 끝내다", desc: "시험 문제를 다 풀고 마무리할 때 finish the test라고 표현합니다." },
-                    { id: "195", en: "learn grammar", base: "learn grammar", ko: "문법을 배우다", desc: "grammar는 불가산 명사이므로 관사 없이 learn grammar로 바로 연결합니다." },
-                    { id: "196", en: "pay my tuition", base: "pay one's tuition", ko: "등록금을 내다", desc: "학교 수업료(등록금)를 납부할 때 소유격과 함께 pay my/your tuition이라 합니다." },
-                    { id: "197", en: "put your hand up", base: "put one's hand up", ko: "손들다", desc: "질문하거나 발표하기 위해 한 손을 위로 들 때 put my/your hand up이라고 씁니다." },
-                    { id: "198", en: "register for classes", base: "register for classes", ko: "수강 신청 하다", desc: "새 학기 과목들을 등록할 때 전치사 for와 복수형 classes를 붙여 register for classes라 합니다." },
-                    { id: "199", en: "skip the class", base: "skip the class", ko: "수업을 빠지다", desc: "수업에 출석하지 않고 빼먹을 때 skip the class 한 덩어리로 말합니다." },
-                    { id: "200", en: "take TOEIC", base: "take TOEIC", ko: "토익 시험을 보다", desc: "어학 시험을 응시할 때도 동사 take를 써서 take TOEIC이라고 표현합니다." }
-                ],
-                modifiers: [
-                    { en: "today", ko: "오늘" },
-                    { en: "yesterday", ko: "어제" },
-                    { en: "last week", ko: "지난주" },
-                    { en: "at school", ko: "학교에서" },
-                    { en: "a few days ago", ko: "며칠 전" }
-                ],
-                drills: [
-                    { ko: "나 어제 새치기 안 했어.", en: "I didn't cut in line yesterday.", s: "I didn't", c: "cut in line", m: "yesterday" },
-                    { ko: "너 오늘 시험 끝났어?", en: "Did you finish the test today?", s: "Did you", c: "finish the test", m: "today" },
-                    { ko: "학교에서 문법을 배웠어.", en: "I learned grammar at school.", s: "I", c: "learned grammar", m: "at school" },
-                    { ko: "난 어제 등록금을 낼 수 없었어.", en: "I couldn't pay my tuition yesterday.", s: "I couldn't", c: "pay my tuition", m: "yesterday" },
-                    { ko: "내가 오늘 너 손들라고 말했잖아.", en: "I told you to put your hand up today.", s: "I told you to", c: "put your hand up", m: "today" },
-                    { ko: "너 오늘 수강 신청 했어?", en: "Did you register for classes today?", s: "Did you", c: "register for classes", m: "today" },
-                    { ko: "나 며칠 전에 수업 빼먹었어.", en: "I skipped the class a few days ago.", s: "I", c: "skipped the class", m: "a few days ago" },
-                    { ko: "내가 며칠 전에 토익 시험 보라고 말했잖아.", en: "I told you to take TOEIC a few days ago.", s: "I told you to", c: "take TOEIC", m: "a few days ago" }
-                ]
-            }
-        ];
-
-        // 책 표지 날개의 확장 시작부 & 꾸밈부
-        const EXTRA_WINGS = {
-            starters: [
-                { en: "I used to", ko: "전에는 ~했었는데" },
-                { en: "It's time to", ko: "~할 시간이야" },
-                { en: "Why don't you", ko: "~하지 그래?" },
-                { en: "How often do you", ko: "얼마나 자주 ~해?" },
-                { en: "I told you to", ko: "내가 ~하라고 했잖아" }
-            ],
-            modifiers: [
-                { en: "from now on", ko: "이제부터" },
-                { en: "over and over", ko: "반복해서" },
-                { en: "by myself", ko: "혼자, 직접" },
-                { en: "if you want", ko: "네가 원한다면" },
-                { en: "this weekend", ko: "이번 주말" }
-            ]
-        };
-
-        // ==========================================
-        // 2. 시제 변환 엔진 (기본 · 과거형 · 완료형 · 미래형)
-        // ==========================================
-        const VERB_FORMS = {
-            "brush": { past: "brushed", pp: "brushed" },
-            "clean": { past: "cleaned", pp: "cleaned" },
-            "do": { past: "did", pp: "done" },
-            "drink": { past: "drank", pp: "drunk" },
-            "eat": { past: "ate", pp: "eaten" },
-            "get": { past: "got", pp: "gotten" },
-            "have": { past: "had", pp: "had" },
-            "study": { past: "studied", pp: "studied" },
-            "take": { past: "took", pp: "taken" },
-            "wash": { past: "washed", pp: "washed" },
-            "give": { past: "gave", pp: "given" },
-            "go": { past: "went", pp: "gone" },
-            "join": { past: "joined", pp: "joined" },
-            "live": { past: "lived", pp: "lived" },
-            "make": { past: "made", pp: "made" },
-            "move": { past: "moved", pp: "moved" },
-            "see": { past: "saw", pp: "seen" },
-            "tell": { past: "told", pp: "told" },
-            "iron": { past: "ironed", pp: "ironed" },
-            "put": { past: "put", pp: "put" },
-            "surf": { past: "surfed", pp: "surfed" },
-            "show": { past: "showed", pp: "shown" },
-            "use": { past: "used", pp: "used" },
-            "close": { past: "closed", pp: "closed" },
-            "cook": { past: "cooked", pp: "cooked" },
-            "keep": { past: "kept", pp: "kept" },
-            "listen": { past: "listened", pp: "listened" },
-            "set": { past: "set", pp: "set" },
-            "bring": { past: "brought", pp: "brought" },
-            "chew": { past: "chewed", pp: "chewed" },
-            "cut": { past: "cut", pp: "cut" },
-            "download": { past: "downloaded", pp: "downloaded" },
-            "read": { past: "read", pp: "read" },
-            "separate": { past: "separated", pp: "separated" },
-            "shop": { past: "shopped", pp: "shopped" },
-            "buy": { past: "bought", pp: "bought" },
-            "order": { past: "ordered", pp: "ordered" },
-            "play": { past: "played", pp: "played" },
-            "fall": { past: "fell", pp: "fallen" },
-            "send": { past: "sent", pp: "sent" },
-            "talk": { past: "talked", pp: "talked" },
-            "change": { past: "changed", pp: "changed" },
-            "meet": { past: "met", pp: "met" },
-            "pray": { past: "prayed", pp: "prayed" },
-            "watch": { past: "watched", pp: "watched" },
-            "hear": { past: "heard", pp: "heard" },
-            "learn": { past: "learned", pp: "learned" },
-            "run": { past: "ran", pp: "run" },
-            "teach": { past: "taught", pp: "taught" },
-            "call": { past: "called", pp: "called" },
-            "pay": { past: "paid", pp: "paid" },
-            "wait": { past: "waited", pp: "waited" },
-            "write": { past: "wrote", pp: "written" },
-            "attend": { past: "attended", pp: "attended" },
-            "wear": { past: "wore", pp: "worn" },
-            "park": { past: "parked", pp: "parked" },
-            "remove": { past: "removed", pp: "removed" },
-            "stay": { past: "stayed", pp: "stayed" },
-            "draw": { past: "drew", pp: "drawn" },
-            "ride": { past: "rode", pp: "ridden" },
-            "work": { past: "worked", pp: "worked" },
-            "ask": { past: "asked", pp: "asked" },
-            "walk": { past: "walked", pp: "walked" },
-            "hold": { past: "held", pp: "held" },
-            "propose": { past: "proposed", pp: "proposed" },
-            "clap": { past: "clapped", pp: "clapped" },
-            "find": { past: "found", pp: "found" },
-            "know": { past: "knew", pp: "known" },
-            "memorize": { past: "memorized", pp: "memorized" },
-            "prepare": { past: "prepared", pp: "prepared" },
-            "enjoy": { past: "enjoyed", pp: "enjoyed" },
-            "face": { past: "faced", pp: "faced" },
-            "look": { past: "looked", pp: "looked" },
-            "turn": { past: "turned", pp: "turned" },
-            "lock": { past: "locked", pp: "locked" },
-            "arrive": { past: "arrived", pp: "arrived" },
-            "hang": { past: "hung", pp: "hung" },
-            "skip": { past: "skipped", pp: "skipped" },
-            "drop": { past: "dropped", pp: "dropped" },
-            "enter": { past: "entered", pp: "entered" },
-            "finish": { past: "finished", pp: "finished" },
-            "register": { past: "registered", pp: "registered" }
-        };
-
-        // 과거형 불규칙 동사를 원형으로 역변환하는 맵
-        const PAST_TO_BASE = {};
-        Object.entries(VERB_FORMS).forEach(([base, forms]) => {
-            PAST_TO_BASE[forms.past] = base;
-        });
-
-        function inflectCorePhrase(coreEn, formType) {
-            const parts = coreEn.trim().split(/\s+/);
-            if (parts.length === 0) return coreEn;
-            const rawFirst = parts[0].toLowerCase();
-            const baseVerb = PAST_TO_BASE[rawFirst] || rawFirst;
-            const entry = VERB_FORMS[baseVerb];
-
-            if (formType === 'base') {
-                parts[0] = baseVerb;
-            } else if (formType === 'past') {
-                parts[0] = entry ? entry.past : (baseVerb.endsWith('e') ? baseVerb + 'd' : baseVerb + 'ed');
-            } else if (formType === 'pp') {
-                parts[0] = entry ? entry.pp : (baseVerb.endsWith('e') ? baseVerb + 'd' : baseVerb + 'ed');
-            }
-            return parts.join(' ');
-        }
-
-        function transformSentenceByTense(starterEn, coreEn, modifierEn, tense) {
-            const modPart = modifierEn ? ` ${modifierEn}` : '';
-            const cleanStarter = starterEn.trim();
-            const baseCore = inflectCorePhrase(coreEn, 'base');
-            const pastCore = inflectCorePhrase(coreEn, 'past');
-            const ppCore = inflectCorePhrase(coreEn, 'pp');
-
-            if (tense === 'base') {
-                const isQuestion = /^(Can I|Can you|Will you|Do I|Do you|How often|Did you)/i.test(cleanStarter);
-                const punct = isQuestion ? '?' : '.';
-                // Day 5, 10, 15, 20의 "I (과거형)" 처리
-                if (cleanStarter === 'I' && coreEn !== baseCore) {
-                    return `${cleanStarter} ${coreEn}${modPart}${punct}`;
-                }
-                return `${cleanStarter} ${baseCore}${modPart}${punct}`;
-            }
-
-            if (tense === 'past') {
-                if (/^Can I/i.test(cleanStarter)) return `Could I ${baseCore}${modPart}?`;
-                if (/^Can you/i.test(cleanStarter)) return `Could you ${baseCore}${modPart}?`;
-                if (/^Will you/i.test(cleanStarter)) return `Did you ${baseCore}${modPart}?`;
-                if (/^Do I have to/i.test(cleanStarter)) return `Did I have to ${baseCore}${modPart}?`;
-                if (/^Why don't you/i.test(cleanStarter)) return `Why didn't you ${baseCore}${modPart}?`;
-                if (/^Do you want to/i.test(cleanStarter)) return `Did you want to ${baseCore}${modPart}?`;
-                if (/^How often do you/i.test(cleanStarter)) return `How often did you ${baseCore}${modPart}?`;
-                if (/^Did you/i.test(cleanStarter)) return `Did you ${baseCore}${modPart}?`;
-                if (/^Let's/i.test(cleanStarter)) return `We ${pastCore}${modPart}.`;
-                if (/^(Don't|Please)/i.test(cleanStarter)) return `I didn't ${baseCore}${modPart}.`;
-                if (/^I will/i.test(cleanStarter)) return `I was going to ${baseCore}${modPart}.`;
-                if (/^I won't/i.test(cleanStarter)) return `I didn't ${baseCore}${modPart}.`;
-                if (/^I can/i.test(cleanStarter)) return `I could ${baseCore}${modPart}.`;
-                if (/^I couldn't/i.test(cleanStarter)) return `I couldn't ${baseCore}${modPart}.`;
-                if (/^I have to/i.test(cleanStarter)) return `I had to ${baseCore}${modPart}.`;
-                if (/^I want to/i.test(cleanStarter)) return `I wanted to ${baseCore}${modPart}.`;
-                if (/^I don't want to/i.test(cleanStarter)) return `I didn't want to ${baseCore}${modPart}.`;
-                if (/^I don't/i.test(cleanStarter)) return `I didn't ${baseCore}${modPart}.`;
-                if (/^I used to/i.test(cleanStarter)) return `I used to ${baseCore}${modPart}.`;
-                if (/^It's time to/i.test(cleanStarter)) return `It was time to ${baseCore}${modPart}.`;
-                if (/^I told you to/i.test(cleanStarter)) return `I had told you to ${baseCore}${modPart}.`;
-                return `I ${pastCore}${modPart}.`;
-            }
-
-            if (tense === 'perfect') {
-                if (/^(Can you|Will you|Why don't you|Do you want to|How often do you|Did you)/i.test(cleanStarter)) {
-                    return `Have you ${ppCore}${modPart}?`;
-                }
-                if (/^(Can I|Do I have to)/i.test(cleanStarter)) {
-                    return `Have I ${ppCore}${modPart}?`;
-                }
-                if (/^Let's/i.test(cleanStarter)) return `We have ${ppCore}${modPart}.`;
-                if (/^(I don't|I didn't|I won't|I couldn't|I don't want to|Don't)/i.test(cleanStarter)) {
-                    return `I haven't ${ppCore}${modPart}.`;
-                }
-                return `I have ${ppCore}${modPart}.`;
-            }
-
-            if (tense === 'future') {
-                if (/^(Can you|Will you|Why don't you|Do you want to|How often do you|Did you)/i.test(cleanStarter)) {
-                    return `Will you ${baseCore}${modPart}?`;
-                }
-                if (/^(Can I|Do I have to)/i.test(cleanStarter)) {
-                    return `Will I ${baseCore}${modPart}?`;
-                }
-                if (/^Let's/i.test(cleanStarter)) return `We will ${baseCore}${modPart}.`;
-                if (/^(I don't|I didn't|I won't|I couldn't|I don't want to|Don't)/i.test(cleanStarter)) {
-                    return `I won't ${baseCore}${modPart}.`;
-                }
-                return `I will ${baseCore}${modPart}.`;
-            }
-
-            return `${cleanStarter} ${coreEn}${modPart}.`;
-        }
-
-        function transformKoreanByTense(koText, tense) {
-            if (tense === 'base') return koText;
-            const prefixMap = {
-                past: '[과거] ',
-                perfect: '[완료·경험] ',
-                future: '[미래] '
-            };
-            return (prefixMap[tense] || '') + koText;
-        }
-
-        // ==========================================
-        // 3. 앱 전역 상태 및 로컬 스토리지 동기화
-        // ==========================================
-        const STORAGE_KEY = 'chunk_english_student_data_v3';
+        const STORAGE_KEY = 'chunk_english_master_v3';
 
         const state = {
             currentDay: 1,
             currentTab: 'preview',
-            tense: 'base', // 'base' | 'past' | 'perfect' | 'future'
+            tense: 'base',
             studentName: '',
-            completedDays: [],
             totalSpoken: 0,
-            coreSpeakCounts: {},      // { "001": 5, ... }
-            sentenceSpeakCounts: {},  // { "1-0": 5, ... }
-            quizResults: {},          // { 1: { score: 100, attempts: 1, completed: true } }
-            dailyLogs: {},            // { "2026-12-01": { seconds: 120, spoken: 15, days: [1] } }
-            calendarYear: new Date().getFullYear(),
-            calendarMonth: new Date().getMonth(),
-            selectedCalendarDate: null,
-            // 청크 조립기 상태
+            completedDays: [],
+            coreSpeakCounts: {},
+            sentenceSpeakCounts: {},
+            quizResults: {},
+            quizAnswers: {},
+            quizSubmitted: false,
             builderStarter: null,
             builderCore: null,
             builderModifier: null,
-            // 스피킹 훈련 상태
             speakingIndex: 0,
             isListening: false,
             transcript: '',
@@ -1319,9 +297,10 @@
             showAnswer: false,
             userAudioUrl: null,
             isShadowLooping: false,
-            // 퀴즈 상태
-            quizAnswers: {},
-            quizSubmitted: false
+            dailyLogs: {},
+            calendarYear: new Date().getFullYear(),
+            calendarMonth: new Date().getMonth(),
+            selectedCalendarDate: null
         };
 
         function getTodayIsoKey() {
@@ -1337,10 +316,18 @@
             if (!state.dailyLogs[key]) {
                 state.dailyLogs[key] = { seconds: 0, spoken: 0, days: [] };
             }
+            if (!Array.isArray(state.dailyLogs[key].days)) {
+                state.dailyLogs[key].days = [];
+            }
             if (!state.dailyLogs[key].days.includes(state.currentDay)) {
                 state.dailyLogs[key].days.push(state.currentDay);
             }
             return state.dailyLogs[key];
+        }
+
+        function updateStreakBadge() {
+            const el = document.getElementById('streak-count');
+            if (el) el.textContent = state.totalSpoken || 0;
         }
 
         function saveLocalStudyLogs() {
@@ -1348,88 +335,1097 @@
                 const payload = {
                     currentDay: state.currentDay,
                     studentName: state.studentName,
-                    completedDays: state.completedDays,
                     totalSpoken: state.totalSpoken,
+                    completedDays: state.completedDays,
                     coreSpeakCounts: state.coreSpeakCounts,
                     sentenceSpeakCounts: state.sentenceSpeakCounts,
                     quizResults: state.quizResults,
                     dailyLogs: state.dailyLogs
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                updateStreakBadge();
             } catch (e) {}
-            const streakEl = document.getElementById('streak-count');
-            if (streakEl) streakEl.textContent = state.totalSpoken;
         }
 
         function loadLocalStudyLogs() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
+                if (!raw) {
+                    updateStreakBadge();
+                    return;
+                }
                 const data = JSON.parse(raw);
                 if (data.currentDay) state.currentDay = data.currentDay;
-                if (data.studentName) state.studentName = data.studentName;
-                if (Array.isArray(data.completedDays)) state.completedDays = data.completedDays;
+                if (typeof data.studentName === 'string') state.studentName = data.studentName;
                 if (typeof data.totalSpoken === 'number') state.totalSpoken = data.totalSpoken;
+                if (Array.isArray(data.completedDays)) state.completedDays = data.completedDays;
                 if (data.coreSpeakCounts) state.coreSpeakCounts = data.coreSpeakCounts;
                 if (data.sentenceSpeakCounts) state.sentenceSpeakCounts = data.sentenceSpeakCounts;
                 if (data.quizResults) state.quizResults = data.quizResults;
                 if (data.dailyLogs) state.dailyLogs = data.dailyLogs;
             } catch (e) {}
-            const streakEl = document.getElementById('streak-count');
-            if (streakEl) streakEl.textContent = state.totalSpoken;
+            updateStreakBadge();
         }
 
         let usageTimerInterval = null;
         function startAppUsageTimer() {
             if (usageTimerInterval) clearInterval(usageTimerInterval);
             usageTimerInterval = setInterval(() => {
-                if (document.visibilityState === 'visible') {
-                    const log = ensureTodayLog();
-                    log.seconds += 1;
+                if (document.hidden) return;
+                const log = ensureTodayLog();
+                log.seconds = (log.seconds || 0) + 1;
+                if (log.seconds % 5 === 0) {
                     saveLocalStudyLogs();
+                    if (state.currentTab === 'calendar') {
+                        renderMainContent();
+                    }
                 }
             }, 1000);
         }
 
         function formatDurationKo(totalSec) {
-            if (!totalSec || totalSec <= 0) return '0초';
-            const mins = Math.floor(totalSec / 60);
-            const secs = totalSec % 60;
-            if (mins === 0) return `${secs}초`;
-            if (secs === 0) return `${mins}분`;
-            return `${mins}분 ${secs}초`;
+            const sec = Math.max(0, Math.floor(totalSec || 0));
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            if (h > 0) return `${h}시간 ${m}분`;
+            if (m > 0) return `${m}분 ${s}초`;
+            return `${s}초`;
         }
 
         function formatShortBadgeTime(totalSec) {
-            if (!totalSec || totalSec <= 0) return '';
-            const mins = Math.floor(totalSec / 60);
-            if (mins < 1) return `${totalSec}초`;
-            return `${mins}분`;
+            const sec = Math.max(0, Math.floor(totalSec || 0));
+            const m = Math.floor(sec / 60);
+            if (m >= 60) return `${Math.floor(m / 60)}시간+`;
+            if (m > 0) return `${m}분`;
+            return `${sec}초`;
         }
 
         // ==========================================
-        // 4. 음성 합성(TTS) 및 50문장 조합 헬퍼
+        // 2. 불규칙 동사 변환 및 시제 변환 엔진 (기본/과거/완료/미래)
+        // ==========================================
+        const VERB_FORMS = {
+            brush: { past: 'brushed', pp: 'brushed' },
+            clean: { past: 'cleaned', pp: 'cleaned' },
+            do: { past: 'did', pp: 'done' },
+            drink: { past: 'drank', pp: 'drunk' },
+            eat: { past: 'ate', pp: 'eaten' },
+            get: { past: 'got', pp: 'gotten' },
+            have: { past: 'had', pp: 'had' },
+            study: { past: 'studied', pp: 'studied' },
+            take: { past: 'took', pp: 'taken' },
+            wash: { past: 'washed', pp: 'washed' },
+            give: { past: 'gave', pp: 'given' },
+            go: { past: 'went', pp: 'gone' },
+            join: { past: 'joined', pp: 'joined' },
+            live: { past: 'lived', pp: 'lived' },
+            make: { past: 'made', pp: 'made' },
+            move: { past: 'moved', pp: 'moved' },
+            see: { past: 'saw', pp: 'seen' },
+            tell: { past: 'told', pp: 'told' },
+            iron: { past: 'ironed', pp: 'ironed' },
+            put: { past: 'put', pp: 'put' },
+            surf: { past: 'surfed', pp: 'surfed' },
+            show: { past: 'showed', pp: 'shown' },
+            use: { past: 'used', pp: 'used' },
+            close: { past: 'closed', pp: 'closed' },
+            cook: { past: 'cooked', pp: 'cooked' },
+            keep: { past: 'kept', pp: 'kept' },
+            listen: { past: 'listened', pp: 'listened' },
+            set: { past: 'set', pp: 'set' },
+            bring: { past: 'brought', pp: 'brought' },
+            chew: { past: 'chewed', pp: 'chewed' },
+            cut: { past: 'cut', pp: 'cut' },
+            download: { past: 'downloaded', pp: 'downloaded' },
+            read: { past: 'read', pp: 'read' },
+            separate: { past: 'separated', pp: 'separated' },
+            shop: { past: 'shopped', pp: 'shopped' },
+            buy: { past: 'bought', pp: 'bought' },
+            order: { past: 'ordered', pp: 'ordered' },
+            play: { past: 'played', pp: 'played' },
+            fall: { past: 'fell', pp: 'fallen' },
+            send: { past: 'sent', pp: 'sent' },
+            talk: { past: 'talked', pp: 'talked' },
+            change: { past: 'changed', pp: 'changed' },
+            meet: { past: 'met', pp: 'met' },
+            pray: { past: 'prayed', pp: 'prayed' },
+            watch: { past: 'watched', pp: 'watched' },
+            hear: { past: 'heard', pp: 'heard' },
+            learn: { past: 'learned', pp: 'learned' },
+            run: { past: 'ran', pp: 'run' },
+            teach: { past: 'taught', pp: 'taught' },
+            call: { past: 'called', pp: 'called' },
+            pay: { past: 'paid', pp: 'paid' },
+            wait: { past: 'waited', pp: 'waited' },
+            write: { past: 'wrote', pp: 'written' },
+            attend: { past: 'attended', pp: 'attended' },
+            wear: { past: 'wore', pp: 'worn' },
+            park: { past: 'parked', pp: 'parked' },
+            remove: { past: 'removed', pp: 'removed' },
+            stay: { past: 'stayed', pp: 'stayed' },
+            draw: { past: 'drew', pp: 'drawn' },
+            ride: { past: 'rode', pp: 'ridden' },
+            work: { past: 'worked', pp: 'worked' },
+            ask: { past: 'asked', pp: 'asked' },
+            walk: { past: 'walked', pp: 'walked' },
+            hold: { past: 'held', pp: 'held' },
+            propose: { past: 'proposed', pp: 'proposed' },
+            clap: { past: 'clapped', pp: 'clapped' },
+            find: { past: 'found', pp: 'found' },
+            know: { past: 'knew', pp: 'known' },
+            memorize: { past: 'memorized', pp: 'memorized' },
+            prepare: { past: 'prepared', pp: 'prepared' },
+            enjoy: { past: 'enjoyed', pp: 'enjoyed' },
+            face: { past: 'faced', pp: 'faced' },
+            look: { past: 'looked', pp: 'looked' },
+            turn: { past: 'turned', pp: 'turned' },
+            lock: { past: 'locked', pp: 'locked' },
+            arrive: { past: 'arrived', pp: 'arrived' },
+            hang: { past: 'hung', pp: 'hung' },
+            skip: { past: 'skipped', pp: 'skipped' },
+            drop: { past: 'dropped', pp: 'dropped' },
+            enter: { past: 'entered', pp: 'entered' },
+            finish: { past: 'finished', pp: 'finished' },
+            register: { past: 'registered', pp: 'registered' }
+        };
+
+        function getBaseVerbFromPhrase(phrase) {
+            const clean = String(phrase || '').trim();
+            const firstWord = clean.split(/\s+/)[0].toLowerCase();
+            for (const [base, forms] of Object.entries(VERB_FORMS)) {
+                if (firstWord === base || firstWord === forms.past || firstWord === forms.pp) {
+                    return { base, rest: clean.slice(firstWord.length) };
+                }
+            }
+            return { base: firstWord, rest: clean.slice(firstWord.length) };
+        }
+
+        function inflectCorePhrase(phrase, targetForm) {
+            const { base, rest } = getBaseVerbFromPhrase(phrase);
+            if (!base) return phrase;
+            if (targetForm === 'base') return `${base}${rest}`;
+            const entry = VERB_FORMS[base];
+            if (entry) {
+                return `${entry[targetForm] || base}${rest}`;
+            }
+            if (base.endsWith('e')) return `${base}d${rest}`;
+            if (base.endsWith('y') && !/[aeiou]y$/.test(base)) return `${base.slice(0, -1)}ied${rest}`;
+            return `${base}ed${rest}`;
+        }
+
+        function transformSentenceByTense(starterEn, coreEn, modifierEn, tense) {
+            let st = String(starterEn || '').replace(/~|\?/g, '').trim();
+            let cr = String(coreEn || '').trim();
+            const mod = String(modifierEn || '').trim();
+
+            if (st === "Let's") cr = cr.replace(/\b(my|your)\b/g, 'our');
+            else if (/^(Don't|Please|Will you|Why don't you|Can you|How often do you)/i.test(st)) cr = cr.replace(/\b(my|our)\b/g, 'your');
+            else cr = cr.replace(/\b(your|our)\b/g, 'my');
+
+            const isOrigQuestion = /\?$/.test(String(starterEn || '').trim()) || /^(Can I|Can you|Will you|Do I|Do you|How often|Did you)/i.test(st);
+
+            if (tense === 'base') {
+                const punct = isOrigQuestion ? '?' : '.';
+                return `${st} ${cr}${mod ? ' ' + mod : ''}${punct}`;
+            }
+
+            const baseCr = inflectCorePhrase(cr, 'base');
+            const pastCr = inflectCorePhrase(cr, 'past');
+            const ppCr = inflectCorePhrase(cr, 'pp');
+
+            if (tense === 'past') {
+                if (isOrigQuestion) {
+                    return `Did ${/you/i.test(st) ? 'you' : 'I'} ${baseCr}${mod ? ' ' + mod : ''}?`;
+                }
+                if (/don't|won't|didn't/i.test(st)) {
+                    return `I didn't ${baseCr}${mod ? ' ' + mod : ''}.`;
+                }
+                if (/can|couldn't/i.test(st)) {
+                    return `I couldn't ${baseCr}${mod ? ' ' + mod : ''}.`;
+                }
+                if (/want to/i.test(st)) {
+                    return `I wanted to ${baseCr}${mod ? ' ' + mod : ''}.`;
+                }
+                if (/have to/i.test(st)) {
+                    return `I had to ${baseCr}${mod ? ' ' + mod : ''}.`;
+                }
+                return `I ${pastCr}${mod ? ' ' + mod : ''}.`;
+            }
+
+            if (tense === 'perfect') {
+                if (isOrigQuestion) {
+                    return `Have ${/you/i.test(st) ? 'you' : 'I'} ${ppCr}${mod ? ' ' + mod : ''}?`;
+                }
+                if (/don't|won't|didn't/i.test(st)) {
+                    return `I haven't ${ppCr}${mod ? ' ' + mod : ''}.`;
+                }
+                return `I have ${ppCr}${mod ? ' ' + mod : ''}.`;
+            }
+
+            if (tense === 'future') {
+                if (isOrigQuestion) {
+                    return `Will ${/you/i.test(st) ? 'you' : 'I'} ${baseCr}${mod ? ' ' + mod : ''}?`;
+                }
+                if (/don't|won't|didn't/i.test(st)) {
+                    return `I won't ${baseCr}${mod ? ' ' + mod : ''}.`;
+                }
+                return `I will ${baseCr}${mod ? ' ' + mod : ''}.`;
+            }
+
+            return `${st} ${cr}${mod ? ' ' + mod : ''}.`;
+        }
+
+        function transformKoreanByTense(koText, tense) {
+            if (tense === 'base') return koText;
+            if (tense === 'past') return `[과거] ${koText}`;
+            if (tense === 'perfect') return `[완료 · ~해 왔다/했다] ${koText}`;
+            if (tense === 'future') return `[미래 · ~할 것이다] ${koText}`;
+            return koText;
+        }
+
+        // ==========================================
+        // 3. 책 표지 날개 확장 청크 & 20일 커리큘럼 전체 데이터 (DAY 01 ~ DAY 20)
+        // ==========================================
+        const EXTRA_WINGS = {
+            starters: [
+                { en: 'I used to', ko: '전에는 ~했었는데' },
+                { en: "I didn't", ko: '~ 안 했어' },
+                { en: "I couldn't", ko: '~할 수 없었어' },
+                { en: 'Did you ~?', ko: '~했어?' },
+                { en: 'I will', ko: '~할 거야' },
+                { en: "I won't", ko: '~ 안 할 거야' },
+                { en: 'Will you ~?', ko: '~할 거야?' },
+                { en: 'I', ko: '나 ~해' },
+                { en: "Let's", ko: '~하자' },
+                { en: "Don't", ko: '~하지 마' },
+                { en: "I don't", ko: '~ 안 해' },
+                { en: 'Please', ko: '~해 주세요' },
+                { en: 'I can', ko: '~할 수 있어' },
+                { en: 'I have to', ko: '~해야 해' },
+                { en: 'I want to', ko: '~하고 싶어' },
+                { en: "I don't want to", ko: '~하고 싶지 않아' },
+                { en: "It's time to", ko: '~할 시간이야' },
+                { en: 'I used to', ko: '전에는 ~했었는데' },
+                { en: 'I told you to', ko: '내가 ~하라고 했잖아' },
+                { en: 'Can I ~?', ko: '~해도 돼?' },
+                { en: 'Can you ~?', ko: '~할 수 있어?' },
+                { en: 'Do I have to ~?', ko: '~해야 해?' },
+                { en: 'Do you want to ~?', ko: '~하고 싶어?' },
+                { en: "Why don't you ~?", ko: '~하지 그래?' },
+                { en: 'How often do you ~?', ko: '얼마나 자주 ~해?' }
+            ],
+            modifiers: [
+                { en: 'last weekend', ko: '지난 주말' },
+                { en: 'last week', ko: '지난주' },
+                { en: 'a few days ago', ko: '며칠 전' },
+                { en: 'yesterday', ko: '어제' },
+                { en: 'last night', ko: '어젯밤' },
+                { en: 'this morning', ko: '오늘 아침' },
+                { en: 'before class', ko: '수업 전' },
+                { en: 'now', ko: '지금, 이제' },
+                { en: 'today', ko: '오늘' },
+                { en: 'tonight', ko: '오늘 밤' },
+                { en: 'tomorrow', ko: '내일' },
+                { en: 'this weekend', ko: '이번 주말' },
+                { en: 'from now on', ko: '이제부터' },
+                { en: 'after class', ko: '수업 후' },
+                { en: 'all day', ko: '하루 종일' },
+                { en: 'every day', ko: '매일' },
+                { en: 'these days', ko: '요즘' },
+                { en: 'sometimes', ko: '가끔' },
+                { en: 'in the morning', ko: '아침에' },
+                { en: 'during the week', ko: '주중에' },
+                { en: 'for a while', ko: '잠깐, 한동안' },
+                { en: 'in class', ko: '수업 시간에' },
+                { en: 'at home', ko: '집에서' },
+                { en: 'at school', ko: '학교에서' },
+                { en: 'at the park', ko: '공원에서' },
+                { en: 'in downtown', ko: '시내에' },
+                { en: 'outside', ko: '밖에' },
+                { en: 'here', ko: '여기' },
+                { en: 'with you', ko: '너와' },
+                { en: 'with friends', ko: '친구들과' },
+                { en: 'by myself', ko: '혼자서, 직접' },
+                { en: 'if you want', ko: '네가 원한다면' },
+                { en: 'over and over', ko: '반복해서' },
+                { en: 'anymore', ko: '더 이상' }
+            ]
+        };
+
+        const CHUNK_CURRICULUM = [
+            {
+                day: 1, title: '50문장 마스터 · 아침 일상',
+                todayExpr: { en: 'I brush my teeth in the morning.', ko: '난 아침에 이를 닦아.' },
+                starters: [
+                    { en: 'I', ko: '나 ~해' }, { en: "Let's", ko: '~하자' }, { en: 'I will', ko: '~할 거야' },
+                    { en: 'I can', ko: '~할 수 있어' }, { en: "Don't", ko: '~하지 마' }
+                ],
+                cores: [
+                    { id: '001', en: 'brush my teeth', ko: '이를 닦다', desc: "원래 'brush one's teeth' 형태이며 주어에 맞춰 my/your/our로 바꿉니다. 치아는 여러 개이므로 복수형 teeth를 씁니다." },
+                    { id: '002', en: 'clean the room', ko: '방 청소하다', desc: '일상에서 특정 방을 청소할 때 정관사 the를 붙여 clean the room으로 한 덩어리처럼 말합니다.' },
+                    { id: '003', en: 'do the laundry', ko: '빨래하다', desc: 'wash clothes 대신 원어민은 가사노동인 빨래를 do the laundry라는 고정 청크로 훨씬 자주 씁니다.' },
+                    { id: '004', en: 'drink water', ko: '물 마시다', desc: 'water는 셀 수 없는 명사이므로 앞에 a를 붙이지 않고 바로 drink water로 연결합니다.' },
+                    { id: '005', en: 'eat fruits', ko: '과일을 먹다', desc: '여러 종류의 과일을 먹을 때 복수형 fruits를 쓰며, 일반적으로는 eat fruit도 자연스럽습니다.' },
+                    { id: '006', en: 'get up', ko: '일어나다', desc: 'wake up이 잠에서 눈을 뜨는 순간이라면, get up은 이불을 박차고 잠자리에서 몸을 일으키는 동작입니다.' },
+                    { id: '007', en: 'have breakfast', ko: '아침을 먹다', desc: '식사 이름(breakfast, lunch, dinner) 앞에는 관사(a/the)를 붙이지 않고 have와 바로 결합합니다.' },
+                    { id: '008', en: 'study English', ko: '영어 공부하다', desc: '언어 이름(English) 앞에도 관사를 쓰지 않으며, 첫 글자는 항상 대문자로 표기합니다.' },
+                    { id: '009', en: 'take a shower', ko: '샤워하다', desc: '영국식 have a shower와 달리 미국 일상회화에서는 take a shower를 가장 많이 사용합니다.' },
+                    { id: '010', en: 'wash my face', ko: '세수하다', desc: 'wash one’s face 구조로, 주어에 따라 my face, your face, our face로 소유격을 바꿔 말합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'all day', ko: '하루 종일' }, { en: 'at home', ko: '집에서' },
+                    { en: 'every day', ko: '매일' }, { en: 'in the morning', ko: '아침에' }
+                ],
+                drills: [
+                    { s: 'I', c: 'brush my teeth', m: 'in the morning', ko: '난 아침에 이 닦아.' },
+                    { s: 'I', c: 'clean the room', m: 'every day', ko: '난 매일 방 청소해.' },
+                    { s: "Don't", c: 'do the laundry', m: 'at home', ko: '집에서 빨래하지 마.' },
+                    { s: 'I', c: 'drink water', m: 'in the morning', ko: '난 아침에 물 마셔.' },
+                    { s: 'I can', c: 'eat fruits', m: 'every day', ko: '난 매일 과일을 먹을 수 있어.' },
+                    { s: "Let's", c: 'have breakfast', m: 'today', ko: '우리 오늘 아침 먹자.' },
+                    { s: 'I will', c: 'study English', m: 'all day', ko: '난 하루 종일 영어 공부할 거야.' },
+                    { s: 'I', c: 'take a shower', m: 'every day', ko: '난 매일 샤워해.' }
+                ]
+            },
+            {
+                day: 2, title: '100문장 마스터 · 의지와 계획',
+                todayExpr: { en: "I don't want to go to bed now.", ko: '지금은 자고 싶지 않아.' },
+                starters: [
+                    { en: 'Please', ko: '~해 주세요' }, { en: "I won't", ko: '~ 안 할 거야' }, { en: 'I have to', ko: '~해야 해' },
+                    { en: 'I want to', ko: '~하고 싶어' }, { en: "I don't want to", ko: '~하고 싶지 않아' }
+                ],
+                cores: [
+                    { id: '011', en: 'drink milk', ko: '우유를 마시다', desc: '액체류인 milk 앞에는 관사를 쓰지 않고 drink milk로 바로 이어 말합니다.' },
+                    { id: '012', en: 'eat bread', ko: '빵을 먹다', desc: 'bread 역시 셀 수 없는 명사로 취급되어 관사 없이 eat bread 형태로 씁니다.' },
+                    { id: '013', en: 'give blood', ko: '헌혈하다', desc: '피를 나눈다는 의미에서 donate 대신 원어민 일상에서는 give blood를 즐겨 씁니다.' },
+                    { id: '014', en: 'go to bed', ko: '자러 가다, 자다', desc: '잠자리에 들어 잠드는 행위를 뜻하며, 낮잠이나 쪽잠은 go to sleep을 주로 씁니다.' },
+                    { id: '015', en: 'join the army', ko: '입대하다', desc: '군 조직에 들어간다는 뜻으로 정관사 the를 붙여 join the army라고 표현합니다.' },
+                    { id: '016', en: 'live here', ko: '여기서 살다', desc: 'here 자체가 장소 부사이므로 앞에 전치사 in이나 at을 붙이지 않습니다.' },
+                    { id: '017', en: 'make a donation', ko: '기부하다', desc: '동사 donate 대신 make + 명사 형태로 make a donation을 쓰면 회화에서 훨씬 자연스럽습니다.' },
+                    { id: '018', en: 'move out', ko: '이사 가다', desc: '살던 집에서 짐을 빼서 나간다는 의미의 구동사로, 반대로 이사 들어오는 것은 move in입니다.' },
+                    { id: '019', en: 'see a dentist', ko: '치과 진찰을 받다', desc: '병원에 진료를 받으러 갈 때는 go to the hospital보다 see a dentist/doctor를 씁니다.' },
+                    { id: '020', en: 'tell the truth', ko: '진실을 말하다', desc: '거짓말하다는 tell a lie(부정관사 a), 진실을 말하다는 tell the truth(정관사 the)로 짝지어 외우세요.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'by myself', ko: '혼자, 직접' },
+                    { en: 'anymore', ko: '더 이상' }, { en: 'during the week', ko: '주중에' }
+                ],
+                drills: [
+                    { s: "I won't", c: 'drink milk', m: 'anymore', ko: '난 더 이상 우유 안 마실 거야.' },
+                    { s: 'I want to', c: 'eat bread', m: 'today', ko: '오늘은 빵 먹고 싶어.' },
+                    { s: "I don't want to", c: 'go to bed', m: 'now', ko: '지금은 자고 싶지 않아.' },
+                    { s: 'I have to', c: 'join the army', m: 'today', ko: '나 오늘 입대해야 해.' },
+                    { s: 'I have to', c: 'live here', m: 'by myself', ko: '나 혼자 여기서 살아야 해.' },
+                    { s: 'I want to', c: 'move out', m: 'during the week', ko: '주중에 이사 가고 싶어.' },
+                    { s: 'I want to', c: 'see a dentist', m: 'today', ko: '오늘 치과 진찰 받고 싶어.' },
+                    { s: 'Please', c: 'tell the truth', m: 'now', ko: '이제 솔직하게 말하세요.' }
+                ]
+            },
+            {
+                day: 3, title: '150문장 마스터 · 습관과 허락',
+                todayExpr: { en: 'Can I surf the internet for a while?', ko: '잠깐 인터넷 서핑 해도 돼?' },
+                starters: [
+                    { en: "I don't", ko: '~ 안 해' }, { en: 'I used to', ko: '전에는 ~했었는데' }, { en: "It's time to", ko: '~할 시간이야' },
+                    { en: 'Can I ~?', ko: '~해도 돼?' }, { en: 'Can you ~?', ko: '~할 수 있어?' }
+                ],
+                cores: [
+                    { id: '021', en: 'drink juice', ko: '주스를 마시다', desc: '주스 한 잔을 강조할 땐 a glass of juice라고 하지만, 일상 동작은 drink juice로 충분합니다.' },
+                    { id: '022', en: 'eat meat', ko: '고기를 먹다', desc: '고기 종류 전체를 가리킬 때 관사 없이 eat meat라고 표현합니다.' },
+                    { id: '023', en: 'iron a shirt', ko: '셔츠를 다리다', desc: 'iron은 명사로 다리미, 동사로 다림질하다라는 뜻을 가진 유용한 생활 동사입니다.' },
+                    { id: '024', en: 'live alone', ko: '혼자 살다', desc: '혼자서 자취하거나 독신으로 살 때 가장 직관적으로 쓰는 표현입니다.' },
+                    { id: '025', en: 'put on socks', ko: '양말을 신다', desc: '양말은 한 켤레(두 짝)이므로 항상 복수형 socks를 쓰며, 신는 동작은 put on입니다.' },
+                    { id: '026', en: 'surf the internet', ko: '인터넷 서핑을 하다', desc: '정보의 바다에서 파도타기를 한다는 비유로, internet 앞에는 항상 the를 붙입니다.' },
+                    { id: '027', en: 'take a bus', ko: '버스를 타다', desc: '교통수단을 이용할 때는 ride보다 take를 주로 쓰며, 특정 노선 버스는 take the bus라고 합니다.' },
+                    { id: '028', en: 'show my hobbies', ko: '취미를 보여 주다', desc: 'show one’s hobbies 형태로 상대에게 취미를 보여줄 때는 show your hobbies로 바꿉니다.' },
+                    { id: '029', en: 'use a hair dryer', ko: '헤어드라이기를 쓰다', desc: '가전제품 하나를 사용할 때 부정관사 a를 붙여 use a hair dryer로 말합니다.' },
+                    { id: '030', en: 'wash my hands', ko: '손을 씻다', desc: '보통 두 손을 함께 씻으므로 복수형 hands를 사용합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'here', ko: '여기' }, { en: 'today', ko: '오늘' },
+                    { en: 'at home', ko: '집에서' }, { en: 'for a while', ko: '잠깐, 한동안' }
+                ],
+                drills: [
+                    { s: 'Can I ~?', c: 'eat meat', m: 'today', ko: '나 오늘 고기 먹어도 돼?' },
+                    { s: "I don't", c: 'iron a shirt', m: 'at home', ko: '난 집에서 셔츠 안 다려.' },
+                    { s: "It's time to", c: 'live alone', m: 'now', ko: '이제 혼자 살 때야.' },
+                    { s: 'Can I ~?', c: 'surf the internet', m: 'for a while', ko: '잠깐 인터넷 서핑 해도 돼?' },
+                    { s: 'I used to', c: 'take a bus', m: 'here', ko: '전에는 여기서 버스를 탔었는데.' },
+                    { s: 'Can you ~?', c: 'show your hobbies', m: 'now', ko: '지금 네 취미를 보여 줄 수 있어?' },
+                    { s: 'Can I ~?', c: 'use a hair dryer', m: 'for a while', ko: '나 잠깐 헤어드라이기 써도 돼?' },
+                    { s: "It's time to", c: 'wash our hands', m: 'now', ko: '이제 우리 손 씻을 시간이야.' }
+                ]
+            },
+            {
+                day: 4, title: '200문장 마스터 · 질문과 제안',
+                todayExpr: { en: 'How often do you cook dinner at home?', ko: '얼마나 자주 집에서 저녁 요리해?' },
+                starters: [
+                    { en: 'Will you ~?', ko: '~할 거야?' }, { en: 'Do I have to ~?', ko: '~해야 해?' }, { en: "Why don't you ~?", ko: '~하지 그래?' },
+                    { en: 'Do you want to ~?', ko: '~하고 싶어?' }, { en: 'How often do you ~?', ko: '얼마나 자주 ~해?' }
+                ],
+                cores: [
+                    { id: '031', en: 'close the window', ko: '창문을 닫다', desc: '서로 알고 있는 방 안의 창문을 닫을 때 정관사 the를 붙여 close the window라고 합니다.' },
+                    { id: '032', en: 'cook dinner', ko: '저녁을 요리하다', desc: '식사명(dinner) 앞에는 관사 없이 cook dinner로 깔끔하게 연결합니다.' },
+                    { id: '033', en: 'eat fried eggs', ko: '계란 프라이를 먹다', desc: '계란 프라이는 fried egg로 표현하며, 일상적으로 먹을 땐 복수형 fried eggs를 자주 씁니다.' },
+                    { id: '034', en: 'get home late', ko: '(집에) 늦게 들어가다', desc: 'home이 부사로 쓰이므로 get to home이 아니라 전치사 없이 바로 get home late라고 합니다.' },
+                    { id: '035', en: 'go out', ko: '(밖에) 나가다', desc: '집 밖으로 외출하거나 놀러 나갈 때 가장 기본이 되는 구동사입니다.' },
+                    { id: '036', en: 'keep a diary', ko: '일기를 쓰다', desc: 'write a diary보다 원어민은 꾸준히 기록을 유지한다는 뉘앙스의 keep a diary를 씁니다.' },
+                    { id: '037', en: 'listen to the radio', ko: '라디오를 듣다', desc: 'listen 뒤에는 항상 전치사 to가 따라오며, 미디어 매체(radio) 앞에는 the를 붙입니다.' },
+                    { id: '038', en: 'go bowling', ko: '볼링을 치다', desc: '스포츠 활동을 하러 갈 때는 go + -ing 패턴(go bowling, go fishing, go hiking)을 씁니다.' },
+                    { id: '039', en: 'set the alarm clock', ko: '알람을 맞추다', desc: '자명종이나 스마트폰 알람을 설정할 때 set the alarm (clock) 청크를 사용합니다.' },
+                    { id: '040', en: 'wash the dishes', ko: '설거지하다', desc: '그릇 여러 개를 닦는 설거지는 항상 복수형으로 wash the dishes(또는 do the dishes)라고 합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'tonight', ko: '오늘 밤' },
+                    { en: 'at home', ko: '집에서' }, { en: 'every day', ko: '매일' }
+                ],
+                drills: [
+                    { s: 'How often do you ~?', c: 'cook dinner', m: 'at home', ko: '얼마나 자주 집에서 저녁 요리해?' },
+                    { s: 'Do you want to ~?', c: 'eat fried eggs', m: 'now', ko: '너 지금 계란 프라이 먹고 싶어?' },
+                    { s: 'Will you ~?', c: 'go out', m: 'tonight', ko: '오늘 밤에 밖에 나갈 거야?' },
+                    { s: 'Do I have to ~?', c: 'keep a diary', m: 'every day', ko: '매일 일기 써야 해?' },
+                    { s: 'Will you ~?', c: 'listen to the radio', m: 'tonight', ko: '오늘 밤에 라디오 들을 거야?' },
+                    { s: 'Do you want to ~?', c: 'go bowling', m: 'today', ko: '너 오늘 볼링 치고 싶어?' },
+                    { s: "Why don't you ~?", c: 'set the alarm clock', m: 'now', ko: '지금 알람 맞추지 그래?' },
+                    { s: 'How often do you ~?', c: 'wash the dishes', m: 'at home', ko: '얼마나 자주 집에서 설거지해?' }
+                ]
+            },
+            {
+                day: 5, title: '250문장 마스터 · 과거 경험 말하기',
+                todayExpr: { en: 'Did you bring an umbrella today?', ko: '너 오늘 우산 가져왔어?' },
+                starters: [
+                    { en: 'Did you ~?', ko: '~했어?' }, { en: "I didn't", ko: '~ 안 했어' }, { en: "I couldn't", ko: '~할 수 없었어' },
+                    { en: 'I told you to', ko: '내가 ~하라고 했잖아' }, { en: 'I', ko: '(과거형) ~했어' }
+                ],
+                cores: [
+                    { id: '041', en: 'bring an umbrella', ko: '우산을 가져오다', desc: 'umbrella는 모음 발음으로 시작하므로 부정관사 a가 아닌 an을 붙여 bring an umbrella로 발음합니다.' },
+                    { id: '042', en: 'chew gum', ko: '껌을 씹다', desc: 'gum은 셀 수 없는 명사로 취급하므로 관사 없이 chew gum이라고 합니다.' },
+                    { id: '043', en: 'cut my nails', ko: '손톱을 깎다', desc: '손톱은 열 개이므로 복수형 nails를 쓰며, cut은 현재형과 과거형이 모두 cut으로 같습니다.' },
+                    { id: '044', en: 'download the app', ko: '앱을 다운 받다', desc: '스마트폰 애플리케이션을 내려받을 때 download the app 청크를 그대로 씁니다.' },
+                    { id: '045', en: 'eat fresh vegetables', ko: '신선한 채소를 먹다', desc: '채소 여러 종류를 먹을 때 복수형 vegetables를 붙여서 자연스럽게 말합니다.' },
+                    { id: '046', en: 'read webtoons', ko: '웹툰을 보다', desc: '영어로 만화나 웹툰은 watch가 아니라 글과 그림을 읽는다는 개념으로 read를 씁니다.' },
+                    { id: '047', en: 'separate the garbage', ko: '쓰레기 분리수거를 하다', desc: '종류별로 쓰레기를 나눈다는 뜻으로 separate the garbage(또는 recycle)를 사용합니다.' },
+                    { id: '048', en: 'shop online', ko: '온라인 쇼핑을 하다', desc: 'shop은 가게라는 명사 외에 쇼핑하다라는 동사로도 자주 쓰이며, online은 부사로 바로 붙습니다.' },
+                    { id: '049', en: 'study Japanese', ko: '일본어를 공부하다', desc: '언어명 Japanese는 항상 첫 글자를 대문자로 표기하고 관사 없이 씁니다.' },
+                    { id: '050', en: 'wash cups', ko: '컵을 닦다', desc: '일상에서 여러 개의 컵을 씻을 때 복수형 cups를 붙여 wash cups라고 합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'at home', ko: '집에서' }, { en: 'yesterday', ko: '어제' },
+                    { en: 'this morning', ko: '오늘 아침' }, { en: 'over and over', ko: '반복해서' }
+                ],
+                drills: [
+                    { s: 'Did you ~?', c: 'bring an umbrella', m: 'today', ko: '너 오늘 우산 가져왔어?' },
+                    { s: "I didn't", c: 'chew gum', m: 'today', ko: '나 오늘 껌 안 씹었어.' },
+                    { s: 'I told you to', c: 'cut your nails', m: 'yesterday', ko: '내가 어제 손톱 깎으라고 말했잖아.' },
+                    { s: "I couldn't", c: 'download the app', m: 'over and over', ko: '계속해서 앱을 다운 받을 수가 없었어.' },
+                    { s: "I didn't", c: 'read webtoons', m: 'yesterday', ko: '어제 웹툰 안 봤어.' },
+                    { s: 'Did you ~?', c: 'separate the garbage', m: 'this morning', ko: '오늘 아침에 분리수거 했어?' },
+                    { s: 'I', c: 'studied Japanese', m: 'at home', ko: '나 집에서 일본어 공부했어.' },
+                    { s: 'Did you ~?', c: 'shop online', m: 'today', ko: '오늘 온라인 쇼핑 했어?' }
+                ]
+            },
+            {
+                day: 6, title: '300문장 마스터 · 주말과 외식',
+                todayExpr: { en: "Let's eat out tonight.", ko: '우리 오늘 밤에 외식하자.' },
+                starters: [
+                    { en: 'I', ko: '나 ~해' }, { en: "Let's", ko: '~하자' }, { en: 'I will', ko: '~할 거야' },
+                    { en: 'I can', ko: '~할 수 있어' }, { en: "Don't", ko: '~하지 마' }
+                ],
+                cores: [
+                    { id: '051', en: 'buy a lottery ticket', ko: '복권을 사다', desc: '복권 한 장을 살 때 부정관사 a를 붙여 buy a lottery ticket이라고 합니다.' },
+                    { id: '052', en: 'clean the bathroom', ko: '화장실을 청소하다', desc: '집 안의 욕실·화장실을 청소할 때 clean the bathroom 청크를 사용합니다.' },
+                    { id: '053', en: 'drink soda', ko: '탄산음료를 마시다', desc: '미국 영어에서는 콜라·사이다 같은 탄산음료를 통틀어 soda라고 부릅니다.' },
+                    { id: '054', en: 'eat out', ko: '외식하다', desc: '집 밖으로 나가서 식사한다는 직관적인 구동사로, 반대말은 집밥을 먹는 eat in입니다.' },
+                    { id: '055', en: 'live in an apartment', ko: '아파트에 살다', desc: 'apartment는 모음으로 시작하므로 an을 붙여 live in an apartment로 연결합니다.' },
+                    { id: '056', en: 'go to the buffet', ko: '뷔페에 가다', desc: 'buffet는 프랑스어 유래 단어로 끝의 t를 묵음 처리해 [버페이]처럼 발음합니다.' },
+                    { id: '057', en: 'have a late night snack', ko: '야식을 먹다', desc: '밤늦게 먹는 간식이라는 뜻으로 have a late night snack을 한 덩어리로 익혀두세요.' },
+                    { id: '058', en: 'order food', ko: '음식을 주문하다', desc: '배달 음식을 시키거나 식당에서 주문할 때 가장 간결하게 쓰는 표현입니다.' },
+                    { id: '059', en: 'play pool', ko: '포켓볼을 치다', desc: '당구 중에서도 포켓볼은 play pool이라고 하며, 운동·게임명 앞에는 관사를 쓰지 않습니다.' },
+                    { id: '060', en: 'wash my car', ko: '세차하다', desc: 'wash one’s car 구조로 내 차를 씻을 때는 wash my car, 우리 차는 wash our car로 말합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'tonight', ko: '오늘 밤' }, { en: 'every day', ko: '매일' },
+                    { en: 'if you want', ko: '네가 원한다면' }, { en: 'this weekend', ko: '이번 주말' }
+                ],
+                drills: [
+                    { s: "Don't", c: 'buy a lottery ticket', m: 'every day', ko: '매일 복권 사지 마.' },
+                    { s: 'I will', c: 'clean the bathroom', m: 'if you want', ko: '네가 원한다면 내가 화장실 청소할게.' },
+                    { s: "Let's", c: 'eat out', m: 'tonight', ko: '우리 오늘 밤에 외식하자.' },
+                    { s: "Let's", c: 'go to the buffet', m: 'this weekend', ko: '우리 이번 주말에 뷔페 가자.' },
+                    { s: "Don't", c: 'have a late night snack', m: 'tonight', ko: '오늘 밤에 야식 먹지 마.' },
+                    { s: 'I will', c: 'order food', m: 'if you want', ko: '네가 원한다면 내가 음식 주문할게.' },
+                    { s: "Let's", c: 'play pool', m: 'now', ko: '지금 포켓볼 치자.' },
+                    { s: 'I can', c: 'wash my car', m: 'every day', ko: '난 매일 세차할 수 있어.' }
+                ]
+            },
+            {
+                day: 7, title: '350문장 마스터 · 연애와 데이트',
+                todayExpr: { en: 'I want to go on a date with you.', ko: '너랑 데이트하고 싶어.' },
+                starters: [
+                    { en: 'Please', ko: '~해 주세요' }, { en: "I won't", ko: '~ 안 할 거야' }, { en: 'I have to', ko: '~해야 해' },
+                    { en: 'I want to', ko: '~하고 싶어' }, { en: "I don't want to", ko: '~하고 싶지 않아' }
+                ],
+                cores: [
+                    { id: '061', en: 'buy a movie ticket', ko: '영화표를 사다', desc: '영화 티켓 한 장을 예매하거나 구매할 때 buy a movie ticket이라고 합니다.' },
+                    { id: '062', en: 'eat popcorn', ko: '팝콘을 먹다', desc: '극장에서 팝콘을 먹을 때 관사 없이 eat popcorn으로 자연스럽게 말합니다.' },
+                    { id: '063', en: 'fall in love', ko: '사랑에 빠지다', desc: '심장이 쿵 하고 사랑에 빠진다는 표현이며, 특정 대상과 빠질 땐 뒤에 with someone을 붙입니다.' },
+                    { id: '064', en: 'go on a date', ko: '데이트하다', desc: '데이트하러 가다는 전치사 on과 관사 a를 포함해 go on a date 덩어리로 외우세요.' },
+                    { id: '065', en: 'keep in shape', ko: '몸매를 유지하다', desc: '건강하고 균형 잡힌 체형(shape)을 유지한다는 뜻의 원어민 필수 회화 청크입니다.' },
+                    { id: '066', en: 'put on perfume', ko: '향수를 뿌리다', desc: '향수를 몸에 입힌다는 개념으로 spray 대신 put on perfume을 가장 많이 씁니다.' },
+                    { id: '067', en: 'see a movie', ko: '영화를 보다', desc: '극장에 가서 영화를 관람할 때는 watch보다 see a movie를 훨씬 자주 씁니다.' },
+                    { id: '068', en: 'send a text message', ko: '문자를 보내다', desc: '휴대폰 문자 메시지를 보낼 때 send a text message(줄여서 text someone)라고 합니다.' },
+                    { id: '069', en: 'show off', ko: '자랑하다', desc: '남들에게 뽐내고 과시한다는 의미의 구동사로 일상 대화에서 매우 빈번하게 쓰입니다.' },
+                    { id: '070', en: 'talk on the phone', ko: '(전화) 통화하다', desc: '전화기로 통화할 때는 전치사 on과 정관사 the를 써서 talk on the phone이라고 합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'with you', ko: '너와' },
+                    { en: 'every day', ko: '매일' }, { en: 'sometimes', ko: '가끔' }
+                ],
+                drills: [
+                    { s: 'I have to', c: 'buy a movie ticket', m: 'today', ko: '나 오늘 영화표 사야 해.' },
+                    { s: "I won't", c: 'eat popcorn', m: 'now', ko: '나 지금 팝콘 안 먹을 거야.' },
+                    { s: 'I want to', c: 'go on a date', m: 'with you', ko: '너랑 데이트하고 싶어.' },
+                    { s: 'I want to', c: 'see a movie', m: 'with you', ko: '너랑 영화 보고 싶어.' },
+                    { s: 'Please', c: 'send a text message', m: 'sometimes', ko: '가끔 문자 보내세요.' },
+                    { s: "I don't want to", c: 'put on perfume', m: 'today', ko: '오늘은 향수 뿌리고 싶지 않아.' },
+                    { s: 'I want to', c: 'show off', m: 'today', ko: '나 오늘 자랑하고 싶어.' },
+                    { s: "I don't want to", c: 'talk on the phone', m: 'now', ko: '지금은 통화하고 싶지 않아.' }
+                ]
+            },
+            {
+                day: 8, title: '400문장 마스터 · 스타일과 여가',
+                todayExpr: { en: "It's time to watch American TV series now.", ko: '이제 미드 볼 시간이야.' },
+                starters: [
+                    { en: "I don't", ko: '~ 안 해' }, { en: 'I used to', ko: '전에는 ~했었는데' }, { en: "It's time to", ko: '~할 시간이야' },
+                    { en: 'Can I ~?', ko: '~해도 돼?' }, { en: 'Can you ~?', ko: '~할 수 있어?' }
+                ],
+                cores: [
+                    { id: '071', en: 'change my hairstyle', ko: '헤어스타일을 바꾸다', desc: '머리를 깎거나 파마·염색 등으로 스타일을 바꿀 때 change one’s hairstyle을 씁니다.' },
+                    { id: '072', en: 'do volunteer work', ko: '자원 봉사 하다', desc: '봉사활동은 셀 수 없는 명사 work를 써서 do volunteer work로 표현합니다.' },
+                    { id: '073', en: 'eat like a horse', ko: '엄청나게 많이 먹다', desc: '한국어로는 돼지처럼 먹는다라고 하지만 영어에서는 말(horse)에 비유해 eat like a horse라고 합니다.' },
+                    { id: '074', en: 'get a haircut', ko: '머리를 자르다', desc: '미용실에서 머리를 자를 때는 cut my hair보다 get a haircut을 쓰는 것이 자연스럽습니다.' },
+                    { id: '075', en: 'go to church', ko: '교회에 가다', desc: '예배를 보러 교회에 다닐 때는 본래 목적을 나타내므로 church 앞에 the를 붙이지 않습니다.' },
+                    { id: '076', en: 'make pocket money', ko: '용돈을 벌다', desc: '아르바이트 등으로 용돈을 벌 때 make pocket money 청크를 사용합니다.' },
+                    { id: '077', en: 'meet my friends', ko: '친구들을 만나다', desc: '주어에 맞춰 meet my friends / meet your friends 형태로 소유격을 연결합니다.' },
+                    { id: '078', en: 'pray for you', ko: '기도하다', desc: '누군가를 위해 기도할 때는 전치사 for를 붙여 pray for someone 형태로 말합니다.' },
+                    { id: '079', en: 'study the Bible', ko: '성경을 공부하다', desc: '성경책은 유일한 경전이므로 항상 정관사 the와 대문자 B를 써서 the Bible이라고 합니다.' },
+                    { id: '080', en: 'watch American TV series', ko: '미드를 보다', desc: '미국 드라마(미드)는 영어로 American TV series(또는 American dramas)라고 표현합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'these days', ko: '요즘' },
+                    { en: 'for a while', ko: '잠깐, 한동안' }, { en: 'in downtown', ko: '시내에' }
+                ],
+                drills: [
+                    { s: 'Can I ~?', c: 'change my hairstyle', m: 'today', ko: '나 오늘 헤어스타일 바꿔도 돼?' },
+                    { s: "I don't", c: 'do volunteer work', m: 'these days', ko: '요즘은 자원 봉사 안 해.' },
+                    { s: 'I used to', c: 'get a haircut', m: 'in downtown', ko: '전에는 시내에서 머리 잘랐었는데.' },
+                    { s: "I don't", c: 'go to church', m: 'these days', ko: '요즘은 교회 안 다녀.' },
+                    { s: "It's time to", c: 'make pocket money', m: 'now', ko: '이제 용돈 벌 때야.' },
+                    { s: 'Can I ~?', c: 'meet my friends', m: 'for a while', ko: '잠깐 친구들 좀 만나도 돼?' },
+                    { s: 'Can you ~?', c: 'study the Bible', m: 'today', ko: '너 오늘 성경 공부할 수 있어?' },
+                    { s: "It's time to", c: 'watch American TV series', m: 'now', ko: '이제 미드 볼 시간이야.' }
+                ]
+            },
+            {
+                day: 9, title: '450문장 마스터 · 건강과 쇼핑',
+                todayExpr: { en: 'How often do you go shopping with friends?', ko: '친구들이랑 얼마나 자주 쇼핑해?' },
+                starters: [
+                    { en: 'Will you ~?', ko: '~할 거야?' }, { en: 'Do I have to ~?', ko: '~해야 해?' }, { en: "Why don't you ~?", ko: '~하지 그래?' },
+                    { en: 'Do you want to ~?', ko: '~하고 싶어?' }, { en: 'How often do you ~?', ko: '얼마나 자주 ~해?' }
+                ],
+                cores: [
+                    { id: '081', en: 'bring your laptop', ko: '노트북을 가져오다', desc: '영어에서 노트북 컴퓨터는 notebook이 아니라 무릎 위에 올려놓고 쓴다는 뜻의 laptop이라고 합니다.' },
+                    { id: '082', en: 'change your cell phone', ko: '핸드폰을 바꾸다', desc: '휴대폰 기기를 교체할 때 change one’s cell phone 청크를 씁니다.' },
+                    { id: '083', en: 'eat instant noodles', ko: '라면을 먹다', desc: '라면은 영어로 instant noodles(또는 ramen)라고 하며 면발이 여러 가닥이므로 복수형을 씁니다.' },
+                    { id: '084', en: 'go shopping', ko: '쇼핑하다', desc: '쇼핑하러 갈 때는 do shopping보다 go shopping을 훨씬 자주 사용합니다.' },
+                    { id: '085', en: 'play the piano', ko: '피아노를 치다', desc: '운동 경기와 달리 악기를 연주할 때는 악기 이름 앞에 반드시 정관사 the를 붙입니다.' },
+                    { id: '086', en: 'read a novel', ko: '소설을 읽다', desc: '소설책 한 권을 읽을 때 부정관사 a를 붙여 read a novel이라고 합니다.' },
+                    { id: '087', en: 'see a doctor', ko: '진찰을 받다', desc: '의사 선생님께 진료를 받을 때 가장 표준적으로 쓰는 회화 표현입니다.' },
+                    { id: '088', en: 'send flowers', ko: '꽃을 보내다', desc: '꽃다발이나 꽃을 선물로 보낼 때 복수형으로 send flowers라고 표현합니다.' },
+                    { id: '089', en: 'study Chinese', ko: '중국어를 공부하다', desc: '중국어는 Chinese로 표기하며 첫 글자는 항상 대문자를 씁니다.' },
+                    { id: '090', en: 'wash your hair', ko: '머리를 감다', desc: '한국어로는 머리를 감다라고 하지만 영어에서는 머리카락(hair)을 씻는 것이므로 wash one’s hair라고 합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'at home', ko: '집에서' },
+                    { en: 'tomorrow', ko: '내일' }, { en: 'with friends', ko: '친구들과' }
+                ],
+                drills: [
+                    { s: 'Will you ~?', c: 'bring your laptop', m: 'today', ko: '너 오늘 노트북 가져올 거야?' },
+                    { s: "Why don't you ~?", c: 'change your cell phone', m: 'today', ko: '오늘 핸드폰 바꾸지 그래?' },
+                    { s: 'Do you want to ~?', c: 'eat instant noodles', m: 'now', ko: '너 지금 라면 먹고 싶어?' },
+                    { s: 'How often do you ~?', c: 'go shopping', m: 'with friends', ko: '친구들이랑 얼마나 자주 쇼핑해?' },
+                    { s: 'Will you ~?', c: 'play the piano', m: 'at home', ko: '너 집에서 피아노 칠 거야?' },
+                    { s: 'Do I have to ~?', c: 'see a doctor', m: 'tomorrow', ko: '나 내일 진찰 받아야 해?' },
+                    { s: 'Do you want to ~?', c: 'study Chinese', m: 'today', ko: '오늘 중국어 공부하고 싶어?' },
+                    { s: 'How often do you ~?', c: 'wash your hair', m: 'at home', ko: '얼마나 자주 집에서 머리 감아?' }
+                ]
+            },
+            {
+                day: 10, title: '500문장 마스터 · 취미와 활동',
+                todayExpr: { en: 'Did you run a marathon last weekend?', ko: '너 지난 주말에 마라톤 뛰었어?' },
+                starters: [
+                    { en: 'Did you ~?', ko: '~했어?' }, { en: "I didn't", ko: '~ 안 했어' }, { en: "I couldn't", ko: '~할 수 없었어' },
+                    { en: 'I told you to', ko: '내가 ~하라고 했잖아' }, { en: 'I', ko: '(과거형) ~했어' }
+                ],
+                cores: [
+                    { id: '091', en: 'buy a car', ko: '차를 사다', desc: '자동차를 구입할 때 buy a car(과거형은 bought a car)로 말합니다.' },
+                    { id: '092', en: 'eat pizza', ko: '피자를 먹다', desc: '피자 한 판 전체가 아니라 조각으로 식사할 때는 관사 없이 eat pizza라고 합니다.' },
+                    { id: '093', en: 'hear the news', ko: '소식을 듣다', desc: 'news는 끝에 s가 붙지만 단수 취급하며, 그 소식을 들었다고 할 땐 hear the news를 씁니다.' },
+                    { id: '094', en: 'join a club', ko: '클럽[동호회]에 가입하다', desc: '학교 동아리나 취미 동호회에 들어갈 때 join a club 청크를 사용합니다.' },
+                    { id: '095', en: 'keep a pet dog', ko: '강아지를 키우다', desc: '반려견을 기를 때 pet을 넣어 keep a pet dog라고 하면 집에서 키우는 애완견 느낌이 살아납니다.' },
+                    { id: '096', en: 'learn to drive', ko: '운전을 배우다', desc: '운전하는 법을 배울 때 learn to + 동사원형 구조로 learn to drive라고 합니다.' },
+                    { id: '097', en: 'make a deposit', ko: '예금하다', desc: '은행 계좌에 돈을 입금하거나 저축할 때 make a deposit이라는 표현을 씁니다.' },
+                    { id: '098', en: 'read music', ko: '악보를 읽다', desc: '악보(sheet music)를 볼 줄 안다고 할 때 간단히 read music이라고 표현합니다.' },
+                    { id: '099', en: 'run a marathon', ko: '마라톤을 뛰다', desc: '마라톤 경주에 참가해 달릴 때 run a marathon(과거형 ran a marathon)을 씁니다.' },
+                    { id: '100', en: 'teach children', ko: '아이들을 가르치다', desc: 'child의 복수형은 childs가 아니라 불규칙 복수형 children입니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'all day', ko: '하루 종일' }, { en: 'yesterday', ko: '어제' },
+                    { en: 'last weekend', ko: '지난 주말' }, { en: 'this morning', ko: '오늘 아침' }
+                ],
+                drills: [
+                    { s: "I didn't", c: 'buy a car', m: 'last weekend', ko: '나 지난 주말에 차 안 샀어.' },
+                    { s: 'I', c: 'ate pizza', m: 'today', ko: '나 오늘 피자 먹었어.' },
+                    { s: 'Did you ~?', c: 'hear the news', m: 'yesterday', ko: '너 어제 소식 들었어?' },
+                    { s: "I couldn't", c: 'join a club', m: 'yesterday', ko: '난 어제 클럽에 가입할 수 없었어.' },
+                    { s: 'I', c: 'learned to drive', m: 'all day', ko: '나 하루 종일 운전 배웠어.' },
+                    { s: 'I told you to', c: 'make a deposit', m: 'yesterday', ko: '내가 어제 예금하라고 말했잖아.' },
+                    { s: 'Did you ~?', c: 'read music', m: 'this morning', ko: '너 오늘 아침에 악보 읽었어?' },
+                    { s: 'Did you ~?', c: 'run a marathon', m: 'last weekend', ko: '너 지난 주말에 마라톤 뛰었어?' }
+                ]
+            },
+            {
+                day: 11, title: '550문장 마스터 · 생활과 야외활동',
+                todayExpr: { en: "Don't eat spicy food today.", ko: '오늘 매운 음식 먹지 마.' },
+                starters: [
+                    { en: 'I', ko: '나 ~해' }, { en: "Let's", ko: '~하자' }, { en: 'I will', ko: '~할 거야' },
+                    { en: 'I can', ko: '~할 수 있어' }, { en: "Don't", ko: '~하지 마' }
+                ],
+                cores: [
+                    { id: '101', en: 'call a doctor', ko: '의사를 부르다', desc: '아플 때 의사를 부르거나 왕진을 요청할 때 call a doctor라고 합니다.' },
+                    { id: '102', en: 'eat spicy food', ko: '매운 음식을 먹다', desc: 'spicy는 양념 맛이 강하고 매콤하다는 뜻으로 eat spicy food로 자주 결합합니다.' },
+                    { id: '103', en: 'have surgery', ko: '수술을 받다', desc: '환자가 수술을 받을 때는 do가 아니라 have surgery(또는 get surgery)를 씁니다.' },
+                    { id: '104', en: 'go hiking', ko: '등산을 가다', desc: '산에 하이킹이나 등산을 갈 때 go climbing보다 go hiking을 훨씬 많이 씁니다.' },
+                    { id: '105', en: 'learn to swim', ko: '수영을 배우다', desc: '수영하는 법을 익힐 때 learn to swim 청크로 말합니다.' },
+                    { id: '106', en: 'pay utility bills', ko: '공과금을 납부하다', desc: '전기·수도·가스 요금 같은 공과금은 utility bills라고 부릅니다.' },
+                    { id: '107', en: 'read the subtitles', ko: '자막을 읽다', desc: '영화나 영상의 자막은 여러 줄이므로 복수형으로 read the subtitles라고 합니다.' },
+                    { id: '108', en: 'use hairspray', ko: '헤어스프레이를 쓰다', desc: 'hairspray는 셀 수 없는 명사이므로 관사 없이 use hairspray라고 합니다.' },
+                    { id: '109', en: 'wait for a friend', ko: '친구를 기다리다', desc: 'wait는 자동사이므로 기다리는 대상 앞에 반드시 전치사 for를 붙입니다.' },
+                    { id: '110', en: 'write a review', ko: '리뷰를 쓰다', desc: '상품 후기나 영화 평을 작성할 때 write a review 청크를 사용합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'every day', ko: '매일' }, { en: 'if you want', ko: '네가 원한다면' },
+                    { en: 'over and over', ko: '반복해서' }, { en: 'in the morning', ko: '아침에' }
+                ],
+                drills: [
+                    { s: 'I will', c: 'call a doctor', m: 'if you want', ko: '네가 원한다면 의사 부를게.' },
+                    { s: "Don't", c: 'eat spicy food', m: 'today', ko: '오늘 매운 음식 먹지 마.' },
+                    { s: 'I', c: 'go hiking', m: 'in the morning', ko: '난 아침에 등산 가.' },
+                    { s: "Let's", c: 'have surgery', m: 'today', ko: '우리 오늘 수술 받자.' },
+                    { s: 'I', c: 'learn to swim', m: 'every day', ko: '나 매일 수영 배워.' },
+                    { s: 'I will', c: 'pay utility bills', m: 'today', ko: '난 오늘 공과금 낼 거야.' },
+                    { s: "Don't", c: 'use hairspray', m: 'in the morning', ko: '아침에 헤어스프레이 쓰지 마.' },
+                    { s: "Don't", c: 'write a review', m: 'over and over', ko: '반복해서 리뷰 쓰지 마.' }
+                ]
+            },
+            {
+                day: 12, title: '600문장 마스터 · 관계와 외출',
+                todayExpr: { en: 'I want to go out with you now.', ko: '이제 너랑 사귀고 싶어.' },
+                starters: [
+                    { en: 'Please', ko: '~해 주세요' }, { en: "I won't", ko: '~ 안 할 거야' }, { en: 'I have to', ko: '~해야 해' },
+                    { en: 'I want to', ko: '~하고 싶어' }, { en: "I don't want to", ko: '~하고 싶지 않아' }
+                ],
+                cores: [
+                    { id: '111', en: 'attend the wedding', ko: '결혼식에 참석하다', desc: 'attend는 뒤에 전치사 없이 바로 목적어가 오는 타동사로 attend the wedding이라고 합니다.' },
+                    { id: '112', en: 'change my phone number', ko: '전화번호를 바꾸다', desc: '주어에 맞춰 my phone number / your phone number로 바꾸어 말합니다.' },
+                    { id: '113', en: 'eat like a bird', ko: '적게 먹다', desc: '작은 새가 모이를 쪼아 먹듯 소식한다는 재미있는 원어민 관용 청크입니다.' },
+                    { id: '114', en: 'get married', ko: '결혼하다', desc: '결혼하다는 동작의 변화를 나타내는 get을 써서 get married라고 표현합니다.' },
+                    { id: '115', en: 'go out with you', ko: '~와 사귀다', desc: '누군가와 연애를 시작하거나 사귈 때 go out with someone 청크를 사용합니다.' },
+                    { id: '116', en: 'wear a mask', ko: '마스크를 쓰다', desc: '마스크를 착용하고 있는 상태를 말할 때 wear a mask라고 합니다.' },
+                    { id: '117', en: 'park my car', ko: '(차를) 주차하다', desc: 'park는 공원이라는 명사 외에 주차하다라는 동사로 아주 자주 쓰입니다.' },
+                    { id: '118', en: 'read a magazine', ko: '잡지를 읽다', desc: '잡지 한 권을 읽을 때 부정관사 a를 붙여 read a magazine이라고 합니다.' },
+                    { id: '119', en: 'remove makeup', ko: '화장을 지우다', desc: '화장을 지울 때 erase가 아니라 제거한다는 뜻의 remove makeup을 씁니다.' },
+                    { id: '120', en: 'stay home', ko: '집에 있다', desc: '집에 머무를 때는 전치사 at을 생략하고 바로 stay home이라고 말하는 것이 자연스럽습니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'with you', ko: '너와' },
+                    { en: 'this weekend', ko: '이번 주말' }, { en: 'from now on', ko: '이제부터' }
+                ],
+                drills: [
+                    { s: 'I have to', c: 'attend the wedding', m: 'this weekend', ko: '나 이번 주말에 결혼식에 참석해야 해.' },
+                    { s: "I won't", c: 'change my phone number', m: 'from now on', ko: '나 이제부터 전화번호 안 바꿀 거야.' },
+                    { s: "I don't want to", c: 'eat like a bird', m: 'today', ko: '나 오늘 적게 먹고 싶지 않아.' },
+                    { s: 'I want to', c: 'go out with you', m: 'now', ko: '이제 너랑 사귀고 싶어.' },
+                    { s: 'Please', c: 'park your car', m: 'now', ko: '지금 주차하세요.' },
+                    { s: "I don't want to", c: 'read a magazine', m: 'now', ko: '지금은 잡지 읽고 싶지 않아.' },
+                    { s: "I won't", c: 'remove makeup', m: 'now', ko: '지금 화장 안 지울 거야.' },
+                    { s: 'Please', c: 'stay home', m: 'today', ko: '오늘 집에 있으세요.' }
+                ]
+            },
+            {
+                day: 13, title: '650문장 마스터 · 운동과 취미생활',
+                todayExpr: { en: 'I used to play the guitar at the park.', ko: '전에는 공원에서 기타 쳤었는데.' },
+                starters: [
+                    { en: "I don't", ko: '~ 안 해' }, { en: 'I used to', ko: '전에는 ~했었는데' }, { en: "It's time to", ko: '~할 시간이야' },
+                    { en: 'Can I ~?', ko: '~해도 돼?' }, { en: 'Can you ~?', ko: '~할 수 있어?' }
+                ],
+                cores: [
+                    { id: '121', en: 'draw a picture', ko: '그림을 그리다', desc: '연필이나 물감으로 그림을 그릴 때 draw a picture 청크를 씁니다.' },
+                    { id: '122', en: 'go fishing', ko: '낚시를 가다', desc: '낚시하러 갈 때는 go + -ing 패턴으로 go fishing이라고 표현합니다.' },
+                    { id: '123', en: 'listen to music', ko: '음악을 듣다', desc: 'music은 셀 수 없는 명사이고 listen 뒤에는 전치사 to가 반드시 필요합니다.' },
+                    { id: '124', en: 'make food', ko: '음식을 만들다', desc: '요리를 만들 때 cook food보다 make food가 회화에서 더 폭넓게 쓰입니다.' },
+                    { id: '125', en: 'play the guitar', ko: '기타를 치다', desc: '악기 이름 앞에는 정관사 the를 붙여 play the guitar라고 말합니다.' },
+                    { id: '126', en: 'read a book', ko: '책을 읽다', desc: '독서할 때 가장 기본이 되는 청크로 read a book을 사용합니다.' },
+                    { id: '127', en: 'ride a motorbike', ko: '오토바이를 타다', desc: '자전거, 말, 오토바이처럼 올라타는 탈것에는 동사 ride를 씁니다.' },
+                    { id: '128', en: 'see a baseball game', ko: '야구 경기를 보다', desc: '경기장에 가서 경기를 관람할 때 see a baseball game을 씁니다.' },
+                    { id: '129', en: 'watch TV', ko: '텔레비전을 보다', desc: 'TV를 시청할 때는 정관사 없이 watch TV라고 표현합니다.' },
+                    { id: '130', en: 'work out', ko: '운동하다', desc: '헬스장에서 몸을 단련하거나 땀 흘려 운동할 때 원어민은 exercise보다 work out을 훨씬 자주 씁니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'at home', ko: '집에서' },
+                    { en: 'for a while', ko: '잠깐, 한동안' }, { en: 'at the park', ko: '공원에서' }
+                ],
+                drills: [
+                    { s: 'I used to', c: 'draw a picture', m: 'at the park', ko: '전에는 공원에서 그림 그렸었는데.' },
+                    { s: 'Can you ~?', c: 'go fishing', m: 'today', ko: '너 오늘 낚시 갈 수 있어?' },
+                    { s: "It's time to", c: 'make food', m: 'now', ko: '이제 음식 만들 시간이야.' },
+                    { s: 'I used to', c: 'play the guitar', m: 'at the park', ko: '전에는 공원에서 기타 쳤었는데.' },
+                    { s: "It's time to", c: 'read a book', m: 'now', ko: '이제 책 읽을 시간이야.' },
+                    { s: 'Can you ~?', c: 'see a baseball game', m: 'today', ko: '너 오늘 야구 경기 볼 수 있어?' },
+                    { s: 'Can I ~?', c: 'watch TV', m: 'for a while', ko: '나 잠깐 텔레비전 봐도 돼?' },
+                    { s: "I don't", c: 'work out', m: 'at home', ko: '난 집에서 운동 안 해.' }
+                ]
+            },
+            {
+                day: 14, title: '700문장 마스터 · 소개팅과 문화생활',
+                todayExpr: { en: 'How often do you go to the movies with friends?', ko: '친구들과 얼마나 자주 극장에 가?' },
+                starters: [
+                    { en: 'Will you ~?', ko: '~할 거야?' }, { en: 'Do I have to ~?', ko: '~해야 해?' }, { en: "Why don't you ~?", ko: '~하지 그래?' },
+                    { en: 'Do you want to ~?', ko: '~하고 싶어?' }, { en: 'How often do you ~?', ko: '얼마나 자주 ~해?' }
+                ],
+                cores: [
+                    { id: '131', en: 'ask her for a date', ko: '~에게 데이트 신청하다', desc: 'ask someone for a date 패턴으로 누군가에게 데이트를 청할 때 씁니다.' },
+                    { id: '132', en: 'buy lunch', ko: '점심을 사다', desc: '식사를 대접하거나 사줄 때 관사 없이 buy lunch라고 말합니다.' },
+                    { id: '133', en: 'cut the bangs', ko: '앞머리를 자르다', desc: '이마를 덮는 앞머리는 영어로 복수형 bangs라고 표현합니다.' },
+                    { id: '134', en: 'eat spaghetti', ko: '스파게티를 먹다', desc: 'spaghetti는 셀 수 없는 명사로 취급해 관사 없이 eat spaghetti라고 합니다.' },
+                    { id: '135', en: 'go to the movies', ko: '극장에 가다', desc: '영화관에 영화를 보러 갈 때 원어민은 go to the movies(복수형)를 습관처럼 씁니다.' },
+                    { id: '136', en: 'have a blind date', ko: '소개팅하다', desc: '서로 모르는 남녀가 주선으로 처음 만나는 소개팅을 영어로 blind date라고 합니다.' },
+                    { id: '137', en: 'keep your promise', ko: '약속을 지키다', desc: '약속을 지킬 때는 keep one’s promise, 약속을 어길 때는 break one’s promise를 씁니다.' },
+                    { id: '138', en: 'put on makeup', ko: '화장하다', desc: '얼굴에 화장을 하는 동작은 put on makeup 청크로 말합니다.' },
+                    { id: '139', en: 'see a play', ko: '연극을 보다', desc: 'play가 명사로 쓰이면 연극이라는 뜻이며, 연극을 볼 때는 see a play라고 합니다.' },
+                    { id: '140', en: 'walk arm in arm', ko: '팔짱을 끼고 걷다', desc: '서로 팔에 팔을 끼고 다정하게 걷는 모습을 walk arm in arm이라고 표현합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'outside', ko: '밖에' }, { en: 'tomorrow', ko: '내일' },
+                    { en: 'with friends', ko: '친구들과' }, { en: 'this weekend', ko: '이번 주말' }
+                ],
+                drills: [
+                    { s: "Why don't you ~?", c: 'ask her for a date', m: 'tomorrow', ko: '내일 그녀에게 데이트 신청하지 그래?' },
+                    { s: 'Do I have to ~?', c: 'buy lunch', m: 'today', ko: '내가 오늘 점심 사야 해?' },
+                    { s: 'Will you ~?', c: 'cut the bangs', m: 'this weekend', ko: '너 이번 주말에 앞머리 자를 거야?' },
+                    { s: 'Do you want to ~?', c: 'eat spaghetti', m: 'outside', ko: '너 밖에서 스파게티 먹고 싶어?' },
+                    { s: 'How often do you ~?', c: 'go to the movies', m: 'with friends', ko: '친구들과 얼마나 자주 극장에 가?' },
+                    { s: 'Will you ~?', c: 'have a blind date', m: 'this weekend', ko: '너 이번 주말에 소개팅할 거야?' },
+                    { s: 'How often do you ~?', c: 'see a play', m: 'with friends', ko: '얼마나 자주 친구들이랑 연극 봐?' },
+                    { s: "Why don't you ~?", c: 'walk arm in arm', m: 'today', ko: '오늘 팔짱 끼고 걷는 게 어때?' }
+                ]
+            },
+            {
+                day: 15, title: '750문장 마스터 · 인간관계와 고백',
+                todayExpr: { en: 'Did you go for a drive yesterday?', ko: '너 어제 드라이브 갔어?' },
+                starters: [
+                    { en: 'Did you ~?', ko: '~했어?' }, { en: "I didn't", ko: '~ 안 했어' }, { en: "I couldn't", ko: '~할 수 없었어' },
+                    { en: 'I told you to', ko: '내가 ~하라고 했잖아' }, { en: 'I', ko: '(과거형) ~했어' }
+                ],
+                cores: [
+                    { id: '141', en: 'get along with her', ko: '~와 잘 지내다', desc: 'get along with someone은 대인관계에서 원만하게 잘 어울려 지낸다는 필수 숙어입니다.' },
+                    { id: '142', en: 'go for a drive', ko: '드라이브 가다', desc: '바람 쐬러 차를 몰고 나갈 때 go for a drive(과거형 went for a drive)라고 합니다.' },
+                    { id: '143', en: 'hold her hand', ko: '~의 손을 잡다', desc: '상대방의 손을 꼭 잡을 때 hold one’s hand(과거형 held) 청크를 씁니다.' },
+                    { id: '144', en: 'learn to cook', ko: '요리를 배우다', desc: '요리하는 법을 배울 때 learn to cook 형태로 연결합니다.' },
+                    { id: '145', en: 'get a boyfriend', ko: '남자친구를 만들다', desc: 'make a boyfriend가 아니라 사귀게 되어 얻는다는 뉘앙스의 get a boyfriend를 씁니다.' },
+                    { id: '146', en: 'pay together', ko: '(돈을) 같이 내다', desc: '식사비나 비용을 함께 나눠 낼 때 pay together(과거형 paid together)라고 합니다.' },
+                    { id: '147', en: 'play the field', ko: '여러 명 가볍게 만나다', desc: '한 사람에게 정착하지 않고 여러 이성을 가볍게 만나는 것을 뜻하는 관용 표현입니다.' },
+                    { id: '148', en: 'propose to her', ko: '~에게 고백하다', desc: '사귀자고 고백하거나 청혼할 때 전치사 to를 붙여 propose to someone이라고 합니다.' },
+                    { id: '149', en: 'stay young', ko: '젊게 지내다', desc: '마음이나 외모를 젊게 유지한다는 뜻으로 stay young 청크를 사용합니다.' },
+                    { id: '150', en: 'take her home', ko: '~를 집에 데려다 주다', desc: '누군가를 집까지 바래다줄 때 take someone home(과거형 took)이라고 말합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'yesterday', ko: '어제' }, { en: 'last night', ko: '어젯밤' },
+                    { en: 'for a while', ko: '잠깐, 한동안' }, { en: 'over and over', ko: '반복해서' }
+                ],
+                drills: [
+                    { s: "I couldn't", c: 'get along with him', m: 'for a while', ko: '한동안 그 남자와 잘 지낼 수 없었어.' },
+                    { s: 'Did you ~?', c: 'go for a drive', m: 'yesterday', ko: '너 어제 드라이브 갔어?' },
+                    { s: "I couldn't", c: 'hold his hand', m: 'last night', ko: '어젯밤 그 남자 손을 잡을 수가 없었어.' },
+                    { s: 'I', c: 'learned to cook', m: 'for a while', ko: '나 잠깐 요리 배웠어.' },
+                    { s: 'I told you to', c: 'pay together', m: 'yesterday', ko: '어제 내가 돈 같이 내라고 말했잖아.' },
+                    { s: 'I', c: 'played the field', m: 'for a while', ko: '한동안 여러 명 가볍게 만났어.' },
+                    { s: "I couldn't", c: 'propose to him', m: 'today', ko: '오늘 그에게 고백할 수 없었어.' },
+                    { s: "I didn't", c: 'take her home', m: 'last night', ko: '어젯밤에 그녀를 집에 데려다 주지 않았어.' }
+                ]
+            },
+            {
+                day: 16, title: '800문장 마스터 · 공부와 시험',
+                todayExpr: { en: "Let's memorize English words every day.", ko: '우리 매일 영단어 외우자.' },
+                starters: [
+                    { en: 'I', ko: '나 ~해' }, { en: "Let's", ko: '~하자' }, { en: 'I will', ko: '~할 거야' },
+                    { en: 'I can', ko: '~할 수 있어' }, { en: "Don't", ko: '~하지 마' }
+                ],
+                cores: [
+                    { id: '151', en: 'ask a question', ko: '질문하다', desc: '질문을 던질 때 do가 아니라 동사 ask를 써서 ask a question이라고 합니다.' },
+                    { id: '152', en: 'clap hands', ko: '박수를 치다', desc: '양손을 마주쳐 박수 치므로 복수형 hands를 써서 clap hands라고 말합니다.' },
+                    { id: '153', en: 'find the word', ko: '단어를 찾다', desc: '사전이나 본문에서 특정 단어를 찾아낼 때 find the word 청크를 씁니다.' },
+                    { id: '154', en: 'know exactly', ko: '정확히 알다', desc: '대충이 아니라 정확하게 알고 있을 때 know exactly라고 표현합니다.' },
+                    { id: '155', en: 'live in a dormitory', ko: '기숙사에 살다', desc: '학교 기숙사는 dormitory(줄여서 dorm)라고 하며 전치사 in과 함께 씁니다.' },
+                    { id: '156', en: 'memorize English words', ko: '영단어를 외우다', desc: '단어를 암기할 때는 memorize English words 청크를 사용합니다.' },
+                    { id: '157', en: 'play the old soldier', ko: '꾀병을 부리다', desc: '아프지 않은데 아픈 척 꾀부리는 것을 말년 병장에 빗대어 play the old soldier라고 합니다.' },
+                    { id: '158', en: 'prepare for an exam', ko: '시험 준비를 하다', desc: '시험을 대비해 준비할 때 전치사 for를 넣어 prepare for an exam이라고 합니다.' },
+                    { id: '159', en: 'study hard', ko: '열심히 공부하다', desc: 'hard는 형용사와 부사 형태가 같으므로 hardly가 아닌 study hard로 씁니다.' },
+                    { id: '160', en: 'take a test', ko: '시험을 보다', desc: '학생이 시험에 응시할 때는 see가 아니라 take a test를 씁니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'in class', ko: '수업 시간에' },
+                    { en: 'every day', ko: '매일' }, { en: 'from now on', ko: '이제부터' }
+                ],
+                drills: [
+                    { s: 'I can', c: 'ask a question', m: 'every day', ko: '난 매일 질문할 수 있어.' },
+                    { s: "Don't", c: 'clap hands', m: 'in class', ko: '수업 시간에 박수 치지 마.' },
+                    { s: 'I can', c: 'find the word', m: 'now', ko: '이제 단어를 찾을 수 있어.' },
+                    { s: 'I will', c: 'live in a dormitory', m: 'from now on', ko: '나 이제부터 기숙사에서 살 거야.' },
+                    { s: "Let's", c: 'memorize English words', m: 'every day', ko: '우리 매일 영단어 외우자.' },
+                    { s: "Don't", c: 'play the old soldier', m: 'from now on', ko: '이제부터 꾀병 부리지 마.' },
+                    { s: 'I will', c: 'study hard', m: 'every day', ko: '나 매일 열심히 공부할 거야.' },
+                    { s: 'I will', c: 'take a test', m: 'today', ko: '나 오늘 시험 볼 거야.' }
+                ]
+            },
+            {
+                day: 17, title: '850문장 마스터 · 캠퍼스와 강의실',
+                todayExpr: { en: 'Please turn off the cell phone in class.', ko: '수업 시간에는 핸드폰을 끄세요.' },
+                starters: [
+                    { en: 'Please', ko: '~해 주세요' }, { en: "I won't", ko: '~ 안 할 거야' }, { en: 'I have to', ko: '~해야 해' },
+                    { en: 'I want to', ko: '~하고 싶어' }, { en: "I don't want to", ko: '~하고 싶지 않아' }
+                ],
+                cores: [
+                    { id: '161', en: 'attend graduate school', ko: '대학원을 다니다', desc: '대학원은 graduate school이라고 하며, 다닐 때는 attend graduate school을 씁니다.' },
+                    { id: '162', en: 'enjoy reading', ko: '독서를 즐기다', desc: 'enjoy 뒤에는 동명사(-ing)가 오므로 enjoy reading 형태로 말합니다.' },
+                    { id: '163', en: 'face the music', ko: '벌을 받다', desc: '자신이 저지른 일의 결과나 처벌을 피하지 않고 감당한다는 원어민 관용 표현입니다.' },
+                    { id: '164', en: 'find the answer', ko: '해답을 찾다', desc: '문제의 정답이나 해결책을 찾을 때 find the answer라고 합니다.' },
+                    { id: '165', en: 'look smart', ko: '똑똑하게 보이다', desc: 'look + 형용사 구조로 똑똑해 보이거나 옷차림이 단정해 보일 때 씁니다.' },
+                    { id: '166', en: 'study music', ko: '음악을 공부하다', desc: '전공이나 학문으로 음악을 공부할 때 관사 없이 study music이라고 합니다.' },
+                    { id: '167', en: 'take notes', ko: '메모하다', desc: '수업 중 필기하거나 메모할 때 복수형 notes를 써서 take notes라고 표현합니다.' },
+                    { id: '168', en: 'teach English', ko: '영어를 가르치다', desc: '언어명 English 앞에 관사 없이 teach English로 바로 연결합니다.' },
+                    { id: '169', en: 'turn off the cell phone', ko: '핸드폰을 끄다', desc: '전자기기의 전원을 끌 때는 turn off, 켤 때는 turn on을 씁니다.' },
+                    { id: '170', en: 'write a paper', ko: '논문을 쓰다', desc: '대학 리포트나 학술 논문을 작성할 때 write a paper라고 합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'today', ko: '오늘' }, { en: 'in class', ko: '수업 시간에' },
+                    { en: 'at school', ko: '학교에서' }, { en: 'anymore', ko: '더 이상' }
+                ],
+                drills: [
+                    { s: "I don't want to", c: 'face the music', m: 'anymore', ko: '나 더 이상 벌 받고 싶지 않아.' },
+                    { s: 'I have to', c: 'find the answer', m: 'now', ko: '이제 답을 찾아야 해.' },
+                    { s: 'I want to', c: 'look smart', m: 'in class', ko: '수업 시간에 똑똑하게 보이고 싶어.' },
+                    { s: "I won't", c: 'study music', m: 'anymore', ko: '더 이상 음악 공부 안 할 거야.' },
+                    { s: 'Please', c: 'take notes', m: 'now', ko: '지금 필기하세요.' },
+                    { s: 'I want to', c: 'teach English', m: 'at school', ko: '나 학교에서 영어 가르치고 싶어.' },
+                    { s: 'Please', c: 'turn off the cell phone', m: 'in class', ko: '수업 시간에는 핸드폰을 끄세요.' },
+                    { s: 'I have to', c: 'write a paper', m: 'today', ko: '나 오늘 논문 써야 해.' }
+                ]
+            },
+            {
+                day: 18, title: '900문장 마스터 · 스마트폰과 출퇴근',
+                todayExpr: { en: "It's time to go on a diet now.", ko: '이제 다이어트할 때야.' },
+                starters: [
+                    { en: "I don't", ko: '~ 안 해' }, { en: 'I used to', ko: '전에는 ~했었는데' }, { en: "It's time to", ko: '~할 시간이야' },
+                    { en: 'Can I ~?', ko: '~해도 돼?' }, { en: 'Can you ~?', ko: '~할 수 있어?' }
+                ],
+                cores: [
+                    { id: '171', en: 'drink Coke', ko: '콜라를 마시다', desc: 'Coke는 고유 브랜드명에서 온 말이라 첫 글자를 대문자로 표기합니다.' },
+                    { id: '172', en: 'eat Chinese food', ko: '중국 음식을 먹다', desc: '국적 형용사 Chinese는 항상 대문자로 시작하며 food는 셀 수 없는 명사입니다.' },
+                    { id: '173', en: 'go on a diet', ko: '다이어트하다', desc: '식단 조절이나 체중 감량을 시작할 때 전치사 on을 써서 go on a diet라고 합니다.' },
+                    { id: '174', en: 'live with my parents', ko: '부모님과 함께 살다', desc: '부모님 두 분과 함께 살 때 복수형 parents를 써서 live with my parents라고 합니다.' },
+                    { id: '175', en: 'lock the door', ko: '문을 잠그다', desc: '열쇠나 잠금장치로 문을 잠글 때 lock the door 청크를 사용합니다.' },
+                    { id: '176', en: 'play mobile games', ko: '모바일 게임을 하다', desc: '스마트폰 게임을 할 때 play mobile games(복수형)라고 표현합니다.' },
+                    { id: '177', en: 'take the subway', ko: '지하철을 타다', desc: '대중교통인 지하철을 이용할 때 정관사 the를 붙여 take the subway라고 합니다.' },
+                    { id: '178', en: 'turn off the alarm clock', ko: '알람시계를 끄다', desc: '울리는 알람을 끌 때 turn off the alarm clock 청크를 씁니다.' },
+                    { id: '179', en: 'wait for the bus', ko: '버스를 기다리다', desc: '정류장에서 버스를 기다릴 때 전치사 for를 붙여 wait for the bus라고 합니다.' },
+                    { id: '180', en: 'write a comment', ko: '댓글을 달다', desc: 'SNS나 게시판에 댓글을 남길 때 write a comment라고 말합니다.' }
+                ],
+                modifiers: [
+                    { en: 'now', ko: '지금, 이제' }, { en: 'here', ko: '여기' }, { en: 'today', ko: '오늘' },
+                    { en: 'every day', ko: '매일' }, { en: 'for a while', ko: '잠깐, 한동안' }
+                ],
+                drills: [
+                    { s: 'Can I ~?', c: 'drink Coke', m: 'now', ko: '나 지금 콜라 마셔도 돼?' },
+                    { s: 'I used to', c: 'eat Chinese food', m: 'every day', ko: '전에는 매일 중국 음식 먹었었는데.' },
+                    { s: "It's time to", c: 'go on a diet', m: 'now', ko: '이제 다이어트할 때야.' },
+                    { s: 'Can you ~?', c: 'live with your parents', m: 'for a while', ko: '너 잠깐 부모님과 살 수 있어?' },
+                    { s: "I don't", c: 'play mobile games', m: 'every day', ko: '난 모바일 게임 매일 안 해.' },
+                    { s: 'Can I ~?', c: 'take the subway', m: 'today', ko: '나 오늘 지하철 타도 돼?' },
+                    { s: 'I used to', c: 'wait for the bus', m: 'every day', ko: '전에는 매일 버스 기다렸었는데.' },
+                    { s: 'Can you ~?', c: 'write a comment', m: 'now', ko: '너 지금 댓글 달 수 있어?' }
+                ]
+            },
+            {
+                day: 19, title: '950문장 마스터 · 수업과 학교생활',
+                todayExpr: { en: "Why don't you ask the teacher after class?", ko: '수업 끝나고 선생님께 물어보는 게 어때?' },
+                starters: [
+                    { en: 'Will you ~?', ko: '~할 거야?' }, { en: 'Do I have to ~?', ko: '~해야 해?' }, { en: "Why don't you ~?", ko: '~하지 그래?' },
+                    { en: 'Do you want to ~?', ko: '~하고 싶어?' }, { en: 'How often do you ~?', ko: '얼마나 자주 ~해?' }
+                ],
+                cores: [
+                    { id: '181', en: 'arrive early', ko: '일찍 도착하다', desc: '약속 장소나 학교에 제시간보다 일찍 도착할 때 arrive early라고 합니다.' },
+                    { id: '182', en: 'ask the teacher', ko: '선생님께 물어보다', desc: 'ask는 뒤에 전치사 to 없이 바로 사람을 써서 ask the teacher라고 말합니다.' },
+                    { id: '183', en: 'bring my book', ko: '책을 가져오다', desc: '주어에 맞춰 bring my book / bring your book으로 바꾸어 사용합니다.' },
+                    { id: '184', en: 'do my homework', ko: '숙제하다', desc: 'homework는 셀 수 없는 명사이므로 a나 s를 붙이지 않고 do my/your homework라고 합니다.' },
+                    { id: '185', en: 'hang out with friends', ko: '친구들과 어울리다[놀다]', desc: '아이들이 장난감을 가지고 노는 play with가 아니라 친구들과 어울려 놀 때는 hang out with friends를 씁니다.' },
+                    { id: '186', en: 'play computer games', ko: '컴퓨터 게임을 하다', desc: 'PC 게임을 할 때 복수형으로 play computer games라고 합니다.' },
+                    { id: '187', en: 'prepare a report', ko: '리포트를 준비하다', desc: '보고서나 과제물을 준비할 때 prepare a report 청크를 씁니다.' },
+                    { id: '188', en: 'skip breakfast', ko: '아침식사를 거르다[안 먹다]', desc: '식사나 수업을 건너뛰고 안 할 때 동사 skip을 써서 skip breakfast라고 합니다.' },
+                    { id: '189', en: 'study textbooks', ko: '교과서로 공부하다', desc: '교과서는 textbooks라고 하며 study textbooks로 간결하게 말합니다.' },
+                    { id: '190', en: 'take a class', ko: '수업을 듣다', desc: '강의나 수업을 수강할 때 listen이 아니라 take a class를 사용합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'in class', ko: '수업 시간에' }, { en: 'after class', ko: '수업 후' },
+                    { en: 'before class', ko: '수업 전' }, { en: 'with friends', ko: '친구들과' }
+                ],
+                drills: [
+                    { s: 'Do I have to ~?', c: 'arrive early', m: 'today', ko: '나 오늘 일찍 도착해야 해?' },
+                    { s: "Why don't you ~?", c: 'ask the teacher', m: 'after class', ko: '수업 끝나고 선생님께 물어보는 게 어때?' },
+                    { s: 'Will you ~?', c: 'bring your book', m: 'today', ko: '너 오늘 책 가져올 거야?' },
+                    { s: "Why don't you ~?", c: 'do your homework', m: 'before class', ko: '수업 전에 숙제하지 그래?' },
+                    { s: 'Do you want to ~?', c: 'play computer games', m: 'with friends', ko: '친구들이랑 컴퓨터 게임 하고 싶어?' },
+                    { s: 'How often do you ~?', c: 'prepare a report', m: 'with friends', ko: '얼마나 자주 친구들과 리포트 준비해?' },
+                    { s: 'Will you ~?', c: 'skip breakfast', m: 'today', ko: '너 오늘 아침 안 먹을 거야?' },
+                    { s: 'Do I have to ~?', c: 'study textbooks', m: 'after class', ko: '수업 끝나고 교과서 공부해야 해?' }
+                ]
+            },
+            {
+                day: 20, title: '1000문장 마스터 · 대학과 어학시험',
+                todayExpr: { en: "I didn't cut in line yesterday.", ko: '나 어제 새치기 안 했어.' },
+                starters: [
+                    { en: 'Did you ~?', ko: '~했어?' }, { en: "I didn't", ko: '~ 안 했어' }, { en: "I couldn't", ko: '~할 수 없었어' },
+                    { en: 'I told you to', ko: '내가 ~하라고 했잖아' }, { en: 'I', ko: '(과거형) ~했어' }
+                ],
+                cores: [
+                    { id: '191', en: 'cut in line', ko: '새치기하다', desc: '줄 서 있는 선(line) 안을 자르고 끼어든다는 의미에서 새치기하다는 뜻이 되었습니다.' },
+                    { id: '192', en: 'drop the class', ko: '수강 취소 하다', desc: '신청했던 과목을 철회할 때 drop the class(과거형 dropped)라고 합니다.' },
+                    { id: '193', en: 'enter a college', ko: '대학에 입학하다', desc: 'enter는 뒤에 전치사 into 없이 바로 목적어가 와서 enter a college라고 씁니다.' },
+                    { id: '194', en: 'finish the test', ko: '시험을 끝내다', desc: '시험 문제를 다 풀고 마칠 때 finish the test 청크를 씁니다.' },
+                    { id: '195', en: 'learn grammar', ko: '문법을 배우다', desc: 'grammar는 셀 수 없는 명사이므로 관사 없이 learn grammar라고 합니다.' },
+                    { id: '196', en: 'pay my tuition', ko: '등록금을 내다', desc: '학비·등록금은 tuition이라고 하며 주어에 맞춰 pay my/your tuition으로 씁니다.' },
+                    { id: '197', en: 'put my hand up', ko: '손들다', desc: '질문하거나 발표하기 위해 손을 들 때 put one’s hand up(또는 raise one’s hand)을 씁니다.' },
+                    { id: '198', en: 'register for classes', ko: '수강 신청 하다', desc: '여러 과목을 등록하므로 전치사 for와 복수형 classes를 써서 register for classes라고 합니다.' },
+                    { id: '199', en: 'skip the class', ko: '수업을 빠지다', desc: '수업에 결석하거나 땡땡이칠 때 skip the class(과거형 skipped)라고 표현합니다.' },
+                    { id: '200', en: 'take TOEIC', ko: '토익 시험을 보다', desc: '공인 영어 시험명 TOEIC은 대문자로 표기하며 앞에 관사 없이 take TOEIC이라고 합니다.' }
+                ],
+                modifiers: [
+                    { en: 'today', ko: '오늘' }, { en: 'yesterday', ko: '어제' }, { en: 'last week', ko: '지난주' },
+                    { en: 'at school', ko: '학교에서' }, { en: 'a few days ago', ko: '며칠 전' }
+                ],
+                drills: [
+                    { s: "I didn't", c: 'cut in line', m: 'yesterday', ko: '나 어제 새치기 안 했어.' },
+                    { s: 'Did you ~?', c: 'finish the test', m: 'today', ko: '너 오늘 시험 끝났어?' },
+                    { s: 'I', c: 'learned grammar', m: 'at school', ko: '학교에서 문법을 배웠어.' },
+                    { s: "I couldn't", c: 'pay my tuition', m: 'yesterday', ko: '난 어제 등록금을 낼 수 없었어.' },
+                    { s: 'I told you to', c: 'put your hand up', m: 'today', ko: '내가 오늘 너 손들라고 말했잖아.' },
+                    { s: 'Did you ~?', c: 'register for classes', m: 'today', ko: '너 오늘 수강 신청 했어?' },
+                    { s: 'I', c: 'skipped the class', m: 'a few days ago', ko: '나 며칠 전에 수업 빼먹었어.' },
+                    { s: 'I told you to', c: 'take TOEIC', m: 'a few days ago', ko: '내가 며칠 전에 토익 시험 보라고 말했잖아.' }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 4. 고품질 AI 자연어 원어민 음성 합성(TTS) 및 50문장 조합 헬퍼
         // ==========================================
         const synth = window.speechSynthesis;
+        let cachedBestVoice = null;
 
-        function speakText(text, rate = 0.95, onEndCallback = null) {
+        function selectBestNaturalEnglishVoice() {
+            if (!synth) return null;
+            const voices = synth.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (enVoices.length === 0) return null;
+
+            // AI 신경망(Natural/Neural/Online/Premium/Enhanced) 및 고품질 원어민 음성 우선순위 스코어링
+            const scoreVoice = (v) => {
+                const name = (v.name || '').toLowerCase();
+                const lang = (v.lang || '').toLowerCase();
+                let score = 0;
+
+                if (lang === 'en-us' || lang === 'en_us') score += 40;
+                else if (lang.startsWith('en-us')) score += 35;
+                else if (lang.startsWith('en-gb') || lang.startsWith('en-ca') || lang.startsWith('en-au')) score += 20;
+
+                // 최신 AI 신경망·고음질 음성 키워드
+                if (name.includes('natural')) score += 100;
+                if (name.includes('neural')) score += 95;
+                if (name.includes('online')) score += 85;
+                if (name.includes('premium') || name.includes('enhanced')) score += 80;
+                if (name.includes('aria') || name.includes('jenny') || name.includes('guy') || name.includes('ava') || name.includes('andrew')) score += 75;
+                if (name.includes('google us english')) score += 70;
+                if (name.includes('samantha') || name.includes('alex') || name.includes('allison') || name.includes('nicky')) score += 65;
+                if (name.includes('microsoft') && !name.includes('desktop')) score += 50;
+
+                // 구형 기계음 패널티
+                if (name.includes('espeak') || name.includes('compact')) score -= 50;
+                return score;
+            };
+
+            enVoices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+            cachedBestVoice = enVoices[0];
+            return cachedBestVoice;
+        }
+
+        if (synth && typeof synth.onvoiceschanged !== 'undefined') {
+            synth.onvoiceschanged = () => {
+                selectBestNaturalEnglishVoice();
+            };
+        }
+
+        // 가비지 컬렉션으로 인한 음성 끊김 방지용 참조 유지
+        let activeUtterance = null;
+
+        function speakText(text, rate = 0.94, onEndCallback = null) {
             if (!synth) {
                 if (onEndCallback) onEndCallback();
                 return;
             }
             try {
                 synth.cancel();
-                const utter = new SpeechSynthesisUtterance(text);
-                utter.lang = 'en-US';
-                utter.rate = rate;
-                const voices = synth.getVoices();
-                const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
-                             || voices.find(v => v.lang.includes('en'));
-                if (enVoice) utter.voice = enVoice;
-                if (onEndCallback) {
-                    utter.onend = () => onEndCallback();
-                    utter.onerror = () => onEndCallback();
+                const cleanText = String(text || '').trim();
+                if (!cleanText) {
+                    if (onEndCallback) onEndCallback();
+                    return;
                 }
+
+                const utter = new SpeechSynthesisUtterance(cleanText);
+                activeUtterance = utter;
+                utter.lang = 'en-US';
+
+                const bestVoice = cachedBestVoice || selectBestNaturalEnglishVoice();
+                if (bestVoice) {
+                    utter.voice = bestVoice;
+                    utter.lang = bestVoice.lang || 'en-US';
+                }
+
+                // AI 신경망 음성은 0.95~1.0 속도와 자연스러운 피치에서 가장 원어민답게 들림
+                const isNeural = bestVoice && /natural|neural|online|premium|aria|jenny|ava|google us/i.test(bestVoice.name);
+                utter.rate = isNeural ? Math.min(1.02, rate + 0.03) : rate;
+                utter.pitch = isNeural ? 1.0 : 1.03;
+                utter.volume = 1.0;
+
+                utter.onend = () => {
+                    activeUtterance = null;
+                    if (onEndCallback) onEndCallback();
+                };
+                utter.onerror = () => {
+                    activeUtterance = null;
+                    if (onEndCallback) onEndCallback();
+                };
+
                 synth.speak(utter);
             } catch (e) {
                 if (onEndCallback) onEndCallback();
